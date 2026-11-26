@@ -1,5 +1,10 @@
 import AppError from "../utils/AppError.js";
-import { findAll, findById } from "../repositories/regionRepository.js";
+import {
+  create,
+  findAll,
+  findById,
+  findByName,
+} from "../repositories/regionRepository.js";
 
 const getAllRegions = async () => {
   const result = await findAll();
@@ -16,4 +21,16 @@ const getRegionById = async (id) => {
   return result;
 };
 
-export {getAllRegions, getRegionById};
+const createRegion = async (name) => {
+  const result = await findByName(name);
+
+  if (result) {
+    throw new AppError("Região já cadastrada", 409);
+  }
+
+  const newRegion = await create(name);
+
+  return newRegion;
+};
+
+export { getAllRegions, getRegionById, createRegion };

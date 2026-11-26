@@ -1,6 +1,10 @@
-import { getAllRegions, getRegionById } from "../services/regionServices.js";
+import {
+  getAllRegions,
+  getRegionById,
+  createRegion,
+} from "../services/regionServices.js";
 
-const getAllRegionsService = async (req, res, next) => {
+const getAllRegionsController = async (req, res, next) => {
   try {
     const regions = await getAllRegions();
     res.status(200).json({
@@ -12,7 +16,7 @@ const getAllRegionsService = async (req, res, next) => {
   }
 };
 
-const getRegionByIdService  = async (req, res, next) => {
+const getRegionByIdController = async (req, res, next) => {
   try {
     const regionId = await getRegionById(req.params.id);
     res.status(200).json({
@@ -24,4 +28,17 @@ const getRegionByIdService  = async (req, res, next) => {
   }
 };
 
-export { getAllRegionsService, getRegionByIdService };
+const createController = async (req, res, next) => {
+  try {
+    const newRegion = await createRegion(req.body.name_region);
+
+    res.status(201).json({
+      success: true,
+      data: newRegion,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { getAllRegionsController, getRegionByIdController, createController };
