@@ -6,7 +6,7 @@ import {
   resetUserPassword,
   deactivateUserService,
   activateUserService,
-} from "../services/userService.js";
+} from "../services/userServices.js";
 
 // LISTAR TODOS OS USUÁRIOS
 const getUsers = async (req, res, next) => {
