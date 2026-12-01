@@ -11,13 +11,13 @@ import {
 } from "../controllers/userController.js";
 
 import authMiddleware from "../middlewares/authMiddlewares.js";
-import authorizeRoles from "../middlewares/authorizeRoles.js";
+import { authorizeManagement } from "../middlewares/permissions.js";
 
 const router = Router();
 
 // AUTENTICAÇÃO E AUTORIZAÇÃO
 router.use(authMiddleware);
-router.use(authorizeRoles("MASTER", "ADMIN"));
+router.use(authorizeManagement);
 
 // LISTAR USUÁRIOS
 router.get("/", getUsers);
@@ -41,3 +41,4 @@ router.patch("/:id/deactivate", deactivateUser);
 router.patch("/:id/activate", activateUser);
 
 export default router;
+ 

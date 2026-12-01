@@ -10,13 +10,13 @@ import {
 } from "../controllers/regionController.js";
 
 import authMiddleware from "../middlewares/authMiddlewares.js";
-import authorizeRoles from "../middlewares/authorizeRoles.js";
+import { authorizeManagement } from "../middlewares/permissions.js";
 
 const router = express.Router();
 
 // AUTENTICAÇÃO E AUTORIZAÇÃO
 router.use(authMiddleware);
-router.use(authorizeRoles("MASTER", "ADMIN"));
+router.use(authorizeManagement);
 
 // LISTAR REGIÕES
 router.get("/", getAllRegionsController);

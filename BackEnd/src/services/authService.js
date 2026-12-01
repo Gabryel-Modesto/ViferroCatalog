@@ -1,7 +1,8 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import AppError from "../utils/AppError.js";
-import { findByEmail } from "../repositories/userRepositories.js";
+
+import { findUserByEmailForAuth } from "../repositories/userRepositories.js";
 
 const login = async (email_user, password_user) => {
   // Validar campos obrigatórios
@@ -21,8 +22,8 @@ const login = async (email_user, password_user) => {
 
   const normalizedEmail = email_user.trim().toLowerCase();
 
-  // Buscar usuário pelo e-mail
-  const user = await findByEmail(normalizedEmail);
+  // Buscar usuário com hash exclusivo para autenticação
+  const user = await findUserByEmailForAuth(normalizedEmail);
 
   if (!user) {
     throw new AppError("E-mail ou senha inválidos", 401);
@@ -44,8 +45,6 @@ const login = async (email_user, password_user) => {
   const token = jwt.sign(
     {
       id_user: user.id_user,
-      role_user: user.role_user,
-      id_region: user.id_region,
     },
     process.env.JWT_SECRET,
     {
@@ -62,6 +61,7 @@ const login = async (email_user, password_user) => {
       email_user: user.email_user,
       role_user: user.role_user,
       id_region: user.id_region,
+      company_id: user.company_id,
     },
   };
 };

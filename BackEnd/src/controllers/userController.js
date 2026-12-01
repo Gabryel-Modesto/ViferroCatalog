@@ -8,18 +8,16 @@ import {
   activateUserService,
 } from "../services/userServices.js";
 
-// LISTAR TODOS OS USUÁRIOS
 const getUsers = async (req, res, next) => {
   try {
     const users = await getAllUsers();
 
     return res.status(200).json(users);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// BUSCAR USUÁRIO POR ID
 const getUser = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -28,11 +26,10 @@ const getUser = async (req, res, next) => {
 
     return res.status(200).json(user);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// CADASTRAR USUÁRIO
 const createUser = async (req, res, next) => {
   try {
     const { name_user, email_user, password_user, role_user, id_region } =
@@ -44,15 +41,15 @@ const createUser = async (req, res, next) => {
       password_user,
       role_user,
       id_region,
+      req.user,
     );
 
     return res.status(201).json(newUser);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// ATUALIZAR USUÁRIO
 const updateUser = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -65,51 +62,53 @@ const updateUser = async (req, res, next) => {
       role_user,
       id_region,
       id,
+      req.user,
     );
 
     return res.status(200).json(updatedUser);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// REDEFINIR SENHA
 const resetPassword = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { password_user } = req.body;
 
-    const updatedPassword = await resetUserPassword(id, password_user);
+    const updatedPassword = await resetUserPassword(
+      id,
+      password_user,
+      req.user,
+    );
 
     return res.status(200).json(updatedPassword);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// DESATIVAR USUÁRIO
 const deactivateUser = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const user = await deactivateUserService(id);
+    const user = await deactivateUserService(id, req.user);
 
     return res.status(200).json(user);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// ATIVAR USUÁRIO
 const activateUser = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const user = await activateUserService(id);
+    const user = await activateUserService(id, req.user);
 
     return res.status(200).json(user);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 

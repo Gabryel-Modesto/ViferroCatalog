@@ -12,7 +12,7 @@ const loginUser = async (req, res, next) => {
       ...result,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 

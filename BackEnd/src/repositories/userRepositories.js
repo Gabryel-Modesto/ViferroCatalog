@@ -1,6 +1,5 @@
 import pool from "../config/database.js";
 
-// LISTAR TODOS OS USUÁRIOS
 const findAllUsers = async () => {
   const result = await pool.query(
     `SELECT
@@ -13,13 +12,13 @@ const findAllUsers = async () => {
       active_user,
       created_at,
       updated_at
-     FROM users`,
+     FROM users
+     ORDER BY id_user`,
   );
 
   return result.rows;
 };
 
-// BUSCAR USUÁRIO POR ID
 const findUserById = async (id_user) => {
   const result = await pool.query(
     `SELECT
@@ -37,22 +36,47 @@ const findUserById = async (id_user) => {
     [id_user],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// BUSCAR USUÁRIO POR E-MAIL
 const findByEmail = async (email_user) => {
   const result = await pool.query(
-    `SELECT *
+    `SELECT
+      id_user,
+      name_user,
+      email_user,
+      role_user,
+      id_region,
+      company_id,
+      active_user
      FROM users
      WHERE email_user = $1`,
     [email_user],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// CADASTRAR USUÁRIO
+// BUSCAR USUÁRIO PARA AUTENTICAÇÃO
+const findUserByEmailForAuth = async (email_user) => {
+  const result = await pool.query(
+    `SELECT
+      id_user,
+      name_user,
+      email_user,
+      password_user,
+      role_user,
+      id_region,
+      company_id,
+      active_user
+     FROM users
+     WHERE email_user = $1`,
+    [email_user]
+  );
+
+  return result.rows[0] || null;
+};
+
 const createUser = async (
   name_user,
   email_user,
@@ -73,7 +97,12 @@ const createUser = async (
       created_at,
       updated_at
     )
-    VALUES ($1, $2, $3, $4, $5, $6, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    VALUES (
+      $1, $2, $3, $4, $5, $6,
+      TRUE,
+      CURRENT_TIMESTAMP,
+      CURRENT_TIMESTAMP
+    )
     RETURNING
       id_user,
       name_user,
@@ -90,7 +119,6 @@ const createUser = async (
   return result.rows[0];
 };
 
-// ATUALIZAR DADOS DO USUÁRIO
 const updateUser = async (
   name_user,
   email_user,
@@ -101,12 +129,13 @@ const updateUser = async (
 ) => {
   const result = await pool.query(
     `UPDATE users
-     SET name_user = $1,
-         email_user = $2,
-         role_user = $3,
-         id_region = $4,
-         company_id = $5,
-         updated_at = CURRENT_TIMESTAMP
+     SET
+       name_user = $1,
+       email_user = $2,
+       role_user = $3,
+       id_region = $4,
+       company_id = $5,
+       updated_at = CURRENT_TIMESTAMP
      WHERE id_user = $6
      RETURNING
        id_user,
@@ -121,15 +150,15 @@ const updateUser = async (
     [name_user, email_user, role_user, id_region, company_id, id_user],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// REDEFINIR SENHA
 const updateUserPassword = async (password_user, id_user) => {
   const result = await pool.query(
     `UPDATE users
-     SET password_user = $1,
-         updated_at = CURRENT_TIMESTAMP
+     SET
+       password_user = $1,
+       updated_at = CURRENT_TIMESTAMP
      WHERE id_user = $2
      RETURNING
        id_user,
@@ -143,15 +172,15 @@ const updateUserPassword = async (password_user, id_user) => {
     [password_user, id_user],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// ATIVAR USUÁRIO
 const activateUser = async (id_user) => {
   const result = await pool.query(
     `UPDATE users
-     SET active_user = TRUE,
-         updated_at = CURRENT_TIMESTAMP
+     SET
+       active_user = TRUE,
+       updated_at = CURRENT_TIMESTAMP
      WHERE id_user = $1
      RETURNING
        id_user,
@@ -165,15 +194,15 @@ const activateUser = async (id_user) => {
     [id_user],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// DESATIVAR USUÁRIO
 const deactivateUser = async (id_user) => {
   const result = await pool.query(
     `UPDATE users
-     SET active_user = FALSE,
-         updated_at = CURRENT_TIMESTAMP
+     SET
+       active_user = FALSE,
+       updated_at = CURRENT_TIMESTAMP
      WHERE id_user = $1
      RETURNING
        id_user,
@@ -187,7 +216,7 @@ const deactivateUser = async (id_user) => {
     [id_user],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
 export {
@@ -199,4 +228,5 @@ export {
   updateUserPassword,
   activateUser,
   deactivateUser,
+  findUserByEmailForAuth,
 };

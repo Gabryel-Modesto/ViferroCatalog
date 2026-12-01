@@ -15,8 +15,29 @@ import {
 import { findById as findRegionById } from "../repositories/regionRepository.js";
 import { findCompanyByDomain } from "../repositories/companyRepository.js";
 
+const validateActor = (actor) => {
+  if (!actor) {
+    throw new AppError("Usuário não autenticado", 401);
+  }
+
+  if (!["MASTER", "ADMIN"].includes(actor.role_user)) {
+    throw new AppError("Acesso não autorizado", 403);
+  }
+};
+
+const validateId = (id, field = "ID") => {
+  const parsedId = Number(id);
+
+  if (!Number.isInteger(parsedId) || parsedId <= 0) {
+    throw new AppError(`${field} inválido`, 400);
+  }
+
+  return parsedId;
+};
+
 const validateActiveRegion = async (id_region) => {
-  const region = await findRegionById(id_region);
+  const regionId = validateId(id_region, "ID da região");
+  const region = await findRegionById(regionId);
 
   if (!region) {
     throw new AppError("Região não encontrada", 404);
@@ -38,7 +59,6 @@ const validateEmail = (email_user) => {
   }
 
   const normalizedEmail = email_user.trim().toLowerCase();
-
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(normalizedEmail)) {
@@ -48,9 +68,22 @@ const validateEmail = (email_user) => {
   return normalizedEmail;
 };
 
+const validatePassword = (password_user) => {
+  if (typeof password_user !== "string" || password_user.length < 8) {
+    throw new AppError("A senha deve possuir pelo menos 8 caracteres", 400);
+  }
+};
+
+const validateName = (name_user) => {
+  if (typeof name_user !== "string" || !name_user.trim()) {
+    throw new AppError("Nome do usuário é obrigatório", 400);
+  }
+
+  return name_user.trim();
+};
+
 const findCompanyByEmail = async (email_user) => {
   const domain = email_user.split("@")[1];
-
   const company = await findCompanyByDomain(domain);
 
   if (!company) {
@@ -63,27 +96,34 @@ const findCompanyByEmail = async (email_user) => {
   return company;
 };
 
-const validatePassword = (password_user) => {
-  if (typeof password_user !== "string" || password_user.length < 8) {
-    throw new AppError("A senha deve possuir pelo menos 8 caracteres", 400);
-  }
-};
+const validateTargetPermission = (actor, targetUser) => {
+  validateActor(actor);
 
-const validateRole = (role_user) => {
-  if (role_user && role_user !== "USER") {
+  if (!targetUser) {
+    throw new AppError("Usuário não encontrado", 404);
+  }
+
+  // A conta MASTER fica protegida contra operações comuns.
+  if (targetUser.role_user === "MASTER") {
     throw new AppError(
-      "Somente usuários comuns podem ser cadastrados por esta operação",
+      "A conta MASTER não pode ser alterada por esta operação",
       403,
     );
+  }
+
+  // ADMIN só pode administrar usuários comuns.
+  if (actor.role_user === "ADMIN" && targetUser.role_user !== "USER") {
+    throw new AppError("ADMIN só pode administrar usuários comuns", 403);
   }
 };
 
 const getAllUsers = async () => {
-  return findAllUsers();
+  return await findAllUsers();
 };
 
 const getUserById = async (id_user) => {
-  const user = await findUserById(id_user);
+  const userId = validateId(id_user, "ID do usuário");
+  const user = await findUserById(userId);
 
   if (!user) {
     throw new AppError("Usuário não encontrado", 404);
@@ -98,52 +138,60 @@ const createUserService = async (
   password_user,
   role_user,
   id_region,
+  actor,
 ) => {
-  // Validar nome
-  if (typeof name_user !== "string" || !name_user.trim()) {
-    throw new AppError("Nome do usuário é obrigatório", 400);
-  }
+  validateActor(actor);
 
-  // Validar e-mail
+  const normalizedName = validateName(name_user);
   const normalizedEmail = validateEmail(email_user);
 
-  // Validar senha
   validatePassword(password_user);
 
-  // Cadastro comum não pode criar ADMIN ou MASTER
-  validateRole(role_user);
+  // Se não informar perfil, o padrão será USER.
+  const selectedRole = role_user || "USER";
 
-  // Validar região
+  if (!["USER", "ADMIN"].includes(selectedRole)) {
+    throw new AppError(
+      "Não é permitido criar uma conta MASTER por esta operação",
+      403,
+    );
+  }
+
+  // ADMIN só pode criar USER.
+  if (actor.role_user === "ADMIN" && selectedRole !== "USER") {
+    throw new AppError("ADMIN só pode cadastrar usuários comuns", 403);
+  }
+
   if (!id_region) {
     throw new AppError("Região é obrigatória", 400);
   }
 
   await validateActiveRegion(id_region);
 
-  // Verificar e-mail duplicado
   const userExists = await findByEmail(normalizedEmail);
 
   if (userExists) {
     throw new AppError("E-mail já cadastrado", 409);
   }
 
-  // Identificar empresa pelo domínio
-  const company = await findCompanyByEmail(normalizedEmail);
+  let companyId = null;
 
-  // Gerar hash da senha
+  // USER precisa pertencer a uma empresa.
+  if (selectedRole === "USER") {
+    const company = await findCompanyByEmail(normalizedEmail);
+    companyId = company.id_company;
+  }
+
   const passwordHash = await bcrypt.hash(password_user, 12);
 
-  // Criar usuário vinculado à empresa
-  const newUser = await createUser(
-    name_user.trim(),
+  return await createUser(
+    normalizedName,
     normalizedEmail,
     passwordHash,
-    "USER",
-    id_region,
-    company.id_company,
+    selectedRole,
+    Number(id_region),
+    companyId,
   );
-
-  return newUser;
 };
 
 const updateUserService = async (
@@ -152,111 +200,115 @@ const updateUserService = async (
   role_user,
   id_region,
   id_user,
+  actor,
 ) => {
-  // Validar nome
-  if (typeof name_user !== "string" || !name_user.trim()) {
-    throw new AppError("Nome do usuário é obrigatório", 400);
-  }
+  validateActor(actor);
 
-  // Validar e-mail
+  const userId = validateId(id_user, "ID do usuário");
+  const normalizedName = validateName(name_user);
   const normalizedEmail = validateEmail(email_user);
 
-  // Cadastro comum não pode alterar perfil
-  validateRole(role_user);
+  const userExists = await findUserById(userId);
 
-  // Verificar usuário
-  const userExists = await findUserById(id_user);
+  validateTargetPermission(actor, userExists);
 
-  if (!userExists) {
-    throw new AppError("Usuário não encontrado", 404);
-  }
-
-  // Não permitir alterar MASTER ou ADMIN por esta operação
-  if (userExists.role_user !== "USER") {
+  // Não permitimos alteração de perfil nesta operação.
+  if (role_user && role_user !== userExists.role_user) {
     throw new AppError(
-      "Este usuário não pode ser alterado por esta operação",
+      "Não é permitido alterar o perfil do usuário por esta operação",
       403,
     );
   }
 
-  // Validar região
   if (!id_region) {
     throw new AppError("Região é obrigatória", 400);
   }
 
   await validateActiveRegion(id_region);
 
-  // Verificar e-mail duplicado
   const emailExists = await findByEmail(normalizedEmail);
 
-  if (emailExists && Number(emailExists.id_user) !== Number(id_user)) {
+  if (emailExists && Number(emailExists.id_user) !== userId) {
     throw new AppError("E-mail já cadastrado", 409);
   }
 
-  // Identificar empresa pelo domínio
-  const company = await findCompanyByEmail(normalizedEmail);
+  let companyId = null;
 
-  // Impedir transferência de empresa pela simples troca do e-mail
-  if (Number(company.id_company) !== Number(userExists.company_id)) {
-    throw new AppError(
-      "Não é permitido transferir o usuário para outra empresa por esta operação",
-      403,
-    );
+  // Usuários USER continuam vinculados à mesma empresa.
+  if (userExists.role_user === "USER") {
+    const company = await findCompanyByEmail(normalizedEmail);
+
+    if (Number(company.id_company) !== Number(userExists.company_id)) {
+      throw new AppError(
+        "Não é permitido transferir o usuário para outra empresa por esta operação",
+        403,
+      );
+    }
+
+    companyId = company.id_company;
   }
 
-  // Atualizar usuário
-  const updatedUser = await updateUser(
-    name_user.trim(),
+  // ADMIN permanece sem empresa vinculada.
+  return await updateUser(
+    normalizedName,
     normalizedEmail,
-    "USER",
-    id_region,
-    id_user,
-    company.id_company,
+    userExists.role_user,
+    Number(id_region),
+    userId,
+    companyId,
   );
-
-  return updatedUser;
 };
 
-const resetUserPassword = async (id_user, password_user) => {
+const resetUserPassword = async (id_user, password_user, actor) => {
+  validateActor(actor);
+
+  const userId = validateId(id_user, "ID do usuário");
   validatePassword(password_user);
 
-  const userExists = await findUserById(id_user);
+  const userExists = await findUserById(userId);
 
-  if (!userExists) {
-    throw new AppError("Usuário não encontrado", 404);
-  }
+  validateTargetPermission(actor, userExists);
 
   const passwordHash = await bcrypt.hash(password_user, 12);
 
-  return await updateUserPassword(passwordHash, id_user);
+  return await updateUserPassword(passwordHash, userId);
 };
 
-const deactivateUserService = async (id_user) => {
-  const userExists = await findUserById(id_user);
+const deactivateUserService = async (id_user, actor) => {
+  validateActor(actor);
 
-  if (!userExists) {
-    throw new AppError("Usuário não encontrado", 404);
+  const userId = validateId(id_user, "ID do usuário");
+  const userExists = await findUserById(userId);
+
+  validateTargetPermission(actor, userExists);
+
+  if (Number(actor.id_user) === userId) {
+    throw new AppError(
+      "Você não pode desativar sua própria conta por esta operação",
+      403,
+    );
   }
 
   if (!userExists.active_user) {
     throw new AppError("Usuário já está desativado", 409);
   }
 
-  return await deactivateUserRepository(id_user);
+  return await deactivateUserRepository(userId);
 };
 
-const activateUserService = async (id_user) => {
-  const userExists = await findUserById(id_user);
+const activateUserService = async (id_user, actor) => {
+  validateActor(actor);
 
-  if (!userExists) {
-    throw new AppError("Usuário não encontrado", 404);
-  }
+  const userId = validateId(id_user, "ID do usuário");
+  const userExists = await findUserById(userId);
+
+  validateTargetPermission(actor, userExists);
 
   if (userExists.active_user) {
     throw new AppError("Usuário já está ativo", 409);
   }
 
-  return await activateUserRepository(id_user);
+  return await activateUserRepository(userId);
 };
 
 export {
