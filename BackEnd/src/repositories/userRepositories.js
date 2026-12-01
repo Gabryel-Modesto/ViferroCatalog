@@ -9,6 +9,7 @@ const findAllUsers = async () => {
       email_user,
       role_user,
       id_region,
+      company_id,
       active_user,
       created_at,
       updated_at
@@ -27,6 +28,7 @@ const findUserById = async (id_user) => {
       email_user,
       role_user,
       id_region,
+      company_id,
       active_user,
       created_at,
       updated_at
@@ -41,7 +43,8 @@ const findUserById = async (id_user) => {
 // BUSCAR USUÁRIO POR E-MAIL
 const findByEmail = async (email_user) => {
   const result = await pool.query(
-    `SELECT * FROM users
+    `SELECT *
+     FROM users
      WHERE email_user = $1`,
     [email_user],
   );
@@ -56,6 +59,7 @@ const createUser = async (
   password_user,
   role_user,
   id_region,
+  company_id,
 ) => {
   const result = await pool.query(
     `INSERT INTO users (
@@ -64,21 +68,23 @@ const createUser = async (
       password_user,
       role_user,
       id_region,
+      company_id,
       active_user,
       created_at,
       updated_at
     )
-    VALUES ($1, $2, $3, $4, $5, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    VALUES ($1, $2, $3, $4, $5, $6, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
     RETURNING
       id_user,
       name_user,
       email_user,
       role_user,
       id_region,
+      company_id,
       active_user,
       created_at,
       updated_at`,
-    [name_user, email_user, password_user, role_user, id_region],
+    [name_user, email_user, password_user, role_user, id_region, company_id],
   );
 
   return result.rows[0];
@@ -91,6 +97,7 @@ const updateUser = async (
   role_user,
   id_region,
   id_user,
+  company_id,
 ) => {
   const result = await pool.query(
     `UPDATE users
@@ -98,18 +105,20 @@ const updateUser = async (
          email_user = $2,
          role_user = $3,
          id_region = $4,
+         company_id = $5,
          updated_at = CURRENT_TIMESTAMP
-     WHERE id_user = $5
+     WHERE id_user = $6
      RETURNING
        id_user,
        name_user,
        email_user,
        role_user,
        id_region,
+       company_id,
        active_user,
        created_at,
        updated_at`,
-    [name_user, email_user, role_user, id_region, id_user],
+    [name_user, email_user, role_user, id_region, company_id, id_user],
   );
 
   return result.rows[0];
@@ -128,6 +137,7 @@ const updateUserPassword = async (password_user, id_user) => {
        email_user,
        role_user,
        id_region,
+       company_id,
        active_user,
        updated_at`,
     [password_user, id_user],
@@ -149,6 +159,7 @@ const activateUser = async (id_user) => {
        email_user,
        role_user,
        id_region,
+       company_id,
        active_user,
        updated_at`,
     [id_user],
@@ -170,6 +181,7 @@ const deactivateUser = async (id_user) => {
        email_user,
        role_user,
        id_region,
+       company_id,
        active_user,
        updated_at`,
     [id_user],

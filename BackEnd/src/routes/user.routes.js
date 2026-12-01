@@ -15,14 +15,14 @@ import authorizeRoles from "../middlewares/authorizeRoles.js";
 
 const router = Router();
 
-// Todas as rotas abaixo exigem autenticação e perfil administrativo
+// AUTENTICAÇÃO E AUTORIZAÇÃO
 router.use(authMiddleware);
-router.use(authorizeRoles("SUP", "ADMIN"));
+router.use(authorizeRoles("MASTER", "ADMIN"));
 
 // LISTAR USUÁRIOS
 router.get("/", getUsers);
 
-// BUSCAR USUÁRIO POR ID
+// BUSCAR USUÁRIO
 router.get("/:id", getUser);
 
 // CADASTRAR USUÁRIO

@@ -3,9 +3,10 @@ import pool from "../config/database.js";
 
 const router = express.Router();
 
+// VERIFICAR SAÚDE DA API E DO BANCO
 router.get("/health", async (req, res, next) => {
   try {
-    const result = await pool.query("SELECT 1");
+    await pool.query("SELECT 1");
 
     return res.status(200).json({
       success: true,
@@ -13,7 +14,7 @@ router.get("/health", async (req, res, next) => {
       database: "connected",
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 });
 

@@ -4,9 +4,19 @@ import AppError from "../utils/AppError.js";
 import { findByEmail } from "../repositories/userRepositories.js";
 
 const login = async (email_user, password_user) => {
-  // Validar campos
-  if (!email_user?.trim() || !password_user) {
+  // Validar campos obrigatórios
+  if (
+    typeof email_user !== "string" ||
+    !email_user.trim() ||
+    typeof password_user !== "string" ||
+    !password_user
+  ) {
     throw new AppError("E-mail e senha são obrigatórios", 400);
+  }
+
+  // Verificar configuração do JWT
+  if (!process.env.JWT_SECRET) {
+    throw new AppError("Configuração de autenticação inválida", 500);
   }
 
   const normalizedEmail = email_user.trim().toLowerCase();
@@ -23,7 +33,7 @@ const login = async (email_user, password_user) => {
     throw new AppError("Usuário desativado", 403);
   }
 
-  // Comparar senha digitada com o hash salvo
+  // Comparar senha com hash armazenado
   const passwordMatch = await bcrypt.compare(password_user, user.password_user);
 
   if (!passwordMatch) {
@@ -43,7 +53,7 @@ const login = async (email_user, password_user) => {
     },
   );
 
-  // Retornar dados públicos e token
+  // Retornar somente informações públicas
   return {
     token,
     user: {

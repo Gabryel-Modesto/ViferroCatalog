@@ -14,14 +14,14 @@ import authorizeRoles from "../middlewares/authorizeRoles.js";
 
 const router = express.Router();
 
-// PROTEGER TODAS AS ROTAS
+// AUTENTICAÇÃO E AUTORIZAÇÃO
 router.use(authMiddleware);
-router.use(authorizeRoles("SUP", "ADMIN"));
+router.use(authorizeRoles("MASTER", "ADMIN"));
 
 // LISTAR REGIÕES
 router.get("/", getAllRegionsController);
 
-// BUSCAR REGIÃO POR ID
+// BUSCAR REGIÃO
 router.get("/:id", getRegionByIdController);
 
 // CADASTRAR REGIÃO

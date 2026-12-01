@@ -7,20 +7,24 @@ import healtRoutes from "./routes/healt.routes.js";
 import regionRoutes from "./routes/region.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import contractRoutes from "./routes/contract.routes.js";
 
 const app = express();
 
+// MIDDLEWARES GLOBAIS
 app.use(express.json());
 
+// ROTA PRINCIPAL
 app.get("/", (req, res) => {
   res.send("Viferro Catalog API is running!");
 });
 
-// ROTAS
+// ROTAS DA API
 app.use("/api", healtRoutes);
-app.use("/api/regions", regionRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/regions", regionRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/contracts", contractRoutes);
 
 // TRATAMENTO DE ERROS
 app.use(notfound);

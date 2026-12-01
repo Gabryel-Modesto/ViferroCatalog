@@ -1,75 +1,193 @@
 
--- =============================================
+-- =====================================================
 -- VIFERRO CATALOG
--- DATABASE: POSTGRESQL
--- =============================================
+-- BANCO DE DADOS: POSTGRESQL
+-- VERSAO: 2.0 - MULTIEMPRESAS
+-- =====================================================
+
+-- =====================================================
+-- 1. LIMPEZA DAS TABELAS
+-- =====================================================
+
+DROP TABLE IF EXISTS contract_products CASCADE;
+DROP TABLE IF EXISTS contracts CASCADE;
+DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS company_domains CASCADE;
+DROP TABLE IF EXISTS companies CASCADE;
+DROP TABLE IF EXISTS regions CASCADE;
+
+DROP FUNCTION IF EXISTS update_updated_at() CASCADE;
 
 
--- =============================================
--- 1. REGIONS
--- =============================================
+-- =====================================================
+-- 2. FUNCAO DE ATUALIZACAO AUTOMATICA
+-- =====================================================
+
+CREATE OR REPLACE FUNCTION update_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- =====================================================
+-- 3. REGIONS
+-- =====================================================
 
 CREATE TABLE regions (
     id_region SERIAL PRIMARY KEY,
+
     name_region VARCHAR(100) NOT NULL UNIQUE,
-    active_region BOOLEAN NOT NULL DEFAULT TRUE
-);
 
-
--- =============================================
--- 2. USERS
--- =============================================
-
-CREATE TABLE users (
-    id_user SERIAL PRIMARY KEY,
-    name_user VARCHAR(150) NOT NULL,
-    email_user VARCHAR(150) NOT NULL UNIQUE,
-    password_user VARCHAR(255) NOT NULL,
-
-    role_user VARCHAR(20) NOT NULL DEFAULT 'USER',
-
-    id_region INTEGER
-        REFERENCES regions(id_region)
-        ON DELETE RESTRICT,
-
-    active_user BOOLEAN NOT NULL DEFAULT TRUE,
+    active_region BOOLEAN NOT NULL DEFAULT TRUE,
 
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT chk_users_role
-        CHECK (role_user IN ('ADMIN', 'USER'))
-);
-
-
--- =============================================
--- 3. CONTRACTS
--- =============================================
-
-CREATE TABLE contracts (
-    id_contract SERIAL PRIMARY KEY,
-    name_contract VARCHAR(150) NOT NULL,
-    number_contract VARCHAR(50) UNIQUE,
-    description_contract TEXT,
-
-    id_region INTEGER
-        REFERENCES regions(id_region)
-        ON DELETE RESTRICT,
-
-    active_contract BOOLEAN NOT NULL DEFAULT TRUE,
-
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 
--- =============================================
--- 4. PRODUCTS
--- =============================================
+-- =====================================================
+-- 4. COMPANIES
+-- =====================================================
+
+CREATE TABLE companies (
+    id_company SERIAL PRIMARY KEY,
+
+    name_company VARCHAR(150) NOT NULL UNIQUE,
+
+    active_company BOOLEAN NOT NULL DEFAULT TRUE,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- =====================================================
+-- 5. COMPANY_DOMAINS
+-- =====================================================
+
+CREATE TABLE company_domains (
+    id_company_domain SERIAL PRIMARY KEY,
+
+    id_company INTEGER NOT NULL,
+
+    domain VARCHAR(255) NOT NULL UNIQUE,
+
+    active_domain BOOLEAN NOT NULL DEFAULT TRUE,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_company_domains_company
+        FOREIGN KEY (id_company)
+        REFERENCES companies(id_company)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_company_domain_lowercase
+        CHECK (domain = LOWER(domain))
+);
+
+
+-- =====================================================
+-- 6. USERS
+-- =====================================================
+
+CREATE TABLE users (
+    id_user SERIAL PRIMARY KEY,
+
+    name_user VARCHAR(150) NOT NULL,
+
+    email_user VARCHAR(150) NOT NULL UNIQUE,
+
+    password_user VARCHAR(255) NOT NULL,
+
+    role_user VARCHAR(20) NOT NULL DEFAULT 'USER',
+
+    id_region INTEGER NOT NULL,
+
+    company_id INTEGER,
+
+    active_user BOOLEAN NOT NULL DEFAULT TRUE,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_users_region
+        FOREIGN KEY (id_region)
+        REFERENCES regions(id_region)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_users_company
+        FOREIGN KEY (company_id)
+        REFERENCES companies(id_company)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_users_role
+        CHECK (role_user IN ('MASTER', 'ADMIN', 'USER')),
+
+    CONSTRAINT chk_users_company_role
+        CHECK (
+            (role_user IN ('MASTER', 'ADMIN') AND company_id IS NULL)
+            OR
+            (role_user = 'USER' AND company_id IS NOT NULL)
+        )
+);
+
+
+-- =====================================================
+-- 7. CONTRACTS
+-- =====================================================
+
+CREATE TABLE contracts (
+    id_contract SERIAL PRIMARY KEY,
+
+    name_contract VARCHAR(150) NOT NULL,
+
+    number_contract VARCHAR(50),
+
+    description_contract TEXT,
+
+    id_region INTEGER,
+
+    company_id INTEGER NOT NULL,
+
+    active_contract BOOLEAN NOT NULL DEFAULT TRUE,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_contracts_region
+        FOREIGN KEY (id_region)
+        REFERENCES regions(id_region)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_contracts_company
+        FOREIGN KEY (company_id)
+        REFERENCES companies(id_company)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT uk_contract_company_number
+        UNIQUE (company_id, number_contract)
+);
+
+
+-- =====================================================
+-- 8. PRODUCTS
+-- =====================================================
 
 CREATE TABLE products (
     id_product SERIAL PRIMARY KEY,
+
     name_product VARCHAR(200) NOT NULL,
+
     description_product TEXT,
 
     cod_vale_product VARCHAR(50) NOT NULL UNIQUE,
@@ -79,31 +197,39 @@ CREATE TABLE products (
     active_product BOOLEAN NOT NULL DEFAULT TRUE,
 
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 
--- =============================================
--- 5. CONTRACT_PRODUCTS
--- =============================================
+-- =====================================================
+-- 9. CONTRACT_PRODUCTS
+-- =====================================================
 
 CREATE TABLE contract_products (
     id_contract_product SERIAL PRIMARY KEY,
 
-    id_contract INTEGER NOT NULL
-        REFERENCES contracts(id_contract)
-        ON DELETE RESTRICT,
+    id_contract INTEGER NOT NULL,
 
-    id_product INTEGER NOT NULL
-        REFERENCES products(id_product)
-        ON DELETE RESTRICT,
+    id_product INTEGER NOT NULL,
 
     value_product NUMERIC(15,2) NOT NULL,
 
     active_contract_product BOOLEAN NOT NULL DEFAULT TRUE,
 
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_contract_products_contract
+        FOREIGN KEY (id_contract)
+        REFERENCES contracts(id_contract)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_contract_products_product
+        FOREIGN KEY (id_product)
+        REFERENCES products(id_product)
+        ON DELETE RESTRICT,
 
     CONSTRAINT chk_contract_products_value
         CHECK (value_product >= 0),
@@ -113,32 +239,51 @@ CREATE TABLE contract_products (
 );
 
 
--- =============================================
--- 6. INDEXES
--- =============================================
+-- =====================================================
+-- 10. INDEXES
+-- =====================================================
 
 -- USERS
+
 CREATE INDEX idx_users_region
 ON users(id_region);
+
+CREATE INDEX idx_users_company
+ON users(company_id);
 
 CREATE INDEX idx_users_active
 ON users(active_user);
 
+
+-- COMPANIES
+
+CREATE INDEX idx_company_domains_company
+ON company_domains(id_company);
+
+
 -- CONTRACTS
+
 CREATE INDEX idx_contracts_region
 ON contracts(id_region);
 
-CREATE INDEX idx_contracts_active
-ON contracts(active_contract);
+CREATE INDEX idx_contracts_company
+ON contracts(company_id);
+
+CREATE INDEX idx_contracts_company_active
+ON contracts(company_id, active_contract);
+
 
 -- PRODUCTS
+
 CREATE INDEX idx_products_name
 ON products(name_product);
 
 CREATE INDEX idx_products_active
 ON products(active_product);
 
+
 -- CONTRACT_PRODUCTS
+
 CREATE INDEX idx_contract_products_contract
 ON contract_products(id_contract);
 
@@ -149,6 +294,173 @@ CREATE INDEX idx_contract_products_active
 ON contract_products(active_contract_product);
 
 
--- =============================================
--- END DATABASE
--- =============================================
+-- =====================================================
+-- 11. TRIGGERS DE UPDATED_AT
+-- =====================================================
+
+CREATE TRIGGER trg_regions_updated_at
+BEFORE UPDATE ON regions
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
+
+
+CREATE TRIGGER trg_companies_updated_at
+BEFORE UPDATE ON companies
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
+
+
+CREATE TRIGGER trg_company_domains_updated_at
+BEFORE UPDATE ON company_domains
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
+
+
+CREATE TRIGGER trg_users_updated_at
+BEFORE UPDATE ON users
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
+
+
+CREATE TRIGGER trg_contracts_updated_at
+BEFORE UPDATE ON contracts
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
+
+
+CREATE TRIGGER trg_products_updated_at
+BEFORE UPDATE ON products
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
+
+
+CREATE TRIGGER trg_contract_products_updated_at
+BEFORE UPDATE ON contract_products
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
+
+
+-- =====================================================
+-- 12. INSERT INICIAL DE REGIONS
+-- =====================================================
+
+INSERT INTO regions (name_region)
+VALUES
+    ('Sudeste'),
+    ('Sul'),
+    ('Norte'),
+    ('Nordeste'),
+    ('Centro-Oeste');
+
+
+-- =====================================================
+-- 13. INSERT INICIAL DE COMPANIES
+-- =====================================================
+
+INSERT INTO companies (name_company)
+VALUES
+    ('Vale'),
+    ('Samarco'),
+    ('Viferro');
+
+
+-- =====================================================
+-- 14. INSERT INICIAL DE COMPANY_DOMAINS
+-- =====================================================
+
+INSERT INTO company_domains (id_company, domain)
+SELECT id_company, 'vale.com.br'
+FROM companies
+WHERE name_company = 'Vale';
+
+INSERT INTO company_domains (id_company, domain)
+SELECT id_company, 'samarco.com.br'
+FROM companies
+WHERE name_company = 'Samarco';
+
+INSERT INTO company_domains (id_company, domain)
+SELECT id_company, 'viferro.com.br'
+FROM companies
+WHERE name_company = 'Viferro';
+
+
+-- =====================================================
+-- 15. USUARIO MASTER INICIAL
+-- =====================================================
+
+INSERT INTO users (
+    name_user,
+    email_user,
+    password_user,
+    role_user,
+    id_region,
+    company_id,
+    active_user
+)
+VALUES (
+    'Gabryel Souza',
+    'gabryel@viferro.com.br',
+    '$2b$12$z.PPmVGLLE45h2iRkCcCMes7WQ4O9iNTmHR1UIBnEu8T70iNKUJ6K',
+    'MASTER',
+    (SELECT id_region FROM regions WHERE name_region = 'Sudeste'),
+    NULL,
+    TRUE
+);
+
+
+-- =====================================================
+-- 16. CONSULTAS DE CONFERENCIA
+-- =====================================================
+
+-- EMPRESAS E DOMINIOS
+
+SELECT
+    c.id_company,
+    c.name_company,
+    cd.domain,
+    cd.active_domain
+FROM companies c
+INNER JOIN company_domains cd
+    ON cd.id_company = c.id_company
+ORDER BY c.name_company;
+
+
+-- REGIOES
+
+SELECT *
+FROM regions
+ORDER BY id_region;
+
+
+-- USUARIOS
+
+SELECT
+    id_user,
+    name_user,
+    email_user,
+    role_user,
+    id_region,
+    company_id,
+    active_user
+FROM users;
+
+
+-- CONTRATOS
+
+SELECT *
+FROM contracts;
+
+
+-- TABELAS CRIADAS
+
+SELECT
+    table_name
+FROM information_schema.tables
+WHERE table_schema = 'public'
+  AND table_type = 'BASE TABLE'
+ORDER BY table_name;
+
+
+-- =====================================================
+-- FIM DO SCRIPT
+-- =====================================================

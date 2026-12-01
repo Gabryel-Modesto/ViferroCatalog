@@ -10,14 +10,32 @@ const authMiddleware = async (req, res, next) => {
       throw new AppError("Token não informado", 401);
     }
 
-    const [scheme, token] = authHeader.split(" ");
+    // Validar formato Bearer
+    const parts = authHeader.trim().split(/\s+/);
 
-    if (scheme !== "Bearer" || !token) {
+    if (parts.length !== 2 || parts[0] !== "Bearer") {
       throw new AppError("Formato de token inválido", 401);
     }
 
+    const token = parts[1];
+
+    // Verificar configuração do JWT
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET não configurado");
+    }
+
+    // Validar token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    if (
+      typeof decoded !== "object" ||
+      !Number.isSafeInteger(Number(decoded.id_user)) ||
+      Number(decoded.id_user) <= 0
+    ) {
+      throw new AppError("Token inválido", 401);
+    }
+
+    // Buscar usuário atualizado no banco
     const user = await findUserById(decoded.id_user);
 
     if (!user) {
@@ -28,13 +46,17 @@ const authMiddleware = async (req, res, next) => {
       throw new AppError("Usuário desativado", 403);
     }
 
+    // Disponibilizar dados autenticados
     req.user = {
       id_user: user.id_user,
+      name_user: user.name_user,
+      email_user: user.email_user,
       role_user: user.role_user,
       id_region: user.id_region,
+      company_id: user.company_id,
     };
 
-    next();
+    return next();
   } catch (error) {
     if (error instanceof AppError) {
       return next(error);
@@ -42,12 +64,13 @@ const authMiddleware = async (req, res, next) => {
 
     if (
       error.name === "JsonWebTokenError" ||
-      error.name === "TokenExpiredError"
+      error.name === "TokenExpiredError" ||
+      error.name === "NotBeforeError"
     ) {
       return next(new AppError("Token inválido ou expirado", 401));
     }
 
-    next(error);
+    return next(error);
   }
 };
 
