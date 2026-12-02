@@ -10,28 +10,32 @@ import {
 } from "../controllers/contractController.js";
 
 import authMiddleware from "../middlewares/authMiddlewares.js";
+import { authorizeManagement } from "../middlewares/permissions.js";
 
 const router = express.Router();
 
-// AUTENTICAÇÃO
+// Todos os endpoints exigem autenticação.
 router.use(authMiddleware);
 
-// LISTAR CONTRATOS
+// CONSULTAS: MASTER, ADMIN E USER
 router.get("/", getAllContractsController);
-
-// BUSCAR CONTRATO
 router.get("/:id_contract", getContractByIdController);
 
-// CADASTRAR CONTRATO
-router.post("/", createContractController);
+// GERENCIAMENTO: SOMENTE MASTER E ADMIN
+router.post("/", authorizeManagement, createContractController);
 
-// ATUALIZAR CONTRATO
-router.put("/:id_contract", updateContractController);
+router.put("/:id_contract", authorizeManagement, updateContractController);
 
-// DESATIVAR CONTRATO
-router.patch("/:id_contract/deactivate", deactivateContractController);
+router.patch(
+  "/:id_contract/deactivate",
+  authorizeManagement,
+  deactivateContractController,
+);
 
-// ATIVAR CONTRATO
-router.patch("/:id_contract/activate", activateContractController);
+router.patch(
+  "/:id_contract/activate",
+  authorizeManagement,
+  activateContractController,
+);
 
 export default router;

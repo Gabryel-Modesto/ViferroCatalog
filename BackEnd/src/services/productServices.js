@@ -1,6 +1,11 @@
 import AppError from "../utils/AppError.js";
 
 import {
+  validateAuthenticatedUser,
+  validateManagementUser,
+} from "../utils/permissions.js";
+
+import {
   findAllProducts,
   findProductById,
   findProductByCode,
@@ -10,23 +15,7 @@ import {
   deactivateProduct,
 } from "../repositories/productRepository.js";
 
-const validateAuthenticatedUser = (user) => {
-  if (!user) {
-    throw new AppError("Usuário não autenticado", 401);
-  }
-
-  if (!["MASTER", "ADMIN", "USER"].includes(user.role_user)) {
-    throw new AppError("Perfil de usuário inválido", 403);
-  }
-};
-
-const authorizeProductManagement = (user) => {
-  validateAuthenticatedUser(user);
-
-  if (!["MASTER", "ADMIN"].includes(user.role_user)) {
-    throw new AppError("Você não tem permissão para gerenciar produtos", 403);
-  }
-};
+// VALIDAÇÕES
 
 const validateProductName = (name_product) => {
   if (typeof name_product !== "string" || !name_product.trim()) {
@@ -84,10 +73,11 @@ const normalizeOptionalField = (value) => {
   return normalized || null;
 };
 
+// CONSULTAS
 const getAllProducts = async (user) => {
   validateAuthenticatedUser(user);
 
-  return await findAllProducts();
+  return await findAllProducts(user.role_user);
 };
 
 const getProductById = async (id_product, user) => {
@@ -99,7 +89,7 @@ const getProductById = async (id_product, user) => {
     throw new AppError("ID do produto inválido", 400);
   }
 
-  const product = await findProductById(productId);
+  const product = await findProductById(productId, user.role_user);
 
   if (!product) {
     throw new AppError("Produto não encontrado", 404);
@@ -108,8 +98,9 @@ const getProductById = async (id_product, user) => {
   return product;
 };
 
+// CRIAÇÃO
 const createProductService = async (data, user) => {
-  authorizeProductManagement(user);
+  validateManagementUser(user);
 
   const { name_product, description_product, cod_vale_product, photo_product } =
     data;
@@ -135,8 +126,9 @@ const createProductService = async (data, user) => {
   );
 };
 
+// ATUALIZAÇÃO
 const updateProductService = async (data, id_product, user) => {
-  authorizeProductManagement(user);
+  validateManagementUser(user);
 
   const { name_product, description_product, cod_vale_product, photo_product } =
     data;
@@ -152,7 +144,7 @@ const updateProductService = async (data, id_product, user) => {
     throw new AppError("ID do produto inválido", 400);
   }
 
-  const existingProduct = await findProductById(productId);
+  const existingProduct = await findProductById(productId, user.role_user);
 
   if (!existingProduct) {
     throw new AppError("Produto não encontrado", 404);
@@ -178,8 +170,9 @@ const updateProductService = async (data, id_product, user) => {
   );
 };
 
+// ATIVAÇÃO
 const activateProductService = async (id_product, user) => {
-  authorizeProductManagement(user);
+  validateManagementUser(user);
 
   const product = await getProductById(id_product, user);
 
@@ -190,8 +183,9 @@ const activateProductService = async (id_product, user) => {
   return await activateProduct(product.id_product);
 };
 
+// DESATIVAÇÃO
 const deactivateProductService = async (id_product, user) => {
-  authorizeProductManagement(user);
+  validateManagementUser(user);
 
   const product = await getProductById(id_product, user);
 

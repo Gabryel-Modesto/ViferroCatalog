@@ -1,6 +1,7 @@
 import pool from "../config/database.js";
 
-const findAllProducts = async () => {
+// LISTAR PRODUTOS
+const findAllProducts = async (role_user) => {
   const result = await pool.query(
     `SELECT
       id_product,
@@ -12,13 +13,19 @@ const findAllProducts = async () => {
       created_at,
       updated_at
      FROM products
+     WHERE (
+       $1 IN ('MASTER', 'ADMIN')
+       OR active_product = TRUE
+     )
      ORDER BY name_product ASC`,
+    [role_user],
   );
 
   return result.rows;
 };
 
-const findProductById = async (id_product) => {
+// BUSCAR PRODUTO POR ID
+const findProductById = async (id_product, role_user) => {
   const result = await pool.query(
     `SELECT
       id_product,
@@ -30,13 +37,18 @@ const findProductById = async (id_product) => {
       created_at,
       updated_at
      FROM products
-     WHERE id_product = $1`,
-    [id_product],
+     WHERE id_product = $1
+       AND (
+         $2 IN ('MASTER', 'ADMIN')
+         OR active_product = TRUE
+       )`,
+    [id_product, role_user],
   );
 
   return result.rows[0];
 };
 
+// BUSCAR PRODUTO PELO CÓDIGO
 const findProductByCode = async (cod_vale_product) => {
   const result = await pool.query(
     `SELECT
@@ -56,6 +68,7 @@ const findProductByCode = async (cod_vale_product) => {
   return result.rows[0];
 };
 
+// CADASTRAR PRODUTO
 const createProduct = async (
   name_product,
   description_product,
@@ -88,6 +101,7 @@ const createProduct = async (
   return result.rows[0];
 };
 
+// ATUALIZAR PRODUTO
 const updateProduct = async (
   name_product,
   description_product,
@@ -124,6 +138,7 @@ const updateProduct = async (
   return result.rows[0];
 };
 
+// ATIVAR PRODUTO
 const activateProduct = async (id_product) => {
   const result = await pool.query(
     `UPDATE products
@@ -142,6 +157,7 @@ const activateProduct = async (id_product) => {
   return result.rows[0];
 };
 
+// DESATIVAR PRODUTO
 const deactivateProduct = async (id_product) => {
   const result = await pool.query(
     `UPDATE products

@@ -14,14 +14,14 @@ import { authorizeManagement } from "../middlewares/permissions.js";
 
 const router = express.Router();
 
-// Todas as rotas exigem autenticação
+// Todos os endpoints exigem autenticação.
 router.use(authMiddleware);
 
-// Consultas: MASTER, ADMIN e USER
+// CONSULTAS: MASTER, ADMIN E USER
 router.get("/", getAllProductsController);
 router.get("/:id_product", getProductByIdController);
 
-// Gerenciamento: somente MASTER e ADMIN
+// GERENCIAMENTO: SOMENTE MASTER E ADMIN
 router.post("/", authorizeManagement, createProductController);
 
 router.put("/:id_product", authorizeManagement, updateProductController);

@@ -22,7 +22,10 @@ const findAllContracts = async (role_user, company_id) => {
        ON co.id_company = c.company_id
      WHERE (
        $1 IN ('MASTER', 'ADMIN')
-       OR c.company_id = $2
+       OR (
+         c.company_id = $2
+         AND c.active_contract = TRUE
+       )
      )
      ORDER BY c.created_at DESC`,
     [role_user, company_id],
@@ -54,7 +57,10 @@ const findContractById = async (id_contract, role_user, company_id) => {
      WHERE c.id_contract = $1
        AND (
          $2 IN ('MASTER', 'ADMIN')
-         OR c.company_id = $3
+         OR (
+           c.company_id = $3
+           AND c.active_contract = TRUE
+         )
        )`,
     [id_contract, role_user, company_id],
   );

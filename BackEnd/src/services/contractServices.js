@@ -1,6 +1,11 @@
 import AppError from "../utils/AppError.js";
 
 import {
+  validateAuthenticatedUser,
+  validateManagementUser,
+} from "../utils/permissions.js";
+
+import {
   findAllContracts,
   findContractById,
   createContract,
@@ -11,15 +16,7 @@ import {
 
 import { findById as findRegionById } from "../repositories/regionRepository.js";
 
-const validateAuthenticatedUser = (user) => {
-  if (!user) {
-    throw new AppError("Usuário não autenticado", 401);
-  }
-
-  if (!["MASTER", "ADMIN", "USER"].includes(user.role_user)) {
-    throw new AppError("Perfil de usuário inválido", 403);
-  }
-};
+// VALIDAÇÕES
 
 const validateContractName = (name_contract) => {
   if (typeof name_contract !== "string" || !name_contract.trim()) {
@@ -98,6 +95,8 @@ const validateCompany = (company_id) => {
   return companyId;
 };
 
+// NORMALIZAÇÃO
+
 const normalizeNumber = (number_contract) => {
   if (number_contract === undefined || number_contract === null) {
     return null;
@@ -117,6 +116,8 @@ const normalizeDescription = (description_contract) => {
 
   return normalized || null;
 };
+
+// CONSULTAS
 
 const getAllContracts = async (user) => {
   validateAuthenticatedUser(user);
@@ -146,8 +147,10 @@ const getContractById = async (id_contract, user) => {
   return contract;
 };
 
+// CRIAÇÃO
+
 const createContractService = async (data, user) => {
-  validateAuthenticatedUser(user);
+  validateManagementUser(user);
 
   const {
     name_contract,
@@ -162,16 +165,7 @@ const createContractService = async (data, user) => {
   validateDescription(description_contract);
 
   const regionId = await validateRegion(id_region);
-
-  let companyId;
-
-  if (user.role_user === "USER") {
-    // Usuário comum utiliza exclusivamente sua própria empresa.
-    companyId = validateCompany(user.company_id);
-  } else {
-    // MASTER e ADMIN podem escolher a empresa do contrato.
-    companyId = validateCompany(company_id);
-  }
+  const companyId = validateCompany(company_id);
 
   return await createContract(
     name_contract.trim(),
@@ -182,8 +176,10 @@ const createContractService = async (data, user) => {
   );
 };
 
+// ATUALIZAÇÃO
+
 const updateContractService = async (data, id_contract, user) => {
-  validateAuthenticatedUser(user);
+  validateManagementUser(user);
 
   const { name_contract, number_contract, description_contract, id_region } =
     data;
@@ -222,8 +218,10 @@ const updateContractService = async (data, id_contract, user) => {
   );
 };
 
+// ATIVAÇÃO
+
 const activateContractService = async (id_contract, user) => {
-  validateAuthenticatedUser(user);
+  validateManagementUser(user);
 
   const contractId = Number(id_contract);
 
@@ -248,8 +246,10 @@ const activateContractService = async (id_contract, user) => {
   return await activateContract(contractId, user.role_user, user.company_id);
 };
 
+// DESATIVAÇÃO
+
 const deactivateContractService = async (id_contract, user) => {
-  validateAuthenticatedUser(user);
+  validateManagementUser(user);
 
   const contractId = Number(id_contract);
 

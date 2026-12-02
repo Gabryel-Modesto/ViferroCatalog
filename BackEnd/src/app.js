@@ -8,6 +8,8 @@ import regionRoutes from "./routes/region.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import contractRoutes from "./routes/contract.routes.js";
+import productRoutes from "./routes/product.routes.js";
+import companyRoutes from "./routes/company.routes.js";
 
 const app = express();
 
@@ -25,6 +27,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/regions", regionRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/contracts", contractRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api/companies", companyRoutes);
+
 
 // TRATAMENTO DE ERROS
 app.use(notfound);
