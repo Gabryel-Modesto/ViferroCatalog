@@ -14,26 +14,20 @@ import { authorizeManagement } from "../middlewares/permissions.js";
 
 const router = express.Router();
 
-// AUTENTICAÇÃO E AUTORIZAÇÃO
+// AUTENTICAÇÃO
 router.use(authMiddleware);
-router.use(authorizeManagement);
 
-// LISTAR REGIÕES
+// CONSULTAS - TODOS OS USUÁRIOS AUTENTICADOS
 router.get("/", getAllRegionsController);
-
-// BUSCAR REGIÃO
 router.get("/:id", getRegionByIdController);
 
-// CADASTRAR REGIÃO
-router.post("/", createController);
+// OPERAÇÕES ADMINISTRATIVAS - MASTER E ADMIN
+router.post("/", authorizeManagement, createController);
 
-// ATUALIZAR REGIÃO
-router.put("/:id", updateRegionController);
+router.put("/:id", authorizeManagement, updateRegionController);
 
-// DESATIVAR REGIÃO
-router.patch("/:id/deactivate", desactivatedRegionController);
+router.patch("/:id/deactivate", authorizeManagement,desactivatedRegionController);
 
-// ATIVAR REGIÃO
-router.patch("/:id/activate", activatedRegionController);
+router.patch("/:id/activate", authorizeManagement, activatedRegionController);
 
 export default router;

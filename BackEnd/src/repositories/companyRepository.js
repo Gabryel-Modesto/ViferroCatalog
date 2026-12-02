@@ -132,10 +132,6 @@ const deactivateCompany = async (id_company) => {
   return result.rows[0];
 };
 
-// ==========================================
-// DOMÍNIOS DAS EMPRESAS
-// ==========================================
-
 // LISTAR DOMÍNIOS DE UMA EMPRESA
 const findCompanyDomains = async (id_company) => {
   const result = await pool.query(
@@ -230,6 +226,7 @@ const deactivateCompanyDomain = async (id_company_domain) => {
   return result.rows[0];
 };
 
+// EXPORTAÇÕES
 export {
   findCompanyByDomain,
   findAllCompanies,

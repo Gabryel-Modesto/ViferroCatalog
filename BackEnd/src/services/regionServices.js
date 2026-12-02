@@ -1,4 +1,6 @@
 import AppError from "../utils/AppError.js";
+import { validateManagementUser } from "../utils/permissions.js";
+
 import {
   create,
   findAll,
@@ -6,44 +8,92 @@ import {
   findByName,
   update,
   deactivate,
-  activeted
+  activate,
 } from "../repositories/regionRepository.js";
 
-const getAllRegions = async () => {
-  const result = await findAll();
-  return result;
+// VALIDAÇÃO DO ID
+const validateRegionId = (id_region) => {
+  const id = Number(id_region);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new AppError("Identificador de região inválido", 400);
+  }
+
+  return id;
 };
 
-const getRegionById = async (id) => {
-  const result = await findById(id);
+// VALIDAÇÃO DO NOME
+const validateRegionName = (name_region) => {
+  if (typeof name_region !== "string" || !name_region.trim()) {
+    throw new AppError("Nome da região é obrigatório", 400);
+  }
 
-  if (!result) {
+  const name = name_region.trim();
+
+  if (name.length > 100) {
+    throw new AppError("Nome da região deve ter no máximo 100 caracteres", 400);
+  }
+
+  return name;
+};
+
+// VALIDAÇÃO DO STATUS
+const validateRegionStatus = (active_region) => {
+  if (typeof active_region !== "boolean") {
+    throw new AppError("Status da região deve ser verdadeiro ou falso", 400);
+  }
+
+  return active_region;
+};
+
+// LISTAR TODAS AS REGIÕES
+const getAllRegions = async () => {
+  return await findAll();
+};
+
+// BUSCAR REGIÃO POR ID
+const getRegionById = async (id_region) => {
+  const id = validateRegionId(id_region);
+
+  const region = await findById(id);
+
+  if (!region) {
     throw new AppError("Região não encontrada", 404);
   }
 
-  return result;
+  return region;
 };
 
-const createRegion = async (name) => {
-  const result = await findByName(name);
+// CRIAR REGIÃO
+const createRegion = async (user, name_region) => {
+  validateManagementUser(user);
 
-  if (result) {
+  const name = validateRegionName(name_region);
+
+  const regionExists = await findByName(name);
+
+  if (regionExists) {
     throw new AppError("Região já cadastrada", 409);
   }
 
-  const newRegion = await create(name);
-
-  return newRegion;
+  return await create(name);
 };
 
-const updateRegion = async (name_region, active_region, id_region) => {
-  const regionExists = await findByName(name_region);
+// ATUALIZAR REGIÃO
+const updateRegion = async (user, name_region, active_region, id_region) => {
+  validateManagementUser(user);
 
-  if (regionExists && regionExists.id_region !== Number(id_region)) {
+  const id = validateRegionId(id_region);
+  const name = validateRegionName(name_region);
+  const status = validateRegionStatus(active_region);
+
+  const regionExists = await findByName(name);
+
+  if (regionExists && Number(regionExists.id_region) !== id) {
     throw new AppError("Região já cadastrada", 409);
   }
 
-  const updatedRegion = await update(name_region, active_region, id_region);
+  const updatedRegion = await update(name, status, id);
 
   if (!updatedRegion) {
     throw new AppError("Região não encontrada", 404);
@@ -52,24 +102,42 @@ const updateRegion = async (name_region, active_region, id_region) => {
   return updatedRegion;
 };
 
-const deactivateRegion = async (id_region) => {
-  const desactivatedRegion = await deactivate(id_region);
+// DESATIVAR REGIÃO
+const deactivateRegion = async (user, id_region) => {
+  validateManagementUser(user);
 
-  if (!desactivatedRegion) {
+  const id = validateRegionId(id_region);
+
+  const deactivatedRegion = await deactivate(id);
+
+  if (!deactivatedRegion) {
     throw new AppError("Região não encontrada", 404);
   }
 
-  return desactivatedRegion;
+  return deactivatedRegion;
 };
 
-const activatedRegion = async (id_region) => {
-  const activatedRegion = await activeted(id_region);
+// ATIVAR REGIÃO
+const activateRegion = async (user, id_region) => {
+  validateManagementUser(user);
 
-  if(!activatedRegion) {
+  const id = validateRegionId(id_region);
+
+  const activatedRegion = await activate(id);
+
+  if (!activatedRegion) {
     throw new AppError("Região não encontrada", 404);
-  };
+  }
 
   return activatedRegion;
-}
+};
 
-export { getAllRegions, getRegionById, createRegion, updateRegion, deactivateRegion, activatedRegion };
+// EXPORTAÇÕES
+export {
+  getAllRegions,
+  getRegionById,
+  createRegion,
+  updateRegion,
+  deactivateRegion,
+  activateRegion,
+};

@@ -4,13 +4,15 @@ import {
   createRegion,
   updateRegion,
   deactivateRegion,
-  activatedRegion,
+  activateRegion,
 } from "../services/regionServices.js";
 
+// LISTAR TODAS AS REGIÕES
 const getAllRegionsController = async (req, res, next) => {
   try {
     const regions = await getAllRegions();
-    res.status(200).json({
+
+    return res.status(200).json({
       success: true,
       data: regions,
     });
@@ -19,23 +21,26 @@ const getAllRegionsController = async (req, res, next) => {
   }
 };
 
+// BUSCAR REGIÃO POR ID
 const getRegionByIdController = async (req, res, next) => {
   try {
-    const regionId = await getRegionById(req.params.id);
-    res.status(200).json({
+    const region = await getRegionById(req.params.id);
+
+    return res.status(200).json({
       success: true,
-      data: regionId,
+      data: region,
     });
   } catch (error) {
     next(error);
   }
 };
 
+// CRIAR REGIÃO
 const createController = async (req, res, next) => {
   try {
-    const newRegion = await createRegion(req.body.name_region);
+    const newRegion = await createRegion(req.user, req.body.name_region);
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       data: newRegion,
     });
@@ -44,14 +49,20 @@ const createController = async (req, res, next) => {
   }
 };
 
+// ATUALIZAR REGIÃO
 const updateRegionController = async (req, res, next) => {
   try {
     const { name_region, active_region } = req.body;
     const { id } = req.params;
 
-    const updatedRegion = await updateRegion(name_region, active_region, id);
+    const updatedRegion = await updateRegion(
+      req.user,
+      name_region,
+      active_region,
+      id,
+    );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: updatedRegion,
     });
@@ -60,26 +71,28 @@ const updateRegionController = async (req, res, next) => {
   }
 };
 
+// DESATIVAR REGIÃO
 const desactivatedRegionController = async (req, res, next) => {
   try {
-    const desativatedRegion = await deactivateRegion(req.params.id);
+    const deactivatedRegion = await deactivateRegion(req.user, req.params.id);
 
-    res.status(200).json({
-      sucess: true,
-      data: desativatedRegion,
+    return res.status(200).json({
+      success: true,
+      data: deactivatedRegion,
     });
   } catch (error) {
     next(error);
   }
 };
 
+// ATIVAR REGIÃO
 const activatedRegionController = async (req, res, next) => {
   try {
-    const activated = await activatedRegion(req.params.id);
+    const activatedRegion = await activateRegion(req.user, req.params.id);
 
-    res.status(200).json({
-      sucess: true,
-      data: activated,
+    return res.status(200).json({
+      success: true,
+      data: activatedRegion,
     });
   } catch (error) {
     next(error);
@@ -92,5 +105,5 @@ export {
   createController,
   updateRegionController,
   desactivatedRegionController,
-  activatedRegionController
+  activatedRegionController,
 };

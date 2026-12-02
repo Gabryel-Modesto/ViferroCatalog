@@ -16,8 +16,9 @@ import {
 
 import { findById as findRegionById } from "../repositories/regionRepository.js";
 
-// VALIDAÇÕES
+import { findCompanyById } from "../repositories/companyRepository.js";
 
+// VALIDAÇÕES
 const validateContractName = (name_contract) => {
   if (typeof name_contract !== "string" || !name_contract.trim()) {
     throw new AppError("O nome do contrato é obrigatório", 400);
@@ -85,18 +86,27 @@ const validateRegion = async (id_region) => {
   return regionId;
 };
 
-const validateCompany = (company_id) => {
+const validateCompany = async (company_id) => {
   const companyId = Number(company_id);
 
   if (!Number.isSafeInteger(companyId) || companyId <= 0) {
     throw new AppError("Empresa inválida ou não informada", 400);
   }
 
+  const company = await findCompanyById(companyId);
+
+  if (!company) {
+    throw new AppError("Empresa não encontrada", 404);
+  }
+
+  if (!company.active_company) {
+    throw new AppError("A empresa selecionada está inativa", 400);
+  }
+
   return companyId;
 };
 
 // NORMALIZAÇÃO
-
 const normalizeNumber = (number_contract) => {
   if (number_contract === undefined || number_contract === null) {
     return null;
@@ -118,7 +128,6 @@ const normalizeDescription = (description_contract) => {
 };
 
 // CONSULTAS
-
 const getAllContracts = async (user) => {
   validateAuthenticatedUser(user);
 
@@ -148,7 +157,6 @@ const getContractById = async (id_contract, user) => {
 };
 
 // CRIAÇÃO
-
 const createContractService = async (data, user) => {
   validateManagementUser(user);
 
@@ -165,7 +173,7 @@ const createContractService = async (data, user) => {
   validateDescription(description_contract);
 
   const regionId = await validateRegion(id_region);
-  const companyId = validateCompany(company_id);
+  const companyId = await validateCompany(company_id);
 
   return await createContract(
     name_contract.trim(),
@@ -177,7 +185,6 @@ const createContractService = async (data, user) => {
 };
 
 // ATUALIZAÇÃO
-
 const updateContractService = async (data, id_contract, user) => {
   validateManagementUser(user);
 
@@ -219,7 +226,6 @@ const updateContractService = async (data, id_contract, user) => {
 };
 
 // ATIVAÇÃO
-
 const activateContractService = async (id_contract, user) => {
   validateManagementUser(user);
 
@@ -247,7 +253,6 @@ const activateContractService = async (id_contract, user) => {
 };
 
 // DESATIVAÇÃO
-
 const deactivateContractService = async (id_contract, user) => {
   validateManagementUser(user);
 
