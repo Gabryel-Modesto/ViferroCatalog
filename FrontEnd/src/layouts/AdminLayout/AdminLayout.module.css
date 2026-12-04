@@ -1,0 +1,28 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 36px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+  .content {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 22px 16px;
+  }
+}

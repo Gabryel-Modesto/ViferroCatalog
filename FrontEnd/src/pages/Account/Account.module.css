@@ -1,0 +1,367 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px;
+  min-width: 0;
+}
+
+.pageHeader h1 {
+  margin: 8px 0;
+  color: var(--color-text);
+  font-size: 28px;
+}
+
+.pageHeader p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.eyebrow {
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.accountLayout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.profileCard,
+.formCard {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+}
+
+.profileCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 22px;
+  text-align: center;
+}
+
+.profileAvatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 15px;
+  border-radius: 50%;
+  background: var(--color-background);
+  color: var(--color-primary-dark);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.profileCard h2 {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font-size: 17px;
+}
+
+.profileCard > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.profileBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #e8f5ed;
+  color: #267747;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profileDivider {
+  width: 100%;
+  height: 1px;
+  margin: 24px 0;
+  background: var(--color-border);
+}
+
+.profileInfo {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 18px;
+  text-align: left;
+}
+
+.profileInfo > div {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 5px 9px;
+  color: var(--color-text-secondary);
+}
+
+.profileInfo > div svg {
+  grid-row: span 2;
+}
+
+.profileInfo span {
+  font-size: 11px;
+}
+
+.profileInfo strong {
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.formsColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.formCard {
+  padding: 25px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 24px;
+}
+
+.sectionIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-primary);
+}
+
+.sectionHeader h2 {
+  margin: 0 0 5px;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.sectionHeader p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.formCard form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.formCard label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  color: var(--color-text-secondary);
+  transition: border-color 0.2s;
+}
+
+.inputWrapper:focus-within {
+  border-color: var(--color-primary);
+}
+
+.inputWrapper input {
+  width: 100%;
+  min-width: 0;
+  height: 41px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.inputWrapper input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+}
+
+.formCard label small,
+.readOnlyFields small {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.passwordToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  color: var(--color-primary);
+}
+
+.readOnlyFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.readOnlyFields > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-background);
+}
+
+.readOnlyFields span {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.readOnlyFields strong {
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 17px;
+  border: none;
+  border-radius: 7px;
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.primaryButton:hover {
+  opacity: 0.9;
+}
+
+.feedbackError,
+.feedbackSuccess {
+  padding: 14px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.feedbackError {
+  border: 1px solid #f2cccc;
+  background: #fceaea;
+  color: #a83232;
+}
+
+.feedbackSuccess {
+  border: 1px solid #cce8d5;
+  background: #e8f5ed;
+  color: #267747;
+}
+
+@media (max-width: 900px) {
+  .accountLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .profileCard {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    justify-items: start;
+    column-gap: 16px;
+    text-align: left;
+  }
+
+  .profileAvatar {
+    grid-row: span 3;
+    margin: 0;
+  }
+
+  .profileCard h2 {
+    align-self: end;
+  }
+
+  .profileCard > p {
+    align-self: start;
+  }
+
+  .profileBadge {
+    justify-self: start;
+    margin-top: 5px;
+  }
+
+  .profileDivider,
+  .profileInfo {
+    grid-column: 1 / -1;
+  }
+
+  .profileDivider {
+    margin: 20px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 22px 16px;
+    gap: 20px;
+  }
+
+  .pageHeader h1 {
+    font-size: 24px;
+  }
+
+  .formCard {
+    padding: 19px 16px;
+  }
+
+  .readOnlyFields {
+    grid-template-columns: 1fr;
+  }
+
+  .primaryButton {
+    width: 100%;
+  }
+}

@@ -1,0 +1,135 @@
+.authLayout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--color-white);
+}
+
+.authBrand {
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.authBrand::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: var(--color-primary);
+}
+
+.brandHeader,
+.brandContent,
+.brandFooter {
+  position: relative;
+  z-index: 1;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border: 2px solid var(--color-primary);
+  padding: 8px 12px;
+}
+
+.logoSymbol {
+  color: var(--color-primary);
+  font-size: 30px;
+}
+
+.brandContent {
+  max-width: 460px;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.brandContent h1 {
+  font-size: clamp(32px, 3.5vw, 48px);
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--color-white);
+  margin-bottom: 24px;
+}
+
+.brandContent h1 span {
+  color: var(--color-primary);
+}
+
+.brandContent p {
+  color: #c4c4c4;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.brandFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #a0a0a0;
+  font-size: 12px;
+}
+
+.authContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+  background: var(--color-white);
+}
+
+.contentContainer {
+  width: 100%;
+  max-width: 420px;
+}
+
+@media (max-width: 768px) {
+  .authLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .authBrand {
+    min-height: 280px;
+    padding: 28px;
+  }
+
+  .brandContent {
+    margin-top: 48px;
+  }
+
+  .brandContent h1 {
+    font-size: 30px;
+  }
+
+  .brandContent p {
+    font-size: 14px;
+  }
+
+  .authContent {
+    padding: 48px 24px;
+  }
+}
+
+@media (max-width: 400px) {
+  .brandFooter {
+    flex-direction: column;
+  }
+}

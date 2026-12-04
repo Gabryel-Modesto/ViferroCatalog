@@ -1,0 +1,56 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+
+:root {
+  /* Identidade Viferro */
+  --color-primary: #EDB856;
+  --color-primary-dark: #1A1A1A;
+  --color-accent: #EDB856;
+
+  /* Textos */
+  --color-text: #252525;
+  --color-text-secondary: #777777;
+
+  /* Superfícies */
+  --color-background: #F7F7F7;
+  --color-white: #FFFFFF;
+  --color-border: #E5E5E5;
+
+  /* Tipografia */
+  --font-primary: 'Inter', sans-serif;
+}
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-primary);
+  background: var(--color-background);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}

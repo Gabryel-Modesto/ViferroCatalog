@@ -1,0 +1,80 @@
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 21px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.statIcon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+
+.blue {
+  color: #3975d7;
+  background: #eaf1ff;
+}
+
+.green {
+  color: #239b68;
+  background: #e7f7ef;
+}
+
+.orange {
+  color: #d58b27;
+  background: #fff4df;
+}
+
+.red {
+  color: #d65c5c;
+  background: #ffeded;
+}
+
+.statInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.statInfo span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.statInfo strong {
+  color: var(--color-text);
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.statInfo small {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 450px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+}
