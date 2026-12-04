@@ -1,0 +1,67 @@
+ BackEnd/.env                                       |    6 [31m-[m
+ FrontEnd/.gitignore                                |   24 [32m+[m
+ FrontEnd/README.md                                 |  Bin [31m0[m -> [32m8496[m bytes
+ FrontEnd/eslint.config.js                          |   21 [32m+[m
+ FrontEnd/index.html                                |   13 [32m+[m
+ FrontEnd/package-lock.json                         | 3619 [32m++++++++++++++++++++[m
+ FrontEnd/package.json                              |   33 [32m+[m
+ FrontEnd/public/favicon.svg                        |    1 [32m+[m
+ FrontEnd/public/icons.svg                          |   24 [32m+[m
+ FrontEnd/src/App.jsx                               |   84 [32m+[m
+ FrontEnd/src/components/Footer/Footer.jsx          |   11 [32m+[m
+ FrontEnd/src/components/Footer/Footer.module.css   |   13 [32m+[m
+ FrontEnd/src/components/Header/Header.jsx          |   34 [32m+[m
+ FrontEnd/src/components/Header/Header.module.css   |   72 [32m+[m
+ .../src/components/LogoutButton/LogoutButton.jsx   |   87 [32m+[m
+ .../LogoutButton/LogoutButton.module.css           |  149 [32m+[m
+ FrontEnd/src/components/Sidebar/Sidebar.jsx        |  167 [32m+[m
+ FrontEnd/src/components/Sidebar/Sidebar.module.css |  221 [32m++[m
+ FrontEnd/src/data/catalogData.js                   |   83 [32m+[m
+ FrontEnd/src/data/contractsData.js                 |   62 [32m+[m
+ FrontEnd/src/layouts/AdminLayout/AdminLayout.jsx   |   23 [32m+[m
+ .../src/layouts/AdminLayout/AdminLayout.module.css |   28 [32m+[m
+ FrontEnd/src/layouts/AuthLayout/AuthLayout.jsx     |   44 [32m+[m
+ .../src/layouts/AuthLayout/AuthLayout.module.css   |  135 [32m+[m
+ FrontEnd/src/layouts/MainLayout/MainLayout.jsx     |   23 [32m+[m
+ .../src/layouts/MainLayout/MainLayout.module.css   |   11 [32m+[m
+ FrontEnd/src/main.jsx                              |   14 [32m+[m
+ FrontEnd/src/pages/Account/Account.jsx             |  372 [32m++[m
+ FrontEnd/src/pages/Account/Account.module.css      |  367 [32m++[m
+ FrontEnd/src/pages/Admin/Contracts/Contracts.jsx   |  571 [32m+++[m
+ .../src/pages/Admin/Contracts/Contracts.module.css |  594 [32m++++[m
+ FrontEnd/src/pages/Admin/Dashboard/Dashboard.jsx   |  246 [32m++[m
+ .../src/pages/Admin/Dashboard/Dashboard.module.css |  391 [32m+++[m
+ FrontEnd/src/pages/Admin/Products/Products.jsx     |    0
+ .../src/pages/Admin/Products/Products.module.css   |    0
+ FrontEnd/src/pages/Admin/UserForm/UserForm.jsx     |    0
+ .../src/pages/Admin/UserForm/UserForm.module.css   |    0
+ FrontEnd/src/pages/Admin/Users/Users.jsx           |  416 [32m+++[m
+ FrontEnd/src/pages/Admin/Users/Users.module.css    |  448 [32m+++[m
+ .../components/ContractFilters/ContractFilters.jsx |   52 [32m+[m
+ .../ContractFilters/ContractFilters.module.css     |  103 [32m+[m
+ .../ContractFormModal/ContractFormModal.jsx        |  183 [32m+[m
+ .../ContractFormModal/ContractFormModal.module.css |  174 [32m+[m
+ .../components/ContractStats/ContractStats.jsx     |   60 [32m+[m
+ .../ContractStats/ContractStats.module.css         |   80 [32m+[m
+ .../components/ContractTable/ContractTable.jsx     |  136 [32m+[m
+ .../ContractTable/ContractTable.module.css         |  167 [32m+[m
+ FrontEnd/src/pages/Catalog/Catalog.jsx             |  174 [32m+[m
+ FrontEnd/src/pages/Catalog/Catalog.module.css      |  427 [32m+++[m
+ FrontEnd/src/pages/CheckEmail/CheckEmail.jsx       |   40 [32m+[m
+ .../src/pages/CheckEmail/CheckEmail.module.css     |   97 [32m+[m
+ FrontEnd/src/pages/Contracts/Contracts.jsx         |  155 [32m+[m
+ FrontEnd/src/pages/Contracts/Contracts.module.css  |  342 [32m++[m
+ .../src/pages/ForgotPassword/ForgotPassword.jsx    |   72 [32m+[m
+ .../pages/ForgotPassword/ForgotPassword.module.css |  166 [32m+[m
+ FrontEnd/src/pages/Login/Login.jsx                 |  145 [32m+[m
+ FrontEnd/src/pages/Login/Login.module.css          |  178 [32m+[m
+ .../src/pages/PasswordUpdated/PasswordUpdated.jsx  |   39 [32m+[m
+ .../PasswordUpdated/PasswordUpdated.module.css     |  117 [32m+[m
+ .../src/pages/ProductDetails/ProductDetails.jsx    |  137 [32m+[m
+ .../pages/ProductDetails/ProductDetails.module.css |  325 [32m++[m
+ FrontEnd/src/pages/ResetPassword/ResetPassword.jsx |  127 [32m+[m
+ .../pages/ResetPassword/ResetPassword.module.css   |  162 [32m+[m
+ FrontEnd/src/services/api.js                       |   24 [32m+[m
+ FrontEnd/src/styles/global.css                     |   56 [32m+[m
+ FrontEnd/vite.config.js                            |   11 [32m+[m
+ 66 files changed, 12150 insertions(+), 6 deletions(-)
