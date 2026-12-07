@@ -1,3 +1,4 @@
+
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
@@ -21,16 +22,7 @@ import Account from "./pages/Account/Account";
 import Dashboard from "./pages/Admin/Dashboard/Dashboard";
 import Users from "./pages/Admin/Users/Users";
 import AdminContracts from "./pages/Admin/Contracts/Contracts";
-
-// Página temporária para telas ainda não desenvolvidas
-function AdminPlaceholder({ title }) {
-  return (
-    <div>
-      <h1>{title}</h1>
-      <p>Esta página será desenvolvida em breve.</p>
-    </div>
-  );
-}
+import Products from "./pages/Admin/Products/Products";
 
 function App() {
   return (
@@ -38,7 +30,7 @@ function App() {
       {/* Rota inicial */}
       <Route path="/" element={<Navigate to="/login" replace />} />
 
-      {/* Páginas públicas de autenticação */}
+      {/* Autenticação */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -51,7 +43,10 @@ function App() {
       <Route element={<MainLayout />}>
         <Route path="/contracts" element={<Contracts />} />
 
-        <Route path="/contracts/:contractId/products" element={<Catalog />} />
+        <Route
+          path="/contracts/:contractId/products"
+          element={<Catalog />}
+        />
 
         <Route
           path="/contracts/:contractId/products/:productId"
@@ -64,19 +59,24 @@ function App() {
       {/* Painel administrativo */}
       <Route element={<AdminLayout />}>
         <Route path="/admin" element={<Dashboard />} />
-
         <Route path="/admin/users" element={<Users />} />
 
-        <Route path="/admin/contracts" element={<AdminContracts />} />
+        <Route
+          path="/admin/contracts"
+          element={<AdminContracts />}
+        />
 
         <Route
           path="/admin/products"
-          element={<AdminPlaceholder title="Produtos" />}
+          element={<Products />}
         />
       </Route>
 
       {/* Rota não encontrada */}
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route
+        path="*"
+        element={<Navigate to="/login" replace />}
+      />
     </Routes>
   );
 }

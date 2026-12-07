@@ -10,11 +10,13 @@ import {
   X,
   Store,
   UserRound,
+  Plus,
 } from "lucide-react";
 
+import LogoutButton from "../LogoutButton/LogoutButton";
 import styles from "./Sidebar.module.css";
 
-function Sidebar({ variant = "client", children }) {
+function Sidebar({ variant = "client", children, footer }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const adminMenu = [
@@ -47,11 +49,6 @@ function Sidebar({ variant = "client", children }) {
       icon: FileText,
       path: "/contracts",
     },
-    {
-      label: "Minha conta",
-      icon: UserRound,
-      path: "/account",
-    },
   ];
 
   const menuItems = variant === "admin" ? adminMenu : clientMenu;
@@ -62,10 +59,12 @@ function Sidebar({ variant = "client", children }) {
 
   return (
     <div className={styles.workspace}>
+      {/* SIDEBAR */}
       <aside
         id="system-sidebar"
         className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
       >
+        {/* CABEÇALHO */}
         <div className={styles.sidebarHeader}>
           <div className={styles.sidebarBrand}>
             <span className={styles.brandIcon}>
@@ -92,6 +91,7 @@ function Sidebar({ variant = "client", children }) {
           </button>
         </div>
 
+        {/* NAVEGAÇÃO */}
         <div className={styles.sidebarContent}>
           <span className={styles.sectionLabel}>
             {variant === "admin" ? "GERENCIAMENTO" : "NAVEGAÇÃO"}
@@ -119,10 +119,26 @@ function Sidebar({ variant = "client", children }) {
               );
             })}
           </nav>
+
+          {/* NOVO PRODUTO */}
+          {variant === "admin" && (
+            <div className={styles.sidebarActions}>
+              <Link
+                to="/admin/products?new=1"
+                className={styles.createProductButton}
+                onClick={closeSidebar}
+              >
+                <Plus size={19} />
+                <span>Novo produto</span>
+              </Link>
+            </div>
+          )}
         </div>
 
-        {variant === "admin" && (
-          <div className={styles.sidebarFooter}>
+        {/* RODAPÉ FIXO */}
+        <div className={styles.sidebarFooter}>
+          {/* ÁREA DO CLIENTE - SOMENTE ADMIN */}
+          {variant === "admin" && (
             <Link
               to="/contracts"
               className={styles.footerLink}
@@ -131,10 +147,29 @@ function Sidebar({ variant = "client", children }) {
               <Store size={18} />
               <span>Área do cliente</span>
             </Link>
+          )}
+
+          {/* MINHA CONTA */}
+          <NavLink
+            to="/account"
+            end
+            className={({ isActive }) =>
+              `${styles.footerLink} ${isActive ? styles.footerLinkActive : ""}`
+            }
+            onClick={closeSidebar}
+          >
+            <UserRound size={18} />
+            <span>Minha conta</span>
+          </NavLink>
+
+          {/* SAIR */}
+          <div className={styles.logoutWrapper}>
+            <LogoutButton />
           </div>
-        )}
+        </div>
       </aside>
 
+      {/* OVERLAY MOBILE */}
       {sidebarOpen && (
         <button
           type="button"
@@ -144,6 +179,7 @@ function Sidebar({ variant = "client", children }) {
         />
       )}
 
+      {/* CONTEÚDO PRINCIPAL */}
       <main className={styles.main}>
         <div className={styles.mobileToolbar}>
           <button
@@ -159,6 +195,8 @@ function Sidebar({ variant = "client", children }) {
         </div>
 
         <div className={styles.content}>{children}</div>
+
+        {footer && <div className={styles.mainFooter}>{footer}</div>}
       </main>
     </div>
   );

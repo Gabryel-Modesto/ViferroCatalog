@@ -11,11 +11,9 @@ function AdminLayout() {
     <div className={styles.layout}>
       <Header />
 
-      <Sidebar variant="admin">
+      <Sidebar variant="admin" footer={<Footer />}>
         <Outlet />
       </Sidebar>
-
-      <Footer />
     </div>
   );
 }

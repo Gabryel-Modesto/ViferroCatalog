@@ -5,7 +5,11 @@
   background: var(--color-background);
 }
 
-.content {
+.layout > :first-child {
+  flex-shrink: 0;
+}
+
+.layout > :last-child {
   flex: 1;
-  width: 100%;
+  min-height: 0;
 }

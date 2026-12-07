@@ -11,11 +11,9 @@ function MainLayout() {
     <div className={styles.layout}>
       <Header />
 
-      <Sidebar variant="client">
+      <Sidebar variant="client" footer={<Footer />}>
         <Outlet />
       </Sidebar>
-
-      <Footer />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
-import { UserRound, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
-import LogoutButton from "../LogoutButton/LogoutButton";
 import styles from "./Header.module.css";
 
 function Header({ backLink }) {
@@ -19,13 +18,6 @@ function Header({ backLink }) {
             {backLink.label}
           </Link>
         )}
-
-        <Link to="/account" className={styles.accountLink}>
-          <UserRound size={19} />
-          Minha conta
-        </Link>
-
-        <LogoutButton />
       </div>
     </header>
   );

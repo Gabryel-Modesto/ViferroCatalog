@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { LogOut, X, AlertTriangle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+
 import styles from "./LogoutButton.module.css";
 
 function LogoutButton() {
@@ -16,6 +18,7 @@ function LogoutButton() {
     sessionStorage.removeItem("accessToken");
     sessionStorage.removeItem("user");
 
+    setIsOpen(false);
     navigate("/login", { replace: true });
   }
 
@@ -30,56 +33,58 @@ function LogoutButton() {
         <span>Sair</span>
       </button>
 
-      {isOpen && (
-        <div className={styles.overlay} onClick={() => setIsOpen(false)}>
-          <div
-            className={styles.modal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="logout-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className={styles.closeButton}
-              onClick={() => setIsOpen(false)}
-              aria-label="Fechar"
+      {isOpen &&
+        createPortal(
+          <div className={styles.overlay} onClick={() => setIsOpen(false)}>
+            <div
+              className={styles.modal}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="logout-title"
+              onClick={(event) => event.stopPropagation()}
             >
-              <X size={20} />
-            </button>
-
-            <div className={styles.iconWrapper}>
-              <AlertTriangle size={27} />
-            </div>
-
-            <h2 id="logout-title">Deseja sair do sistema?</h2>
-
-            <p>
-              Tem certeza de que deseja encerrar sua sessão? Você precisará
-              entrar novamente para acessar sua conta.
-            </p>
-
-            <div className={styles.modalActions}>
               <button
                 type="button"
-                className={styles.cancelButton}
+                className={styles.closeButton}
                 onClick={() => setIsOpen(false)}
+                aria-label="Fechar"
               >
-                Cancelar
+                <X size={20} />
               </button>
 
-              <button
-                type="button"
-                className={styles.confirmButton}
-                onClick={handleLogout}
-              >
-                <LogOut size={16} />
-                Sim, sair
-              </button>
+              <div className={styles.iconWrapper}>
+                <AlertTriangle size={27} />
+              </div>
+
+              <h2 id="logout-title">Deseja sair do sistema?</h2>
+
+              <p>
+                Tem certeza de que deseja encerrar sua sessão? Você precisará
+                entrar novamente para acessar sua conta.
+              </p>
+
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.cancelButton}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="button"
+                  className={styles.confirmButton}
+                  onClick={handleLogout}
+                >
+                  <LogOut size={16} />
+                  Sim, sair
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
