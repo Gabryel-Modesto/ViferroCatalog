@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 const api = axios.create({
@@ -8,7 +7,15 @@ const api = axios.create({
   },
 });
 
-// Envia o token automaticamente.
+function clearSession() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  sessionStorage.removeItem("token");
+  sessionStorage.removeItem("user");
+}
+
+// Adiciona o JWT automaticamente às requisições.
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -22,22 +29,26 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Encerra a sessão quando a API rejeitar um token.
+// Trata sessões inválidas.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
+    const message = error.response?.data?.message;
     const requestUrl = error.config?.url || "";
 
-    // Não redireciona quando o próprio login falha.
+    const token = localStorage.getItem("token");
+
     const isLoginRequest = requestUrl.includes("/auth/login");
 
-    if (status === 401 && !isLoginRequest) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
+    // Token inválido ou expirado em uma requisição autenticada.
+    const isInvalidToken = status === 401 && !isLoginRequest && Boolean(token);
 
-      sessionStorage.removeItem("token");
-      sessionStorage.removeItem("user");
+    // Conta desativada pelo administrador.
+    const isInactiveUser = status === 403 && message === "Usuário desativado";
+
+    if (isInvalidToken || isInactiveUser) {
+      clearSession();
 
       if (window.location.pathname !== "/login") {
         window.location.assign("/login");
