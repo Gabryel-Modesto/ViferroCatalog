@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import {
   Plus,
@@ -27,7 +28,6 @@ const initialContracts = [
     startDate: "2026-01-10",
     endDate: "2027-01-10",
     status: "Ativo",
-    products: 18,
   },
   {
     id: 2,
@@ -37,7 +37,6 @@ const initialContracts = [
     startDate: "2026-03-15",
     endDate: "2027-03-15",
     status: "Ativo",
-    products: 32,
   },
   {
     id: 3,
@@ -47,7 +46,6 @@ const initialContracts = [
     startDate: "2026-02-01",
     endDate: "2026-12-01",
     status: "Pendente",
-    products: 12,
   },
   {
     id: 4,
@@ -57,7 +55,6 @@ const initialContracts = [
     startDate: "2025-01-20",
     endDate: "2026-01-20",
     status: "Encerrado",
-    products: 24,
   },
   {
     id: 5,
@@ -67,7 +64,6 @@ const initialContracts = [
     startDate: "2026-05-05",
     endDate: "2027-05-05",
     status: "Ativo",
-    products: 15,
   },
 ];
 
@@ -78,7 +74,6 @@ const emptyForm = {
   startDate: "",
   endDate: "",
   status: "Pendente",
-  products: 0,
 };
 
 function formatDate(date) {
@@ -103,7 +98,7 @@ function Contracts() {
       pending: contracts.filter((item) => item.status === "Pendente").length,
       ended: contracts.filter((item) => item.status === "Encerrado").length,
     }),
-    [contracts],
+    [contracts]
   );
 
   const filteredContracts = useMemo(() => {
@@ -124,13 +119,14 @@ function Contracts() {
 
   function openCreateModal() {
     setEditingId(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm });
     setModalOpen(true);
     setSelectedMenu(null);
   }
 
   function openEditModal(contract) {
     setEditingId(contract.id);
+
     setForm({
       number: contract.number,
       company: contract.company,
@@ -138,8 +134,8 @@ function Contracts() {
       startDate: contract.startDate,
       endDate: contract.endDate,
       status: contract.status,
-      products: contract.products,
     });
+
     setModalOpen(true);
     setSelectedMenu(null);
   }
@@ -147,7 +143,7 @@ function Contracts() {
   function closeModal() {
     setModalOpen(false);
     setEditingId(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm });
   }
 
   function handleChange(event) {
@@ -155,7 +151,7 @@ function Contracts() {
 
     setForm((previous) => ({
       ...previous,
-      [name]: name === "products" ? Number(value) : value,
+      [name]: value,
     }));
   }
 
@@ -167,11 +163,13 @@ function Contracts() {
       return;
     }
 
-    if (editingId) {
+    if (editingId !== null) {
       setContracts((previous) =>
         previous.map((contract) =>
-          contract.id === editingId ? { ...contract, ...form } : contract,
-        ),
+          contract.id === editingId
+            ? { ...contract, ...form }
+            : contract
+        )
       );
     } else {
       const newContract = {
@@ -187,13 +185,13 @@ function Contracts() {
 
   function handleDelete(id) {
     const confirmed = window.confirm(
-      "Tem certeza que deseja excluir este contrato?",
+      "Tem certeza que deseja excluir este contrato?"
     );
 
     if (!confirmed) return;
 
     setContracts((previous) =>
-      previous.filter((contract) => contract.id !== id),
+      previous.filter((contract) => contract.id !== id)
     );
 
     setSelectedMenu(null);
@@ -208,7 +206,11 @@ function Contracts() {
           <p>Gerencie os contratos e acompanhe suas informações.</p>
         </div>
 
-        <button className={styles.primaryButton} onClick={openCreateModal}>
+        <button
+          type="button"
+          className={styles.primaryButton}
+          onClick={openCreateModal}
+        >
           <Plus size={19} />
           Novo contrato
         </button>
@@ -275,6 +277,7 @@ function Contracts() {
         <div className={styles.filters}>
           <div className={styles.searchBox}>
             <Search size={19} />
+
             <input
               type="text"
               placeholder="Buscar por contrato, empresa ou região..."
@@ -285,6 +288,7 @@ function Contracts() {
 
           <div className={styles.filterBox}>
             <Filter size={17} />
+
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
@@ -305,7 +309,6 @@ function Contracts() {
                 <th>Empresa</th>
                 <th>Região</th>
                 <th>Vigência</th>
-                <th>Produtos</th>
                 <th>Status</th>
                 <th></th>
               </tr>
@@ -346,12 +349,6 @@ function Contracts() {
                   </td>
 
                   <td>
-                    <span className={styles.productCount}>
-                      {contract.products} produtos
-                    </span>
-                  </td>
-
-                  <td>
                     <span
                       className={`${styles.status} ${
                         contract.status === "Ativo"
@@ -369,12 +366,15 @@ function Contracts() {
                   <td className={styles.actionsCell}>
                     <div className={styles.menuContainer}>
                       <button
-                        className={styles.iconButton}
                         type="button"
+                        className={styles.iconButton}
                         aria-label={`Ações para ${contract.number}`}
+                        aria-expanded={selectedMenu === contract.id}
                         onClick={() =>
                           setSelectedMenu(
-                            selectedMenu === contract.id ? null : contract.id,
+                            selectedMenu === contract.id
+                              ? null
+                              : contract.id
                           )
                         }
                       >
@@ -408,7 +408,7 @@ function Contracts() {
 
               {filteredContracts.length === 0 && (
                 <tr>
-                  <td colSpan="7">
+                  <td colSpan="6">
                     <div className={styles.emptyState}>
                       <FileText size={32} />
                       <strong>Nenhum contrato encontrado</strong>
@@ -425,18 +425,28 @@ function Contracts() {
       </section>
 
       {modalOpen && (
-        <div className={styles.modalOverlay} onMouseDown={closeModal}>
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={closeModal}
+        >
           <div
             className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contract-modal-title"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className={styles.modalHeader}>
               <div>
                 <span className={styles.eyebrow}>GERENCIAMENTO</span>
-                <h2>{editingId ? "Editar contrato" : "Novo contrato"}</h2>
+
+                <h2 id="contract-modal-title">
+                  {editingId !== null ? "Editar contrato" : "Novo contrato"}
+                </h2>
+
                 <p>
                   Preencha as informações para{" "}
-                  {editingId ? "atualizar" : "cadastrar"} o contrato.
+                  {editingId !== null ? "atualizar" : "cadastrar"} o contrato.
                 </p>
               </div>
 
@@ -533,18 +543,6 @@ function Contracts() {
                     required
                   />
                 </div>
-
-                <div className={styles.formGroup}>
-                  <label htmlFor="products">Quantidade de produtos</label>
-                  <input
-                    id="products"
-                    type="number"
-                    name="products"
-                    value={form.products}
-                    onChange={handleChange}
-                    min="0"
-                  />
-                </div>
               </div>
 
               <div className={styles.modalFooter}>
@@ -557,7 +555,9 @@ function Contracts() {
                 </button>
 
                 <button type="submit" className={styles.primaryButton}>
-                  {editingId ? "Salvar alterações" : "Cadastrar contrato"}
+                  {editingId !== null
+                    ? "Salvar alterações"
+                    : "Cadastrar contrato"}
                 </button>
               </div>
             </form>
