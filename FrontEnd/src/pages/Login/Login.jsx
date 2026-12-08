@@ -23,8 +23,8 @@ function Login() {
 
     try {
       const response = await api.post("/api/auth/login", {
-        email,
-        password,
+        email_user: email,
+        password_user: password,
       });
 
       const { token, user } = response.data;
@@ -33,17 +33,22 @@ function Login() {
         throw new Error("Resposta inválida do servidor.");
       }
 
+      // Salva os dados da autenticação
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
 
-      const role = String(user.role || user.perfil || "").toUpperCase();
+      // Identifica o perfil do usuário
+      const role = String(user.role_user || "").toUpperCase();
 
-      if (role === "ADMIN") {
+      // Redireciona conforme o perfil
+      if (role === "ADMIN" || role === "MASTER") {
         navigate("/admin", { replace: true });
       } else {
         navigate("/contracts", { replace: true });
       }
     } catch (error) {
+      console.error("Erro ao realizar login:", error);
+
       const message =
         error.response?.data?.message ||
         error.response?.data?.error ||

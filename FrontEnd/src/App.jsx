@@ -1,9 +1,10 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
 import MainLayout from "./layouts/MainLayout/MainLayout";
 import AdminLayout from "./layouts/AdminLayout/AdminLayout";
+
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 
 // Páginas de autenticação
 import Login from "./pages/Login/Login";
@@ -27,10 +28,10 @@ import Products from "./pages/Admin/Products/Products";
 function App() {
   return (
     <Routes>
-      {/* Rota inicial */}
+      {/* ROTA INICIAL */}
       <Route path="/" element={<Navigate to="/login" replace />} />
 
-      {/* Autenticação */}
+      {/* AUTENTICAÇÃO */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -39,44 +40,36 @@ function App() {
         <Route path="/password-updated" element={<PasswordUpdated />} />
       </Route>
 
-      {/* Área do cliente */}
-      <Route element={<MainLayout />}>
-        <Route path="/contracts" element={<Contracts />} />
+      {/* ÁREA PRIVADA - TODOS OS PERFIS AUTENTICADOS */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
+          <Route path="/contracts" element={<Contracts />} />
 
-        <Route
-          path="/contracts/:contractId/products"
-          element={<Catalog />}
-        />
+          <Route path="/contracts/:contractId/products" element={<Catalog />} />
 
-        <Route
-          path="/contracts/:contractId/products/:productId"
-          element={<ProductDetails />}
-        />
+          <Route
+            path="/contracts/:contractId/products/:productId"
+            element={<ProductDetails />}
+          />
 
-        <Route path="/account" element={<Account />} />
+          <Route path="/account" element={<Account />} />
+        </Route>
       </Route>
 
-      {/* Painel administrativo */}
-      <Route element={<AdminLayout />}>
-        <Route path="/admin" element={<Dashboard />} />
-        <Route path="/admin/users" element={<Users />} />
+      {/* ÁREA ADMINISTRATIVA - MASTER E ADMIN */}
+      <Route element={<ProtectedRoute allowedRoles={["MASTER", "ADMIN"]} />}>
+        <Route element={<AdminLayout />}>
+          <Route path="/admin" element={<Dashboard />} />
+          <Route path="/admin/users" element={<Users />} />
 
-        <Route
-          path="/admin/contracts"
-          element={<AdminContracts />}
-        />
+          <Route path="/admin/contracts" element={<AdminContracts />} />
 
-        <Route
-          path="/admin/products"
-          element={<Products />}
-        />
+          <Route path="/admin/products" element={<Products />} />
+        </Route>
       </Route>
 
-      {/* Rota não encontrada */}
-      <Route
-        path="*"
-        element={<Navigate to="/login" replace />}
-      />
+      {/* ROTA NÃO ENCONTRADA */}
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 }

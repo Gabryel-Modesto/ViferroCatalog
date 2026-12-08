@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import {
   Plus,
@@ -28,6 +27,7 @@ const initialContracts = [
     startDate: "2026-01-10",
     endDate: "2027-01-10",
     status: "Ativo",
+    products: 18,
   },
   {
     id: 2,
@@ -37,6 +37,7 @@ const initialContracts = [
     startDate: "2026-03-15",
     endDate: "2027-03-15",
     status: "Ativo",
+    products: 32,
   },
   {
     id: 3,
@@ -46,6 +47,7 @@ const initialContracts = [
     startDate: "2026-02-01",
     endDate: "2026-12-01",
     status: "Pendente",
+    products: 12,
   },
   {
     id: 4,
@@ -55,6 +57,7 @@ const initialContracts = [
     startDate: "2025-01-20",
     endDate: "2026-01-20",
     status: "Encerrado",
+    products: 24,
   },
   {
     id: 5,
@@ -64,6 +67,7 @@ const initialContracts = [
     startDate: "2026-05-05",
     endDate: "2027-05-05",
     status: "Ativo",
+    products: 15,
   },
 ];
 
@@ -74,6 +78,7 @@ const emptyForm = {
   startDate: "",
   endDate: "",
   status: "Pendente",
+  products: 0,
 };
 
 function formatDate(date) {
@@ -98,7 +103,7 @@ function Contracts() {
       pending: contracts.filter((item) => item.status === "Pendente").length,
       ended: contracts.filter((item) => item.status === "Encerrado").length,
     }),
-    [contracts]
+    [contracts],
   );
 
   const filteredContracts = useMemo(() => {
@@ -134,6 +139,7 @@ function Contracts() {
       startDate: contract.startDate,
       endDate: contract.endDate,
       status: contract.status,
+      products: contract.products,
     });
 
     setModalOpen(true);
@@ -151,7 +157,7 @@ function Contracts() {
 
     setForm((previous) => ({
       ...previous,
-      [name]: value,
+      [name]: name === "products" ? Number(value) : value,
     }));
   }
 
@@ -166,10 +172,8 @@ function Contracts() {
     if (editingId !== null) {
       setContracts((previous) =>
         previous.map((contract) =>
-          contract.id === editingId
-            ? { ...contract, ...form }
-            : contract
-        )
+          contract.id === editingId ? { ...contract, ...form } : contract,
+        ),
       );
     } else {
       const newContract = {
@@ -185,13 +189,13 @@ function Contracts() {
 
   function handleDelete(id) {
     const confirmed = window.confirm(
-      "Tem certeza que deseja excluir este contrato?"
+      "Tem certeza que deseja excluir este contrato?",
     );
 
     if (!confirmed) return;
 
     setContracts((previous) =>
-      previous.filter((contract) => contract.id !== id)
+      previous.filter((contract) => contract.id !== id),
     );
 
     setSelectedMenu(null);
@@ -309,6 +313,7 @@ function Contracts() {
                 <th>Empresa</th>
                 <th>Região</th>
                 <th>Vigência</th>
+                <th>Produtos</th>
                 <th>Status</th>
                 <th></th>
               </tr>
@@ -349,6 +354,12 @@ function Contracts() {
                   </td>
 
                   <td>
+                    <span className={styles.productCount}>
+                      {contract.products} produtos
+                    </span>
+                  </td>
+
+                  <td>
                     <span
                       className={`${styles.status} ${
                         contract.status === "Ativo"
@@ -372,9 +383,7 @@ function Contracts() {
                         aria-expanded={selectedMenu === contract.id}
                         onClick={() =>
                           setSelectedMenu(
-                            selectedMenu === contract.id
-                              ? null
-                              : contract.id
+                            selectedMenu === contract.id ? null : contract.id,
                           )
                         }
                       >
@@ -408,7 +417,7 @@ function Contracts() {
 
               {filteredContracts.length === 0 && (
                 <tr>
-                  <td colSpan="6">
+                  <td colSpan="7">
                     <div className={styles.emptyState}>
                       <FileText size={32} />
                       <strong>Nenhum contrato encontrado</strong>
@@ -425,10 +434,7 @@ function Contracts() {
       </section>
 
       {modalOpen && (
-        <div
-          className={styles.modalOverlay}
-          onMouseDown={closeModal}
-        >
+        <div className={styles.modalOverlay} onMouseDown={closeModal}>
           <div
             className={styles.modal}
             role="dialog"
@@ -541,6 +547,18 @@ function Contracts() {
                     onChange={handleChange}
                     min={form.startDate || undefined}
                     required
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label htmlFor="products">Quantidade de produtos</label>
+                  <input
+                    id="products"
+                    type="number"
+                    name="products"
+                    value={form.products}
+                    onChange={handleChange}
+                    min="0"
                   />
                 </div>
               </div>
