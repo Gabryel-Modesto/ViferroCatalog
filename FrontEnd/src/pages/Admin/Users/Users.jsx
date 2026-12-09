@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -112,8 +111,7 @@ function Users() {
         user.email_user?.toLowerCase().includes(normalizedSearch) ||
         String(user.id_user).includes(normalizedSearch);
 
-      const matchesRole =
-        roleFilter === "ALL" || user.role_user === roleFilter;
+      const matchesRole = roleFilter === "ALL" || user.role_user === roleFilter;
 
       const matchesStatus =
         statusFilter === "ALL" ||
@@ -181,9 +179,7 @@ function Users() {
       await api.patch(`/api/users/${user.id_user}/${action}`);
 
       setNotice(
-        `Usuário ${
-          user.active_user ? "desativado" : "ativado"
-        } com sucesso.`,
+        `Usuário ${user.active_user ? "desativado" : "ativado"} com sucesso.`,
       );
 
       await loadUsers();
@@ -218,9 +214,7 @@ function Users() {
 
           <h1>Usuários</h1>
 
-          <p>
-            Gerencie os acessos e as contas do Viferro Catalog.
-          </p>
+          <p>Gerencie os acessos e as contas do Viferro Catalog.</p>
         </div>
 
         <button
@@ -247,9 +241,7 @@ function Users() {
         </article>
 
         <article className={styles.statCard}>
-          <div
-            className={`${styles.statIcon} ${styles.successIcon}`}
-          >
+          <div className={`${styles.statIcon} ${styles.successIcon}`}>
             <UserCheck size={20} />
           </div>
 
@@ -260,9 +252,7 @@ function Users() {
         </article>
 
         <article className={styles.statCard}>
-          <div
-            className={`${styles.statIcon} ${styles.warningIcon}`}
-          >
+          <div className={`${styles.statIcon} ${styles.warningIcon}`}>
             <UserX size={20} />
           </div>
 
@@ -273,9 +263,7 @@ function Users() {
         </article>
 
         <article className={styles.statCard}>
-          <div
-            className={`${styles.statIcon} ${styles.adminIcon}`}
-          >
+          <div className={`${styles.statIcon} ${styles.adminIcon}`}>
             <ShieldCheck size={20} />
           </div>
 
@@ -293,10 +281,7 @@ function Users() {
 
           <span>{error}</span>
 
-          <button
-            type="button"
-            onClick={() => setError("")}
-          >
+          <button type="button" onClick={() => setError("")}>
             Fechar
           </button>
         </div>
@@ -306,10 +291,7 @@ function Users() {
         <div className={styles.alertSuccess}>
           <span>{notice}</span>
 
-          <button
-            type="button"
-            onClick={() => setNotice("")}
-          >
+          <button type="button" onClick={() => setNotice("")}>
             Fechar
           </button>
         </div>
@@ -321,9 +303,7 @@ function Users() {
           <div>
             <h2>Todos os usuários</h2>
 
-            <p>
-              Consulte e gerencie os usuários cadastrados.
-            </p>
+            <p>Consulte e gerencie os usuários cadastrados.</p>
           </div>
 
           <button
@@ -358,9 +338,7 @@ function Users() {
           >
             <option value="ALL">Todos os perfis</option>
 
-            {isMaster && (
-              <option value="ADMIN">Administrador</option>
-            )}
+            {isMaster && <option value="ADMIN">Administrador</option>}
 
             <option value="USER">Usuário</option>
           </select>
@@ -379,10 +357,7 @@ function Users() {
         {/* ESTADOS DA TELA */}
         {loading ? (
           <div className={styles.loadingState}>
-            <RefreshCw
-              className={styles.spinning}
-              size={24}
-            />
+            <RefreshCw className={styles.spinning} size={24} />
 
             <span>Carregando usuários...</span>
           </div>
@@ -392,9 +367,7 @@ function Users() {
 
             <strong>Nenhum usuário encontrado</strong>
 
-            <span>
-              Tente alterar os filtros ou cadastre um novo usuário.
-            </span>
+            <span>Tente alterar os filtros ou cadastre um novo usuário.</span>
           </div>
         ) : (
           <div className={styles.tableWrapper}>
@@ -406,18 +379,14 @@ function Users() {
                   <th>Região</th>
                   <th>Empresa</th>
                   <th>Status</th>
-                  <th className={styles.actionsHeading}>
-                    Ações
-                  </th>
+                  <th className={styles.actionsHeading}>Ações</th>
                 </tr>
               </thead>
 
               <tbody>
                 {filteredUsers.map((user) => {
                   const region = regions.find(
-                    (item) =>
-                      Number(item.id_region) ===
-                      Number(user.id_region),
+                    (item) => Number(item.id_region) === Number(user.id_region),
                   );
 
                   return (
@@ -426,9 +395,7 @@ function Users() {
                       <td>
                         <div className={styles.userCell}>
                           <div className={styles.avatar}>
-                            {user.name_user
-                              ?.charAt(0)
-                              ?.toUpperCase() || "U"}
+                            {user.name_user?.charAt(0)?.toUpperCase() || "U"}
                           </div>
 
                           <div className={styles.userInfo}>
@@ -457,16 +424,11 @@ function Users() {
                       </td>
 
                       {/* REGIÃO */}
-                      <td>
-                        {region?.name_region ||
-                          `#${user.id_region}`}
-                      </td>
+                      <td>{region?.name_region || `#${user.id_region}`}</td>
 
                       {/* EMPRESA */}
                       <td>
-                        {user.company_id
-                          ? `Empresa #${user.company_id}`
-                          : "—"}
+                        {user.company_id ? `Empresa #${user.company_id}` : "—"}
                       </td>
 
                       {/* STATUS */}
@@ -491,9 +453,7 @@ function Users() {
                                 type="button"
                                 className={styles.iconButton}
                                 title="Editar usuário"
-                                onClick={() =>
-                                  openEditModal(user)
-                                }
+                                onClick={() => openEditModal(user)}
                               >
                                 <Pencil size={16} />
                               </button>
@@ -502,9 +462,7 @@ function Users() {
                                 type="button"
                                 className={styles.iconButton}
                                 title="Redefinir senha"
-                                onClick={() =>
-                                  openPasswordModal(user)
-                                }
+                                onClick={() => openPasswordModal(user)}
                               >
                                 <KeyRound size={16} />
                               </button>
@@ -521,9 +479,7 @@ function Users() {
                                     ? "Desativar usuário"
                                     : "Ativar usuário"
                                 }
-                                onClick={() =>
-                                  handleStatusChange(user)
-                                }
+                                onClick={() => handleStatusChange(user)}
                               >
                                 {user.active_user ? (
                                   <PowerOff size={16} />
