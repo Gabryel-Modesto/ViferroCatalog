@@ -9,7 +9,6 @@ const initialForm = {
   cod_vale_product: "",
   description_product: "",
   photo_product: "",
-  price_product: "",
 };
 
 export default function ProductModal({ open, product, onClose, onSaved }) {
@@ -21,7 +20,6 @@ export default function ProductModal({ open, product, onClose, onSaved }) {
           cod_vale_product: product.cod_vale_product || "",
           description_product: product.description_product || "",
           photo_product: product.photo_product || "",
-          price_product: product.price_product ?? "",
         }
       : {}),
   }));
@@ -49,38 +47,45 @@ export default function ProductModal({ open, product, onClose, onSaved }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    setLoading(true);
     setError("");
 
-    const price = Number(form.price_product);
+    const name = form.name_product.trim();
+    const code = form.cod_vale_product.trim();
 
-    if (form.price_product === "" || !Number.isFinite(price) || price < 0) {
-      setError("Informe um valor válido para o produto.");
-      setLoading(false);
+    if (!name) {
+      setError("O nome do produto é obrigatório.");
+      return;
+    }
+
+    if (!code) {
+      setError("O Código Vale é obrigatório.");
       return;
     }
 
     const payload = {
-      name_product: form.name_product.trim(),
-      cod_vale_product: form.cod_vale_product.trim(),
+      name_product: name,
+      cod_vale_product: code,
       description_product: form.description_product.trim() || null,
       photo_product: form.photo_product.trim() || null,
-      price_product: price,
     };
+
+    setLoading(true);
 
     try {
       if (product) {
-        await api.put(`/products/${product.id_product}`, payload);
+        await api.put(`/api/products/${product.id_product}`, payload);
 
-        onSaved("Produto atualizado com sucesso.");
+        await onSaved("Produto atualizado com sucesso.");
       } else {
-        await api.post("/products", payload);
+        await api.post("/api/products", payload);
 
-        onSaved("Produto cadastrado com sucesso.");
+        await onSaved("Produto cadastrado com sucesso.");
       }
 
       setForm(initialForm);
     } catch (err) {
+      console.error("Erro ao salvar produto:", err);
+
       setError(
         err.response?.data?.message || "Não foi possível salvar o produto.",
       );
@@ -100,6 +105,7 @@ export default function ProductModal({ open, product, onClose, onSaved }) {
         <header className={styles.header}>
           <div>
             <h2>{product ? "Editar produto" : "Novo produto"}</h2>
+
             <p>Preencha os dados do produto.</p>
           </div>
 
@@ -108,6 +114,7 @@ export default function ProductModal({ open, product, onClose, onSaved }) {
             className={styles.closeButton}
             onClick={handleClose}
             disabled={loading}
+            aria-label="Fechar modal"
           >
             <X size={20} />
           </button>
@@ -143,20 +150,6 @@ export default function ProductModal({ open, product, onClose, onSaved }) {
           </label>
 
           <label>
-            Valor do produto (R$) *
-            <input
-              type="number"
-              name="price_product"
-              value={form.price_product}
-              onChange={handleChange}
-              min="0"
-              step="0.01"
-              required
-              placeholder="Ex.: 129.90"
-            />
-          </label>
-
-          <label>
             Descrição
             <textarea
               name="description_product"
@@ -185,6 +178,9 @@ export default function ProductModal({ open, product, onClose, onSaved }) {
                 alt="Prévia do produto"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
+                }}
+                onLoad={(event) => {
+                  event.currentTarget.style.display = "block";
                 }}
               />
             </div>

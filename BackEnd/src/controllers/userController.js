@@ -10,7 +10,7 @@ import {
 
 const getUsers = async (req, res, next) => {
   try {
-    const users = await getAllUsers();
+    const users = await getAllUsers(req.user);
 
     return res.status(200).json(users);
   } catch (error) {
@@ -20,9 +20,7 @@ const getUsers = async (req, res, next) => {
 
 const getUser = async (req, res, next) => {
   try {
-    const { id } = req.params;
-
-    const user = await getUserById(id);
+    const user = await getUserById(req.params.id, req.user);
 
     return res.status(200).json(user);
   } catch (error) {
@@ -52,8 +50,6 @@ const createUser = async (req, res, next) => {
 
 const updateUser = async (req, res, next) => {
   try {
-    const { id } = req.params;
-
     const { name_user, email_user, role_user, id_region } = req.body;
 
     const updatedUser = await updateUserService(
@@ -61,7 +57,7 @@ const updateUser = async (req, res, next) => {
       email_user,
       role_user,
       id_region,
-      id,
+      req.params.id,
       req.user,
     );
 
@@ -73,12 +69,9 @@ const updateUser = async (req, res, next) => {
 
 const resetPassword = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const { password_user } = req.body;
-
     const updatedPassword = await resetUserPassword(
-      id,
-      password_user,
+      req.params.id,
+      req.body.password_user,
       req.user,
     );
 
@@ -90,9 +83,7 @@ const resetPassword = async (req, res, next) => {
 
 const deactivateUser = async (req, res, next) => {
   try {
-    const { id } = req.params;
-
-    const user = await deactivateUserService(id, req.user);
+    const user = await deactivateUserService(req.params.id, req.user);
 
     return res.status(200).json(user);
   } catch (error) {
@@ -102,9 +93,7 @@ const deactivateUser = async (req, res, next) => {
 
 const activateUser = async (req, res, next) => {
   try {
-    const { id } = req.params;
-
-    const user = await activateUserService(id, req.user);
+    const user = await activateUserService(req.params.id, req.user);
 
     return res.status(200).json(user);
   } catch (error) {

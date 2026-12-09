@@ -13,6 +13,15 @@ const findAllContracts = async (role_user, company_id) => {
       c.company_id,
       co.name_company,
       c.active_contract,
+      (
+        SELECT COUNT(*)::INTEGER
+        FROM contract_products cp
+        INNER JOIN products p
+          ON p.id_product = cp.id_product
+        WHERE cp.id_contract = c.id_contract
+          AND cp.active_contract_product = TRUE
+          AND p.active_product = TRUE
+      ) AS products_count,
       c.created_at,
       c.updated_at
      FROM contracts c
@@ -47,6 +56,15 @@ const findContractById = async (id_contract, role_user, company_id) => {
       c.company_id,
       co.name_company,
       c.active_contract,
+      (
+        SELECT COUNT(*)::INTEGER
+        FROM contract_products cp
+        INNER JOIN products p
+          ON p.id_product = cp.id_product
+        WHERE cp.id_contract = c.id_contract
+          AND cp.active_contract_product = TRUE
+          AND p.active_product = TRUE
+      ) AS products_count,
       c.created_at,
       c.updated_at
      FROM contracts c
@@ -116,6 +134,7 @@ const updateContract = async (
   number_contract,
   description_contract,
   id_region,
+  company_id_to_update,
   id_contract,
   role_user,
   company_id,
@@ -126,11 +145,12 @@ const updateContract = async (
          number_contract = $2,
          description_contract = $3,
          id_region = $4,
+         company_id = $5,
          updated_at = CURRENT_TIMESTAMP
-     WHERE id_contract = $5
+     WHERE id_contract = $6
        AND (
-         $6 IN ('MASTER', 'ADMIN')
-         OR contracts.company_id = $7
+         $7 IN ('MASTER', 'ADMIN')
+         OR contracts.company_id = $8
        )
      RETURNING
        id_contract,
@@ -147,6 +167,7 @@ const updateContract = async (
       number_contract,
       description_contract,
       id_region,
+      company_id_to_update,
       id_contract,
       role_user,
       company_id,

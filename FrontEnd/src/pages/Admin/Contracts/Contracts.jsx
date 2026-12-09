@@ -1,204 +1,264 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
 import {
   Plus,
   Search,
   FileText,
   CheckCircle2,
-  Clock3,
   XCircle,
   MoreHorizontal,
   Pencil,
-  Trash2,
+  Power,
   X,
-  CalendarDays,
   Building2,
   MapPin,
   Filter,
 } from "lucide-react";
 
+import api from "../../../services/api";
 import styles from "./Contracts.module.css";
 
-const initialContracts = [
-  {
-    id: 1,
-    number: "CTR-2026-001",
-    company: "Vale S.A.",
-    region: "Sudeste",
-    startDate: "2026-01-10",
-    endDate: "2027-01-10",
-    status: "Ativo",
-    products: 18,
-  },
-  {
-    id: 2,
-    number: "CTR-2026-002",
-    company: "Samarco Mineração",
-    region: "Sudeste",
-    startDate: "2026-03-15",
-    endDate: "2027-03-15",
-    status: "Ativo",
-    products: 32,
-  },
-  {
-    id: 3,
-    number: "CTR-2026-003",
-    company: "ArcelorMittal",
-    region: "Sudeste",
-    startDate: "2026-02-01",
-    endDate: "2026-12-01",
-    status: "Pendente",
-    products: 12,
-  },
-  {
-    id: 4,
-    number: "CTR-2025-014",
-    company: "Suzano",
-    region: "Nordeste",
-    startDate: "2025-01-20",
-    endDate: "2026-01-20",
-    status: "Encerrado",
-    products: 24,
-  },
-  {
-    id: 5,
-    number: "CTR-2026-005",
-    company: "Gerdau",
-    region: "Sul",
-    startDate: "2026-05-05",
-    endDate: "2027-05-05",
-    status: "Ativo",
-    products: 15,
-  },
-];
-
 const emptyForm = {
-  number: "",
-  company: "",
-  region: "",
-  startDate: "",
-  endDate: "",
-  status: "Pendente",
-  products: 0,
+  name_contract: "",
+  number_contract: "",
+  description_contract: "",
+  company_id: "",
+  id_region: "",
 };
 
-function formatDate(date) {
-  if (!date) return "—";
-
-  return new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR");
-}
-
 function Contracts() {
-  const [contracts, setContracts] = useState(initialContracts);
+  const [contracts, setContracts] = useState([]);
+  const [companies, setCompanies] = useState([]);
+  const [regions, setRegions] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("Todos");
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
+
   const [selectedMenu, setSelectedMenu] = useState(null);
 
+  // CARREGAR DADOS
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const [contractsResponse, companiesResponse, regionsResponse] =
+        await Promise.all([
+          api.get("/api/contracts"),
+          api.get("/api/companies"),
+          api.get("/api/regions"),
+        ]);
+
+      setContracts(contractsResponse.data.data || []);
+
+      setCompanies(
+        (companiesResponse.data.data || []).filter(
+          (company) => company.active_company,
+        ),
+      );
+
+      setRegions(
+        (regionsResponse.data.data || []).filter(
+          (region) => region.active_region,
+        ),
+      );
+    } catch (err) {
+      console.error("Erro ao carregar contratos:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Não foi possível carregar os dados dos contratos.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  // INDICADORES
   const stats = useMemo(
     () => ({
       total: contracts.length,
-      active: contracts.filter((item) => item.status === "Ativo").length,
-      pending: contracts.filter((item) => item.status === "Pendente").length,
-      ended: contracts.filter((item) => item.status === "Encerrado").length,
+
+      active: contracts.filter((contract) => contract.active_contract).length,
+
+      inactive: contracts.filter((contract) => !contract.active_contract)
+        .length,
+
+      products: contracts.reduce(
+        (total, contract) => total + Number(contract.products_count || 0),
+        0,
+      ),
     }),
     [contracts],
   );
 
+  // FILTROS
   const filteredContracts = useMemo(() => {
     return contracts.filter((contract) => {
       const searchValue = search.toLowerCase();
 
-      const matchesSearch =
-        contract.number.toLowerCase().includes(searchValue) ||
-        contract.company.toLowerCase().includes(searchValue) ||
-        contract.region.toLowerCase().includes(searchValue);
+      const matchesSearch = [
+        contract.name_contract,
+        contract.number_contract,
+        contract.name_company,
+        contract.name_region,
+      ].some((value) =>
+        String(value || "")
+          .toLowerCase()
+          .includes(searchValue),
+      );
 
-      const matchesStatus =
-        statusFilter === "Todos" || contract.status === statusFilter;
+      const status = contract.active_contract ? "Ativo" : "Inativo";
+
+      const matchesStatus = statusFilter === "Todos" || status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
   }, [contracts, search, statusFilter]);
 
+  // ABRIR CADASTRO
   function openCreateModal() {
     setEditingId(null);
     setForm({ ...emptyForm });
+    setError("");
+    setSuccess("");
     setModalOpen(true);
     setSelectedMenu(null);
   }
 
+  // ABRIR EDIÇÃO
   function openEditModal(contract) {
-    setEditingId(contract.id);
+    setEditingId(contract.id_contract);
 
     setForm({
-      number: contract.number,
-      company: contract.company,
-      region: contract.region,
-      startDate: contract.startDate,
-      endDate: contract.endDate,
-      status: contract.status,
-      products: contract.products,
+      name_contract: contract.name_contract || "",
+      number_contract: contract.number_contract || "",
+      description_contract: contract.description_contract || "",
+      company_id: String(contract.company_id || ""),
+      id_region: String(contract.id_region || ""),
     });
 
+    setError("");
+    setSuccess("");
     setModalOpen(true);
     setSelectedMenu(null);
   }
 
+  // FECHAR MODAL
   function closeModal() {
+    if (saving) return;
+
     setModalOpen(false);
     setEditingId(null);
     setForm({ ...emptyForm });
+    setError("");
   }
 
+  // ALTERAR FORMULÁRIO
   function handleChange(event) {
     const { name, value } = event.target;
 
     setForm((previous) => ({
       ...previous,
-      [name]: name === "products" ? Number(value) : value,
+      [name]: value,
     }));
   }
 
-  function handleSubmit(event) {
+  // CADASTRAR OU EDITAR
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    if (form.endDate < form.startDate) {
-      alert("A data de encerramento não pode ser anterior à data de início.");
-      return;
-    }
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
 
-    if (editingId !== null) {
-      setContracts((previous) =>
-        previous.map((contract) =>
-          contract.id === editingId ? { ...contract, ...form } : contract,
-        ),
-      );
-    } else {
-      const newContract = {
-        id: Date.now(),
-        ...form,
+      const payload = {
+        name_contract: form.name_contract.trim(),
+        number_contract: form.number_contract.trim() || null,
+        description_contract: form.description_contract.trim() || null,
+        company_id: Number(form.company_id),
+        id_region: form.id_region ? Number(form.id_region) : null,
       };
 
-      setContracts((previous) => [newContract, ...previous]);
-    }
+      if (!payload.company_id) {
+        setError("Selecione uma empresa.");
+        return;
+      }
 
-    closeModal();
+      if (editingId !== null) {
+        await api.put(`/api/contracts/${editingId}`, payload);
+        setSuccess("Contrato atualizado com sucesso!");
+      } else {
+        await api.post("/api/contracts", payload);
+        setSuccess("Contrato cadastrado com sucesso!");
+      }
+
+      setModalOpen(false);
+      setEditingId(null);
+      setForm({ ...emptyForm });
+
+      await loadData();
+    } catch (err) {
+      console.error("Erro ao salvar contrato:", err);
+
+      setError(
+        err.response?.data?.message || "Não foi possível salvar o contrato.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function handleDelete(id) {
+  // ATIVAR / DESATIVAR
+  async function handleToggleStatus(contract) {
+    const action = contract.active_contract ? "desativar" : "ativar";
+
     const confirmed = window.confirm(
-      "Tem certeza que deseja excluir este contrato?",
+      `Tem certeza que deseja ${action} o contrato ${contract.number_contract || contract.name_contract}?`,
     );
 
     if (!confirmed) return;
 
-    setContracts((previous) =>
-      previous.filter((contract) => contract.id !== id),
-    );
+    try {
+      setError("");
+      setSuccess("");
 
-    setSelectedMenu(null);
+      const endpoint = contract.active_contract ? "deactivate" : "activate";
+
+      await api.patch(`/api/contracts/${contract.id_contract}/${endpoint}`);
+
+      setSuccess(
+        contract.active_contract
+          ? "Contrato desativado com sucesso!"
+          : "Contrato ativado com sucesso!",
+      );
+
+      setSelectedMenu(null);
+
+      await loadData();
+    } catch (err) {
+      console.error("Erro ao alterar status:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Não foi possível alterar o status do contrato.",
+      );
+    }
   }
 
   return (
@@ -220,6 +280,12 @@ function Contracts() {
         </button>
       </div>
 
+      {error && !modalOpen && (
+        <div className={styles.errorMessage}>{error}</div>
+      )}
+
+      {success && <div className={styles.successMessage}>{success}</div>}
+
       <section className={styles.statsGrid}>
         <div className={styles.statCard}>
           <div className={`${styles.statIcon} ${styles.blue}`}>
@@ -239,18 +305,7 @@ function Contracts() {
           <div>
             <span>Ativos</span>
             <strong>{stats.active}</strong>
-            <small>Em andamento</small>
-          </div>
-        </div>
-
-        <div className={styles.statCard}>
-          <div className={`${styles.statIcon} ${styles.orange}`}>
-            <Clock3 size={21} />
-          </div>
-          <div>
-            <span>Pendentes</span>
-            <strong>{stats.pending}</strong>
-            <small>Aguardando aprovação</small>
+            <small>Contratos ativos</small>
           </div>
         </div>
 
@@ -259,9 +314,20 @@ function Contracts() {
             <XCircle size={21} />
           </div>
           <div>
-            <span>Encerrados</span>
-            <strong>{stats.ended}</strong>
-            <small>Fora de vigência</small>
+            <span>Inativos</span>
+            <strong>{stats.inactive}</strong>
+            <small>Contratos desativados</small>
+          </div>
+        </div>
+
+        <div className={styles.statCard}>
+          <div className={`${styles.statIcon} ${styles.orange}`}>
+            <FileText size={21} />
+          </div>
+          <div>
+            <span>Produtos vinculados</span>
+            <strong>{stats.products}</strong>
+            <small>Associações ativas</small>
           </div>
         </div>
       </section>
@@ -298,9 +364,8 @@ function Contracts() {
               onChange={(event) => setStatusFilter(event.target.value)}
             >
               <option value="Todos">Todos os status</option>
-              <option value="Ativo">Ativo</option>
-              <option value="Pendente">Pendente</option>
-              <option value="Encerrado">Encerrado</option>
+              <option value="Ativo">Ativos</option>
+              <option value="Inativo">Inativos</option>
             </select>
           </div>
         </div>
@@ -312,7 +377,6 @@ function Contracts() {
                 <th>Contrato</th>
                 <th>Empresa</th>
                 <th>Região</th>
-                <th>Vigência</th>
                 <th>Produtos</th>
                 <th>Status</th>
                 <th></th>
@@ -320,104 +384,17 @@ function Contracts() {
             </thead>
 
             <tbody>
-              {filteredContracts.map((contract) => (
-                <tr key={contract.id}>
-                  <td>
-                    <strong className={styles.contractNumber}>
-                      {contract.number}
-                    </strong>
-                  </td>
-
-                  <td>
-                    <div className={styles.companyCell}>
-                      <span className={styles.companyIcon}>
-                        <Building2 size={17} />
-                      </span>
-                      <strong>{contract.company}</strong>
-                    </div>
-                  </td>
-
-                  <td>
-                    <span className={styles.regionCell}>
-                      <MapPin size={15} />
-                      {contract.region}
-                    </span>
-                  </td>
-
-                  <td>
-                    <span className={styles.dateCell}>
-                      <CalendarDays size={15} />
-                      {formatDate(contract.startDate)}
-                      <span>até</span>
-                      {formatDate(contract.endDate)}
-                    </span>
-                  </td>
-
-                  <td>
-                    <span className={styles.productCount}>
-                      {contract.products} produtos
-                    </span>
-                  </td>
-
-                  <td>
-                    <span
-                      className={`${styles.status} ${
-                        contract.status === "Ativo"
-                          ? styles.statusActive
-                          : contract.status === "Pendente"
-                            ? styles.statusPending
-                            : styles.statusEnded
-                      }`}
-                    >
-                      <span />
-                      {contract.status}
-                    </span>
-                  </td>
-
-                  <td className={styles.actionsCell}>
-                    <div className={styles.menuContainer}>
-                      <button
-                        type="button"
-                        className={styles.iconButton}
-                        aria-label={`Ações para ${contract.number}`}
-                        aria-expanded={selectedMenu === contract.id}
-                        onClick={() =>
-                          setSelectedMenu(
-                            selectedMenu === contract.id ? null : contract.id,
-                          )
-                        }
-                      >
-                        <MoreHorizontal size={21} />
-                      </button>
-
-                      {selectedMenu === contract.id && (
-                        <div className={styles.actionMenu}>
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(contract)}
-                          >
-                            <Pencil size={16} />
-                            Editar
-                          </button>
-
-                          <button
-                            type="button"
-                            className={styles.deleteAction}
-                            onClick={() => handleDelete(contract.id)}
-                          >
-                            <Trash2 size={16} />
-                            Excluir
-                          </button>
-                        </div>
-                      )}
+              {loading ? (
+                <tr>
+                  <td colSpan="6">
+                    <div className={styles.emptyState}>
+                      Carregando contratos...
                     </div>
                   </td>
                 </tr>
-              ))}
-
-              {filteredContracts.length === 0 && (
+              ) : filteredContracts.length === 0 ? (
                 <tr>
-                  <td colSpan="7">
+                  <td colSpan="6">
                     <div className={styles.emptyState}>
                       <FileText size={32} />
                       <strong>Nenhum contrato encontrado</strong>
@@ -427,6 +404,98 @@ function Contracts() {
                     </div>
                   </td>
                 </tr>
+              ) : (
+                filteredContracts.map((contract) => (
+                  <tr key={contract.id_contract}>
+                    <td>
+                      <div>
+                        <strong className={styles.contractNumber}>
+                          {contract.number_contract || "Sem número"}
+                        </strong>
+                        <div className={styles.contractName}>
+                          {contract.name_contract}
+                        </div>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className={styles.companyCell}>
+                        <span className={styles.companyIcon}>
+                          <Building2 size={17} />
+                        </span>
+                        <strong>{contract.name_company || "—"}</strong>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span className={styles.regionCell}>
+                        <MapPin size={15} />
+                        {contract.name_region || "Não definida"}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span className={styles.productCount}>
+                        {Number(contract.products_count || 0)} produtos
+                      </span>
+                    </td>
+
+                    <td>
+                      <span
+                        className={`${styles.status} ${
+                          contract.active_contract
+                            ? styles.statusActive
+                            : styles.statusEnded
+                        }`}
+                      >
+                        <span />
+                        {contract.active_contract ? "Ativo" : "Inativo"}
+                      </span>
+                    </td>
+
+                    <td className={styles.actionsCell}>
+                      <div className={styles.menuContainer}>
+                        <button
+                          type="button"
+                          className={styles.iconButton}
+                          aria-label={`Ações para ${contract.name_contract}`}
+                          aria-expanded={selectedMenu === contract.id_contract}
+                          onClick={() =>
+                            setSelectedMenu(
+                              selectedMenu === contract.id_contract
+                                ? null
+                                : contract.id_contract,
+                            )
+                          }
+                        >
+                          <MoreHorizontal size={21} />
+                        </button>
+
+                        {selectedMenu === contract.id_contract && (
+                          <div className={styles.actionMenu}>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(contract)}
+                            >
+                              <Pencil size={16} />
+                              Editar
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(contract)}
+                            >
+                              <Power size={16} />
+                              {contract.active_contract
+                                ? "Desativar"
+                                : "Ativar"}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>
@@ -450,10 +519,7 @@ function Contracts() {
                   {editingId !== null ? "Editar contrato" : "Novo contrato"}
                 </h2>
 
-                <p>
-                  Preencha as informações para{" "}
-                  {editingId !== null ? "atualizar" : "cadastrar"} o contrato.
-                </p>
+                <p>Preencha as informações do contrato.</p>
               </div>
 
               <button
@@ -466,99 +532,88 @@ function Contracts() {
               </button>
             </div>
 
+            {error && <div className={styles.errorMessage}>{error}</div>}
+
             <form onSubmit={handleSubmit}>
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
-                  <label htmlFor="number">Número do contrato *</label>
+                  <label htmlFor="name_contract">Nome do contrato *</label>
+
                   <input
-                    id="number"
-                    name="number"
-                    value={form.number}
+                    id="name_contract"
+                    name="name_contract"
+                    value={form.name_contract}
                     onChange={handleChange}
-                    placeholder="Ex.: CTR-2026-006"
+                    placeholder="Nome do contrato"
+                    maxLength={150}
                     required
                   />
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label htmlFor="company">Empresa / Cliente *</label>
+                  <label htmlFor="number_contract">Número do contrato</label>
+
                   <input
-                    id="company"
-                    name="company"
-                    value={form.company}
+                    id="number_contract"
+                    name="number_contract"
+                    value={form.number_contract}
                     onChange={handleChange}
-                    placeholder="Nome da empresa"
-                    required
+                    placeholder="Ex.: CTR-2026-001"
+                    maxLength={50}
                   />
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label htmlFor="region">Região *</label>
+                  <label htmlFor="company_id">Empresa *</label>
+
                   <select
-                    id="region"
-                    name="region"
-                    value={form.region}
+                    id="company_id"
+                    name="company_id"
+                    value={form.company_id}
                     onChange={handleChange}
                     required
+                  >
+                    <option value="">Selecione uma empresa</option>
+
+                    {companies.map((company) => (
+                      <option
+                        key={company.id_company}
+                        value={company.id_company}
+                      >
+                        {company.name_company}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label htmlFor="id_region">Região</label>
+
+                  <select
+                    id="id_region"
+                    name="id_region"
+                    value={form.id_region}
+                    onChange={handleChange}
                   >
                     <option value="">Selecione uma região</option>
-                    <option value="Norte">Norte</option>
-                    <option value="Nordeste">Nordeste</option>
-                    <option value="Centro-Oeste">Centro-Oeste</option>
-                    <option value="Sudeste">Sudeste</option>
-                    <option value="Sul">Sul</option>
+
+                    {regions.map((region) => (
+                      <option key={region.id_region} value={region.id_region}>
+                        {region.name_region}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label htmlFor="status">Status *</label>
-                  <select
-                    id="status"
-                    name="status"
-                    value={form.status}
-                    onChange={handleChange}
-                    required
-                  >
-                    <option value="Pendente">Pendente</option>
-                    <option value="Ativo">Ativo</option>
-                    <option value="Encerrado">Encerrado</option>
-                  </select>
-                </div>
+                  <label htmlFor="description_contract">Descrição</label>
 
-                <div className={styles.formGroup}>
-                  <label htmlFor="startDate">Data de início *</label>
                   <input
-                    id="startDate"
-                    type="date"
-                    name="startDate"
-                    value={form.startDate}
+                    id="description_contract"
+                    name="description_contract"
+                    value={form.description_contract}
                     onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label htmlFor="endDate">Data de encerramento *</label>
-                  <input
-                    id="endDate"
-                    type="date"
-                    name="endDate"
-                    value={form.endDate}
-                    onChange={handleChange}
-                    min={form.startDate || undefined}
-                    required
-                  />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label htmlFor="products">Quantidade de produtos</label>
-                  <input
-                    id="products"
-                    type="number"
-                    name="products"
-                    value={form.products}
-                    onChange={handleChange}
-                    min="0"
+                    placeholder="Descrição do contrato"
                   />
                 </div>
               </div>
@@ -568,14 +623,21 @@ function Contracts() {
                   type="button"
                   className={styles.secondaryButton}
                   onClick={closeModal}
+                  disabled={saving}
                 >
                   Cancelar
                 </button>
 
-                <button type="submit" className={styles.primaryButton}>
-                  {editingId !== null
-                    ? "Salvar alterações"
-                    : "Cadastrar contrato"}
+                <button
+                  type="submit"
+                  className={styles.primaryButton}
+                  disabled={saving}
+                >
+                  {saving
+                    ? "Salvando..."
+                    : editingId !== null
+                      ? "Salvar alterações"
+                      : "Cadastrar contrato"}
                 </button>
               </div>
             </form>

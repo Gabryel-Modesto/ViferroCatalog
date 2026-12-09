@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 
@@ -11,6 +12,8 @@ import {
   Store,
   UserRound,
   Plus,
+  Building2,
+  MapPinned,
 } from "lucide-react";
 
 import LogoutButton from "../LogoutButton/LogoutButton";
@@ -30,6 +33,16 @@ function Sidebar({ variant = "client", children, footer }) {
       label: "Usuários",
       icon: Users,
       path: "/admin/users",
+    },
+    {
+      label: "Empresas",
+      icon: Building2,
+      path: "/admin/companies",
+    },
+    {
+      label: "Regiões",
+      icon: MapPinned,
+      path: "/admin/regions",
     },
     {
       label: "Contratos",
@@ -59,12 +72,10 @@ function Sidebar({ variant = "client", children, footer }) {
 
   return (
     <div className={styles.workspace}>
-      {/* SIDEBAR */}
       <aside
         id="system-sidebar"
         className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
       >
-        {/* CABEÇALHO */}
         <div className={styles.sidebarHeader}>
           <div className={styles.sidebarBrand}>
             <span className={styles.brandIcon}>
@@ -91,7 +102,6 @@ function Sidebar({ variant = "client", children, footer }) {
           </button>
         </div>
 
-        {/* NAVEGAÇÃO */}
         <div className={styles.sidebarContent}>
           <span className={styles.sectionLabel}>
             {variant === "admin" ? "GERENCIAMENTO" : "NAVEGAÇÃO"}
@@ -120,7 +130,6 @@ function Sidebar({ variant = "client", children, footer }) {
             })}
           </nav>
 
-          {/* NOVO PRODUTO */}
           {variant === "admin" && (
             <div className={styles.sidebarActions}>
               <Link
@@ -135,9 +144,7 @@ function Sidebar({ variant = "client", children, footer }) {
           )}
         </div>
 
-        {/* RODAPÉ FIXO */}
         <div className={styles.sidebarFooter}>
-          {/* ÁREA DO CLIENTE - SOMENTE ADMIN */}
           {variant === "admin" && (
             <Link
               to="/contracts"
@@ -149,7 +156,6 @@ function Sidebar({ variant = "client", children, footer }) {
             </Link>
           )}
 
-          {/* MINHA CONTA */}
           <NavLink
             to="/account"
             end
@@ -162,14 +168,12 @@ function Sidebar({ variant = "client", children, footer }) {
             <span>Minha conta</span>
           </NavLink>
 
-          {/* SAIR */}
           <div className={styles.logoutWrapper}>
             <LogoutButton />
           </div>
         </div>
       </aside>
 
-      {/* OVERLAY MOBILE */}
       {sidebarOpen && (
         <button
           type="button"
@@ -179,7 +183,6 @@ function Sidebar({ variant = "client", children, footer }) {
         />
       )}
 
-      {/* CONTEÚDO PRINCIPAL */}
       <main className={styles.main}>
         <div className={styles.mobileToolbar}>
           <button

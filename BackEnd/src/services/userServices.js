@@ -103,7 +103,6 @@ const validateTargetPermission = (actor, targetUser) => {
     throw new AppError("Usuário não encontrado", 404);
   }
 
-  // A conta MASTER fica protegida contra operações comuns.
   if (targetUser.role_user === "MASTER") {
     throw new AppError(
       "A conta MASTER não pode ser alterada por esta operação",
@@ -111,27 +110,37 @@ const validateTargetPermission = (actor, targetUser) => {
     );
   }
 
-  // ADMIN só pode administrar usuários comuns.
   if (actor.role_user === "ADMIN" && targetUser.role_user !== "USER") {
     throw new AppError("ADMIN só pode administrar usuários comuns", 403);
   }
 };
 
-const getAllUsers = async () => {
-  return await findAllUsers();
+// LISTAR USUÁRIOS
+const getAllUsers = async (actor) => {
+  validateActor(actor);
+
+  const users = await findAllUsers();
+
+  if (actor.role_user === "ADMIN") {
+    return users.filter((user) => user.role_user === "USER");
+  }
+
+  return users;
 };
 
-const getUserById = async (id_user) => {
+// BUSCAR USUÁRIO POR ID
+const getUserById = async (id_user, actor) => {
+  validateActor(actor);
+
   const userId = validateId(id_user, "ID do usuário");
   const user = await findUserById(userId);
 
-  if (!user) {
-    throw new AppError("Usuário não encontrado", 404);
-  }
+  validateTargetPermission(actor, user);
 
   return user;
 };
 
+// CRIAR USUÁRIO
 const createUserService = async (
   name_user,
   email_user,
@@ -147,7 +156,6 @@ const createUserService = async (
 
   validatePassword(password_user);
 
-  // Se não informar perfil, o padrão será USER.
   const selectedRole = role_user || "USER";
 
   if (!["USER", "ADMIN"].includes(selectedRole)) {
@@ -157,7 +165,6 @@ const createUserService = async (
     );
   }
 
-  // ADMIN só pode criar USER.
   if (actor.role_user === "ADMIN" && selectedRole !== "USER") {
     throw new AppError("ADMIN só pode cadastrar usuários comuns", 403);
   }
@@ -176,7 +183,6 @@ const createUserService = async (
 
   let companyId = null;
 
-  // USER precisa pertencer a uma empresa.
   if (selectedRole === "USER") {
     const company = await findCompanyByEmail(normalizedEmail);
     companyId = company.id_company;
@@ -194,6 +200,7 @@ const createUserService = async (
   );
 };
 
+// ATUALIZAR USUÁRIO
 const updateUserService = async (
   name_user,
   email_user,
@@ -212,7 +219,6 @@ const updateUserService = async (
 
   validateTargetPermission(actor, userExists);
 
-  // Não permitimos alteração de perfil nesta operação.
   if (role_user && role_user !== userExists.role_user) {
     throw new AppError(
       "Não é permitido alterar o perfil do usuário por esta operação",
@@ -234,7 +240,6 @@ const updateUserService = async (
 
   let companyId = null;
 
-  // Usuários USER continuam vinculados à mesma empresa.
   if (userExists.role_user === "USER") {
     const company = await findCompanyByEmail(normalizedEmail);
 
@@ -248,7 +253,6 @@ const updateUserService = async (
     companyId = company.id_company;
   }
 
-  // ADMIN permanece sem empresa vinculada.
   return await updateUser(
     normalizedName,
     normalizedEmail,
@@ -259,6 +263,7 @@ const updateUserService = async (
   );
 };
 
+// REDEFINIR SENHA
 const resetUserPassword = async (id_user, password_user, actor) => {
   validateActor(actor);
 
@@ -274,6 +279,7 @@ const resetUserPassword = async (id_user, password_user, actor) => {
   return await updateUserPassword(passwordHash, userId);
 };
 
+// DESATIVAR USUÁRIO
 const deactivateUserService = async (id_user, actor) => {
   validateActor(actor);
 
@@ -296,6 +302,7 @@ const deactivateUserService = async (id_user, actor) => {
   return await deactivateUserRepository(userId);
 };
 
+// ATIVAR USUÁRIO
 const activateUserService = async (id_user, actor) => {
   validateActor(actor);
 

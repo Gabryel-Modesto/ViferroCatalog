@@ -1,3 +1,4 @@
+
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
@@ -24,6 +25,8 @@ import Dashboard from "./pages/Admin/Dashboard/Dashboard";
 import Users from "./pages/Admin/Users/Users";
 import AdminContracts from "./pages/Admin/Contracts/Contracts";
 import Products from "./pages/Admin/Products/Products";
+import Companies from "./pages/Admin/Companies/Companies";
+import Regions from "./pages/Admin/Regions/Regions";
 
 function App() {
   return (
@@ -45,7 +48,10 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/contracts" element={<Contracts />} />
 
-          <Route path="/contracts/:contractId/products" element={<Catalog />} />
+          <Route
+            path="/contracts/:contractId/products"
+            element={<Catalog />}
+          />
 
           <Route
             path="/contracts/:contractId/products/:productId"
@@ -60,11 +66,16 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["MASTER", "ADMIN"]} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<Dashboard />} />
+
           <Route path="/admin/users" element={<Users />} />
 
           <Route path="/admin/contracts" element={<AdminContracts />} />
 
           <Route path="/admin/products" element={<Products />} />
+
+          <Route path="/admin/companies" element={<Companies />} />
+
+          <Route path="/admin/regions" element={<Regions />} />
         </Route>
       </Route>
 

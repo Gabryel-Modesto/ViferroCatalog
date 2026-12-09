@@ -1,25 +1,64 @@
-import { useState } from "react";
-import { FileText, Search, Package, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FileText, Search, Package, RefreshCw } from "lucide-react";
 
-import { mockContracts } from "../../data/catalogData.js";
+import api from "../../services/api";
 import styles from "./Contracts.module.css";
 
 function Contracts() {
+  const [contracts, setContracts] = useState([]);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const filteredContracts = mockContracts.filter((contract) => {
-    const searchValue = search.toLowerCase();
+  // Busca os contratos na API
+  const loadContracts = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
-    return (
-      contract.number.toLowerCase().includes(searchValue) ||
-      contract.name.toLowerCase().includes(searchValue) ||
-      contract.company.toLowerCase().includes(searchValue)
-    );
-  });
+    try {
+      const { data } = await api.get("/api/contracts");
 
-  const activeContracts = mockContracts.filter(
-    (contract) => contract.status === "Ativo",
+      setContracts(Array.isArray(data.data) ? data.data : []);
+    } catch (err) {
+      console.error("Erro ao buscar contratos:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Não foi possível carregar seus contratos. Tente novamente.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadContracts();
+  }, [loadContracts]);
+
+  // Pesquisa de contratos
+  const filteredContracts = useMemo(() => {
+    const searchValue = search.trim().toLowerCase();
+
+    if (!searchValue) return contracts;
+
+    return contracts.filter((contract) => {
+      return (
+        String(contract.number_contract || "")
+          .toLowerCase()
+          .includes(searchValue) ||
+        String(contract.name_contract || "")
+          .toLowerCase()
+          .includes(searchValue) ||
+        String(contract.name_company || "")
+          .toLowerCase()
+          .includes(searchValue)
+      );
+    });
+  }, [contracts, search]);
+
+  // Indicadores
+  const activeContracts = contracts.filter(
+    (contract) => contract.active_contract === true,
   ).length;
 
   return (
@@ -46,7 +85,7 @@ function Contracts() {
 
             <div>
               <span>Total de contratos</span>
-              <strong>{mockContracts.length}</strong>
+              <strong>{contracts.length}</strong>
             </div>
           </div>
 
@@ -81,71 +120,105 @@ function Contracts() {
             </div>
           </div>
 
-          <div className={styles.contractGrid}>
-            {filteredContracts.length > 0 ? (
-              filteredContracts.map((contract) => (
-                <article
-                  key={contract.id}
-                  className={`${styles.contractCard} ${
-                    contract.status === "Encerrado" ? styles.closedCard : ""
-                  }`}
-                >
-                  <div className={styles.cardTop}>
-                    <div className={styles.contractIcon}>
-                      <FileText size={27} />
-                    </div>
+          {loading ? (
+            <div className={styles.emptyState}>
+              <RefreshCw size={30} />
+              <h3>Carregando contratos...</h3>
+              <p>Aguarde enquanto buscamos seus contratos.</p>
+            </div>
+          ) : error ? (
+            <div className={styles.emptyState}>
+              <FileText size={35} />
+              <h3>Não foi possível carregar os contratos</h3>
+              <p>{error}</p>
 
-                    <span
-                      className={`${styles.status} ${
-                        contract.status === "Ativo"
-                          ? styles.activeStatus
-                          : styles.closedStatus
+              <button
+                type="button"
+                onClick={loadContracts}
+                style={{
+                  marginTop: "18px",
+                  padding: "11px 18px",
+                  border: "none",
+                  borderRadius: "7px",
+                  background: "var(--color-primary)",
+                  color: "#1a1a1a",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                Tentar novamente
+              </button>
+            </div>
+          ) : (
+            <div className={styles.contractGrid}>
+              {filteredContracts.length > 0 ? (
+                filteredContracts.map((contract) => {
+                  const isActive = contract.active_contract === true;
+
+                  return (
+                    <article
+                      key={contract.id_contract}
+                      className={`${styles.contractCard} ${
+                        !isActive ? styles.closedCard : ""
                       }`}
                     >
-                      {contract.status}
-                    </span>
-                  </div>
+                      <div className={styles.cardTop}>
+                        <div className={styles.contractIcon}>
+                          <FileText size={27} />
+                        </div>
 
-                  <div className={styles.contractInfo}>
-                    <span className={styles.contractNumber}>
-                      {contract.number}
-                    </span>
+                        <span
+                          className={`${styles.status} ${
+                            isActive ? styles.activeStatus : styles.closedStatus
+                          }`}
+                        >
+                          {isActive ? "Ativo" : "Inativo"}
+                        </span>
+                      </div>
 
-                    <h3>{contract.name}</h3>
+                      <div className={styles.contractInfo}>
+                        <span className={styles.contractNumber}>
+                          {contract.number_contract || "Sem número"}
+                        </span>
 
-                    <p>{contract.company}</p>
-                  </div>
+                        <h3>{contract.name_contract}</h3>
 
-                  <div className={styles.cardFooter}>
-                    <div className={styles.productCount}>
-                      <Package size={17} />
-                      <span>{contract.products} produtos</span>
-                    </div>
+                        <p>
+                          {contract.name_company || "Empresa não informada"}
+                        </p>
+                      </div>
 
-                    <Link
-                      to={`/contracts/${contract.id}/products`}
-                      className={styles.accessButton}
-                      aria-disabled={contract.status !== "Ativo"}
-                      onClick={(event) => {
-                        if (contract.status !== "Ativo") {
-                          event.preventDefault();
-                        }
-                      }}
-                    >
-                      Acessar contrato
-                      <ArrowRight size={18} />
-                    </Link>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <div className={styles.emptyState}>
-                <FileText size={35} />
-                <h3>Nenhum contrato encontrado</h3>
-                <p>Verifique o termo pesquisado e tente novamente.</p>
-              </div>
-            )}
-          </div>
+                      <div className={styles.cardFooter}>
+                        <div className={styles.productCount}>
+                          <Package size={17} />
+
+                          <span>
+                            {Number(contract.products_count) || 0} produtos
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })
+              ) : (
+                <div className={styles.emptyState}>
+                  <FileText size={35} />
+
+                  <h3>
+                    {search
+                      ? "Nenhum contrato encontrado"
+                      : "Você ainda não possui contratos"}
+                  </h3>
+
+                  <p>
+                    {search
+                      ? "Verifique o termo pesquisado e tente novamente."
+                      : "Os contratos vinculados à sua conta aparecerão aqui."}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </section>
       </div>
     </div>

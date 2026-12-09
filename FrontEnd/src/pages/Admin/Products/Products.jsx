@@ -27,91 +27,87 @@ export default function Products() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  // Buscar produtos
+  // BUSCAR PRODUTOS
   const loadProducts = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
-      const response = await api.get("/products");
-      setProducts(response.data.data || []);
+      const response = await api.get("/api/products");
+
+      const productData = response.data?.data;
+
+      setProducts(Array.isArray(productData) ? productData : []);
     } catch (err) {
-      setError(err.response?.data?.message || "Erro ao carregar produtos.");
+      console.error("Erro ao buscar produtos:", err);
+
+      setError(
+        err.response?.data?.message || "Não foi possível carregar os produtos.",
+      );
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Carregamento inicial
+  // CARREGAMENTO INICIAL
   useEffect(() => {
-    let cancelled = false;
+    loadProducts();
+  }, [loadProducts]);
 
-    async function fetchInitialProducts() {
-      try {
-        const response = await api.get("/products");
-
-        if (!cancelled) {
-          setProducts(response.data.data || []);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err.response?.data?.message || "Erro ao carregar produtos.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchInitialProducts();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Filtrar produtos
+  // FILTRAR PRODUTOS
   const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      const term = search.toLowerCase().trim();
+    const term = search.trim().toLowerCase();
 
+    return products.filter((product) => {
       const matchesSearch =
-        product.name_product?.toLowerCase().includes(term) ||
-        product.cod_vale_product?.toLowerCase().includes(term) ||
-        product.description_product?.toLowerCase().includes(term);
+        String(product.name_product || "")
+          .toLowerCase()
+          .includes(term) ||
+        String(product.cod_vale_product || "")
+          .toLowerCase()
+          .includes(term) ||
+        String(product.description_product || "")
+          .toLowerCase()
+          .includes(term);
 
       const matchesStatus =
         status === "todos" ||
-        (status === "ativos" && product.active_product) ||
-        (status === "inativos" && !product.active_product);
+        (status === "ativos" && product.active_product === true) ||
+        (status === "inativos" && product.active_product === false);
 
       return matchesSearch && matchesStatus;
     });
   }, [products, search, status]);
 
-  // Indicadores
+  // INDICADORES
   const activeProducts = products.filter(
-    (product) => product.active_product,
+    (product) => product.active_product === true,
   ).length;
 
-  const inactiveProducts = products.length - activeProducts;
+  const inactiveProducts = products.filter(
+    (product) => product.active_product === false,
+  ).length;
 
-  // Abrir cadastro
+  // ABRIR CADASTRO
   function openCreateModal() {
     setSelectedProduct(null);
+    setError("");
+    setNotice("");
     setModalOpen(true);
   }
 
-  // Abrir edição
+  // ABRIR EDIÇÃO
   function openEditModal(product) {
     setSelectedProduct(product);
+    setError("");
+    setNotice("");
     setModalOpen(true);
   }
 
-  // Ativar ou desativar produto
+  // ATIVAR OU DESATIVAR PRODUTO
   async function handleToggleStatus(product) {
-    const action = product.active_product ? "desativar" : "ativar";
+    const isActive = product.active_product === true;
+    const action = isActive ? "desativar" : "ativar";
 
     const confirmed = window.confirm(
       `Deseja ${action} o produto "${product.name_product}"?`,
@@ -123,36 +119,37 @@ export default function Products() {
     setNotice("");
 
     try {
-      const endpoint = product.active_product ? "deactivate" : "activate";
+      const endpoint = isActive ? "deactivate" : "activate";
 
-      await api.patch(`/products/${product.id_product}/${endpoint}`);
+      await api.patch(`/api/products/${product.id_product}/${endpoint}`);
 
-      setNotice(
-        `Produto ${
-          product.active_product ? "desativado" : "ativado"
-        } com sucesso.`,
-      );
+      setNotice(`Produto ${isActive ? "desativado" : "ativado"} com sucesso.`);
 
       await loadProducts();
     } catch (err) {
+      console.error("Erro ao atualizar produto:", err);
+
       setError(
-        err.response?.data?.message || "Erro ao atualizar situação do produto.",
+        err.response?.data?.message ||
+          "Não foi possível atualizar a situação do produto.",
       );
     }
   }
 
-  // Após cadastrar ou editar
+  // APÓS CADASTRAR OU EDITAR
   async function handleSaved(message) {
     setModalOpen(false);
     setSelectedProduct(null);
-    setNotice(message);
+
+    setNotice(message || "Produto salvo com sucesso.");
+    setError("");
 
     await loadProducts();
   }
 
   return (
     <main className={styles.page}>
-      {/* Cabeçalho */}
+      {/* CABEÇALHO */}
       <header className={styles.header}>
         <div>
           <span className={styles.eyebrow}>PAINEL ADMINISTRATIVO</span>
@@ -162,18 +159,22 @@ export default function Products() {
           <p>Gerencie os produtos disponíveis no catálogo.</p>
         </div>
 
-        <button className={styles.primaryButton} onClick={openCreateModal}>
+        <button
+          type="button"
+          className={styles.primaryButton}
+          onClick={openCreateModal}
+        >
           <Plus size={18} />
           Novo produto
         </button>
       </header>
 
-      {/* Mensagens */}
+      {/* MENSAGENS */}
       {notice && <div className={styles.success}>{notice}</div>}
 
       {error && <div className={styles.error}>{error}</div>}
 
-      {/* Indicadores */}
+      {/* INDICADORES */}
       <section className={styles.stats}>
         <article className={styles.statCard}>
           <div className={styles.statIcon}>
@@ -209,7 +210,7 @@ export default function Products() {
         </article>
       </section>
 
-      {/* Listagem */}
+      {/* LISTAGEM */}
       <section className={styles.content}>
         <div className={styles.contentHeader}>
           <div>
@@ -222,12 +223,13 @@ export default function Products() {
           </span>
         </div>
 
-        {/* Filtros */}
+        {/* FILTROS */}
         <div className={styles.filters}>
           <div className={styles.search}>
             <Search size={18} />
 
             <input
+              type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Buscar produto..."
@@ -244,16 +246,17 @@ export default function Products() {
           </select>
 
           <button
+            type="button"
             className={styles.refreshButton}
             onClick={loadProducts}
             disabled={loading}
             title="Atualizar lista"
           >
-            <RefreshCw size={17} />
+            <RefreshCw size={17} className={loading ? styles.spinning : ""} />
           </button>
         </div>
 
-        {/* Tabela */}
+        {/* TABELA */}
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
             <thead>
@@ -271,6 +274,12 @@ export default function Products() {
                 <tr>
                   <td colSpan="5" className={styles.empty}>
                     Carregando produtos...
+                  </td>
+                </tr>
+              ) : error && products.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className={styles.empty}>
+                    Não foi possível carregar os produtos.
                   </td>
                 </tr>
               ) : filteredProducts.length === 0 ? (
@@ -297,6 +306,7 @@ export default function Products() {
 
                         <div>
                           <strong>{product.name_product}</strong>
+
                           <span>
                             {product.description_product || "Sem descrição"}
                           </span>
@@ -331,6 +341,7 @@ export default function Products() {
                     <td>
                       <div className={styles.actions}>
                         <button
+                          type="button"
                           title="Editar produto"
                           onClick={() => openEditModal(product)}
                         >
@@ -338,6 +349,7 @@ export default function Products() {
                         </button>
 
                         <button
+                          type="button"
                           title={
                             product.active_product ? "Desativar" : "Ativar"
                           }
@@ -355,7 +367,7 @@ export default function Products() {
         </div>
       </section>
 
-      {/* Modal */}
+      {/* MODAL DE CADASTRO E EDIÇÃO */}
       <ProductModal
         key={selectedProduct?.id_product ?? "new"}
         open={modalOpen}

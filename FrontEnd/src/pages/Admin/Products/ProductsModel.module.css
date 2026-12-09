@@ -79,6 +79,7 @@
   outline: none;
   font-family: inherit;
   font-size: 13px;
+  box-sizing: border-box;
 }
 
 .modal input:focus,
@@ -101,6 +102,7 @@
 }
 
 .preview img {
+  display: block;
   max-width: 100%;
   max-height: 135px;
   object-fit: contain;
@@ -126,6 +128,10 @@
   border: none;
   background: var(--color-primary-dark);
   color: white;
+}
+
+.saveButton:hover {
+  opacity: 0.9;
 }
 
 .cancelButton {

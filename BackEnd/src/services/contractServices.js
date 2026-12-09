@@ -19,6 +19,7 @@ import { findById as findRegionById } from "../repositories/regionRepository.js"
 import { findCompanyById } from "../repositories/companyRepository.js";
 
 // VALIDAÇÕES
+
 const validateContractName = (name_contract) => {
   if (typeof name_contract !== "string" || !name_contract.trim()) {
     throw new AppError("O nome do contrato é obrigatório", 400);
@@ -107,6 +108,7 @@ const validateCompany = async (company_id) => {
 };
 
 // NORMALIZAÇÃO
+
 const normalizeNumber = (number_contract) => {
   if (number_contract === undefined || number_contract === null) {
     return null;
@@ -128,6 +130,7 @@ const normalizeDescription = (description_contract) => {
 };
 
 // CONSULTAS
+
 const getAllContracts = async (user) => {
   validateAuthenticatedUser(user);
 
@@ -157,6 +160,7 @@ const getContractById = async (id_contract, user) => {
 };
 
 // CRIAÇÃO
+
 const createContractService = async (data, user) => {
   validateManagementUser(user);
 
@@ -185,11 +189,17 @@ const createContractService = async (data, user) => {
 };
 
 // ATUALIZAÇÃO
+
 const updateContractService = async (data, id_contract, user) => {
   validateManagementUser(user);
 
-  const { name_contract, number_contract, description_contract, id_region } =
-    data;
+  const {
+    name_contract,
+    number_contract,
+    description_contract,
+    id_region,
+    company_id,
+  } = data;
 
   validateContractName(name_contract);
   validateContractNumber(number_contract);
@@ -201,7 +211,7 @@ const updateContractService = async (data, id_contract, user) => {
     throw new AppError("ID do contrato inválido", 400);
   }
 
-  // Confirma se o contrato existe e se o usuário pode acessá-lo.
+  // Verifica se o contrato existe e se o usuário pode acessá-lo.
   const existingContract = await findContractById(
     contractId,
     user.role_user,
@@ -214,11 +224,19 @@ const updateContractService = async (data, id_contract, user) => {
 
   const regionId = await validateRegion(id_region);
 
+  // Se a empresa não vier no corpo da requisição,
+  // mantém a empresa atualmente vinculada.
+  const companyId =
+    company_id === undefined
+      ? existingContract.company_id
+      : await validateCompany(company_id);
+
   return await updateContract(
     name_contract.trim(),
     normalizeNumber(number_contract),
     normalizeDescription(description_contract),
     regionId,
+    companyId,
     contractId,
     user.role_user,
     user.company_id,
@@ -226,6 +244,7 @@ const updateContractService = async (data, id_contract, user) => {
 };
 
 // ATIVAÇÃO
+
 const activateContractService = async (id_contract, user) => {
   validateManagementUser(user);
 
@@ -253,6 +272,7 @@ const activateContractService = async (id_contract, user) => {
 };
 
 // DESATIVAÇÃO
+
 const deactivateContractService = async (id_contract, user) => {
   validateManagementUser(user);
 

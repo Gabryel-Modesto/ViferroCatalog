@@ -74,6 +74,12 @@
   background: #f5f6f8;
 }
 
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -264,6 +270,14 @@
   color: var(--color-primary);
 }
 
+.contractName {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  white-space: normal;
+}
+
 .companyCell {
   display: flex;
   align-items: center;
@@ -303,6 +317,12 @@
 
 .dateCell span {
   color: var(--color-text-secondary);
+}
+
+.productCount {
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .status {
@@ -421,6 +441,28 @@
   font-size: 12px;
 }
 
+/* MENSAGENS */
+
+.errorMessage,
+.successMessage {
+  margin-bottom: 16px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.errorMessage {
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+}
+
+.successMessage {
+  color: #067647;
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+}
+
 /* MODAL */
 
 .modalOverlay {
@@ -514,10 +556,11 @@
 }
 
 .formGroup input,
-.formGroup select {
+.formGroup select,
+.formGroup textarea {
   width: 100%;
-  height: 43px;
-  padding: 0 12px;
+  min-height: 43px;
+  padding: 10px 12px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   outline: none;
@@ -528,13 +571,20 @@
   box-sizing: border-box;
 }
 
+.formGroup textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
 .formGroup input:focus,
-.formGroup select:focus {
+.formGroup select:focus,
+.formGroup textarea:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(48, 104, 180, 0.1);
 }
 
-.formGroup input::placeholder {
+.formGroup input::placeholder,
+.formGroup textarea::placeholder {
   color: #9ca3af;
 }
 

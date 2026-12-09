@@ -1,416 +1,568 @@
-import { useMemo, useState } from "react";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+
 import {
-  Users,
-  UserCheck,
-  UserX,
-  Clock3,
   Search,
   Plus,
+  Users as UsersIcon,
+  UserCheck,
+  UserX,
+  ShieldCheck,
+  RefreshCw,
   Pencil,
-  X,
+  KeyRound,
+  Power,
+  PowerOff,
+  AlertCircle,
 } from "lucide-react";
 
+import api from "../../../services/api";
+import UsersModel from "./UsersModel";
 import styles from "./Users.module.css";
 
-const initialUsers = [
-  {
-    id: 1,
-    name: "Carlos Henrique",
-    email: "carlos@empresa.com.br",
-    role: "Administrador",
-    region: "Sudeste",
-    status: "Ativo",
-  },
-  {
-    id: 2,
-    name: "Mariana Oliveira",
-    email: "mariana@empresa.com.br",
-    role: "Usuário",
-    region: "Sul",
-    status: "Pendente",
-  },
-  {
-    id: 3,
-    name: "Roberto Santos",
-    email: "roberto@empresa.com.br",
-    role: "Usuário",
-    region: "Sudeste",
-    status: "Ativo",
-  },
-  {
-    id: 4,
-    name: "Fernanda Costa",
-    email: "fernanda@empresa.com.br",
-    role: "Administrador",
-    region: "Centro-Oeste",
-    status: "Inativo",
-  },
-  {
-    id: 5,
-    name: "Lucas Almeida",
-    email: "lucas@empresa.com.br",
-    role: "Usuário",
-    region: "Nordeste",
-    status: "Ativo",
-  },
-];
+function getStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem("user") || "{}");
+  } catch {
+    return {};
+  }
+}
 
-function UsersPage() {
-  const [users, setUsers] = useState(initialUsers);
+function getErrorMessage(error) {
+  return (
+    error.response?.data?.message ||
+    error.response?.data?.error ||
+    error.message ||
+    "Não foi possível concluir a operação."
+  );
+}
+
+function Users() {
+  const [users, setUsers] = useState([]);
+  const [regions, setRegions] = useState([]);
+
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("Todos");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState(null);
+  const [roleFilter, setRoleFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    role: "Usuário",
-    region: "",
-    status: "Ativo",
-  });
+  const [loading, setLoading] = useState(true);
+  const [regionsLoading, setRegionsLoading] = useState(true);
 
-  const stats = [
-    {
-      label: "Total de usuários",
-      value: users.length,
-      icon: Users,
-    },
-    {
-      label: "Usuários ativos",
-      value: users.filter((user) => user.status === "Ativo").length,
-      icon: UserCheck,
-    },
-    {
-      label: "Pendentes",
-      value: users.filter((user) => user.status === "Pendente").length,
-      icon: Clock3,
-    },
-    {
-      label: "Inativos",
-      value: users.filter((user) => user.status === "Inativo").length,
-      icon: UserX,
-    },
-  ];
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState("create");
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  const [actor] = useState(getStoredUser);
+  const isMaster = actor.role_user === "MASTER";
+
+  // CARREGAR USUÁRIOS
+  const loadUsers = useCallback(async () => {
+    try {
+      setError("");
+      setLoading(true);
+
+      const response = await api.get("/api/users");
+
+      // A API retorna o array diretamente.
+      setUsers(Array.isArray(response.data) ? response.data : []);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // CARREGAR REGIÕES ATIVAS
+  const loadRegions = useCallback(async () => {
+    try {
+      setRegionsLoading(true);
+
+      const response = await api.get("/api/regions");
+
+      const regionList = response.data?.data || [];
+
+      setRegions(
+        Array.isArray(regionList)
+          ? regionList.filter((region) => region.active_region)
+          : [],
+      );
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setRegionsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadUsers();
+    loadRegions();
+  }, [loadUsers, loadRegions]);
+
+  // FILTROS
   const filteredUsers = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+
     return users.filter((user) => {
       const matchesSearch =
-        user.name.toLowerCase().includes(search.toLowerCase()) ||
-        user.email.toLowerCase().includes(search.toLowerCase());
+        !normalizedSearch ||
+        user.name_user?.toLowerCase().includes(normalizedSearch) ||
+        user.email_user?.toLowerCase().includes(normalizedSearch) ||
+        String(user.id_user).includes(normalizedSearch);
+
+      const matchesRole =
+        roleFilter === "ALL" || user.role_user === roleFilter;
 
       const matchesStatus =
-        statusFilter === "Todos" || user.status === statusFilter;
+        statusFilter === "ALL" ||
+        (statusFilter === "ACTIVE" && user.active_user) ||
+        (statusFilter === "INACTIVE" && !user.active_user);
 
-      return matchesSearch && matchesStatus;
+      return matchesSearch && matchesRole && matchesStatus;
     });
-  }, [users, search, statusFilter]);
+  }, [users, search, roleFilter, statusFilter]);
 
-  function openNewUserModal() {
-    setEditingUser(null);
-    setForm({
-      name: "",
-      email: "",
-      role: "Usuário",
-      region: "",
-      status: "Ativo",
-    });
-    setIsModalOpen(true);
+  // INDICADORES
+  const stats = useMemo(
+    () => ({
+      total: users.length,
+      active: users.filter((user) => user.active_user).length,
+      inactive: users.filter((user) => !user.active_user).length,
+      admins: users.filter((user) => user.role_user === "ADMIN").length,
+    }),
+    [users],
+  );
+
+  // ABRIR MODAIS
+  function openCreateModal() {
+    setSelectedUser(null);
+    setModalMode("create");
+    setModalOpen(true);
+    setNotice("");
   }
 
   function openEditModal(user) {
-    setEditingUser(user);
-    setForm({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      region: user.region,
-      status: user.status,
-    });
-    setIsModalOpen(true);
+    setSelectedUser(user);
+    setModalMode("edit");
+    setModalOpen(true);
+    setNotice("");
+  }
+
+  function openPasswordModal(user) {
+    setSelectedUser(user);
+    setModalMode("password");
+    setModalOpen(true);
+    setNotice("");
   }
 
   function closeModal() {
-    setIsModalOpen(false);
-    setEditingUser(null);
+    setModalOpen(false);
+    setSelectedUser(null);
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  // ATIVAR / DESATIVAR
+  async function handleStatusChange(user) {
+    const action = user.active_user ? "deactivate" : "activate";
 
-    if (editingUser) {
-      setUsers((currentUsers) =>
-        currentUsers.map((user) =>
-          user.id === editingUser.id ? { ...user, ...form } : user,
-        ),
+    const actionLabel = user.active_user ? "desativar" : "ativar";
+
+    const confirmed = window.confirm(
+      `Deseja realmente ${actionLabel} o usuário ${user.name_user}?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setError("");
+      setNotice("");
+
+      await api.patch(`/api/users/${user.id_user}/${action}`);
+
+      setNotice(
+        `Usuário ${
+          user.active_user ? "desativado" : "ativado"
+        } com sucesso.`,
       );
-    } else {
-      setUsers((currentUsers) => [
-        ...currentUsers,
-        {
-          id: Date.now(),
-          ...form,
-        },
-      ]);
-    }
 
+      await loadUsers();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  // SUCESSO DO MODAL
+  async function handleModalSuccess(message) {
     closeModal();
+    setNotice(message);
+    setError("");
+    await loadUsers();
+  }
+
+  // PERMISSÕES VISUAIS
+  function canManageUser(user) {
+    if (user.role_user === "MASTER") return false;
+
+    if (isMaster) return true;
+
+    return user.role_user === "USER";
   }
 
   return (
     <div className={styles.page}>
-      <div className={styles.pageHeader}>
+      {/* CABEÇALHO */}
+      <header className={styles.pageHeader}>
         <div>
-          <span className={styles.eyebrow}>PAINEL ADMINISTRATIVO</span>
+          <span className={styles.eyebrow}>ADMINISTRAÇÃO</span>
+
           <h1>Usuários</h1>
-          <p>Gerencie os usuários e suas permissões de acesso ao sistema.</p>
+
+          <p>
+            Gerencie os acessos e as contas do Viferro Catalog.
+          </p>
         </div>
 
-        <button className={styles.primaryButton} onClick={openNewUserModal}>
+        <button
+          type="button"
+          className={styles.primaryButton}
+          onClick={openCreateModal}
+        >
           <Plus size={18} />
           Novo usuário
         </button>
-      </div>
+      </header>
 
+      {/* INDICADORES */}
       <section className={styles.statsGrid}>
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-
-          return (
-            <article className={styles.statCard} key={stat.label}>
-              <div className={styles.statIcon}>
-                <Icon size={21} />
-              </div>
-
-              <div>
-                <span>{stat.label}</span>
-                <strong>{stat.value}</strong>
-              </div>
-            </article>
-          );
-        })}
-      </section>
-
-      <section className={styles.contentCard}>
-        <div className={styles.contentHeader}>
-          <div>
-            <h2>Lista de usuários</h2>
-            <p>Consulte e gerencie os usuários cadastrados.</p>
+        <article className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <UsersIcon size={20} />
           </div>
 
-          <span className={styles.resultCount}>
-            {filteredUsers.length} resultados
-          </span>
+          <div>
+            <span>Total de usuários</span>
+            <strong>{stats.total}</strong>
+          </div>
+        </article>
+
+        <article className={styles.statCard}>
+          <div
+            className={`${styles.statIcon} ${styles.successIcon}`}
+          >
+            <UserCheck size={20} />
+          </div>
+
+          <div>
+            <span>Usuários ativos</span>
+            <strong>{stats.active}</strong>
+          </div>
+        </article>
+
+        <article className={styles.statCard}>
+          <div
+            className={`${styles.statIcon} ${styles.warningIcon}`}
+          >
+            <UserX size={20} />
+          </div>
+
+          <div>
+            <span>Usuários inativos</span>
+            <strong>{stats.inactive}</strong>
+          </div>
+        </article>
+
+        <article className={styles.statCard}>
+          <div
+            className={`${styles.statIcon} ${styles.adminIcon}`}
+          >
+            <ShieldCheck size={20} />
+          </div>
+
+          <div>
+            <span>Administradores</span>
+            <strong>{stats.admins}</strong>
+          </div>
+        </article>
+      </section>
+
+      {/* MENSAGENS */}
+      {error && (
+        <div className={styles.alertError}>
+          <AlertCircle size={18} />
+
+          <span>{error}</span>
+
+          <button
+            type="button"
+            onClick={() => setError("")}
+          >
+            Fechar
+          </button>
+        </div>
+      )}
+
+      {notice && (
+        <div className={styles.alertSuccess}>
+          <span>{notice}</span>
+
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+          >
+            Fechar
+          </button>
+        </div>
+      )}
+
+      {/* LISTAGEM */}
+      <section className={styles.listSection}>
+        <div className={styles.listHeader}>
+          <div>
+            <h2>Todos os usuários</h2>
+
+            <p>
+              Consulte e gerencie os usuários cadastrados.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className={styles.refreshButton}
+            onClick={loadUsers}
+            disabled={loading}
+            title="Atualizar lista"
+          >
+            <RefreshCw size={17} />
+            Atualizar
+          </button>
         </div>
 
+        {/* FILTROS */}
         <div className={styles.filters}>
           <div className={styles.searchBox}>
             <Search size={18} />
+
             <input
-              type="text"
-              placeholder="Buscar por nome ou e-mail..."
+              type="search"
+              placeholder="Buscar por nome, e-mail ou ID..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
           </div>
 
           <select
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value)}
+            aria-label="Filtrar por perfil"
+          >
+            <option value="ALL">Todos os perfis</option>
+
+            {isMaster && (
+              <option value="ADMIN">Administrador</option>
+            )}
+
+            <option value="USER">Usuário</option>
+          </select>
+
+          <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
             aria-label="Filtrar por situação"
           >
-            <option value="Todos">Todas as situações</option>
-            <option value="Ativo">Ativos</option>
-            <option value="Pendente">Pendentes</option>
-            <option value="Inativo">Inativos</option>
+            <option value="ALL">Todas as situações</option>
+            <option value="ACTIVE">Ativos</option>
+            <option value="INACTIVE">Inativos</option>
           </select>
         </div>
 
-        <div className={styles.tableWrapper}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Usuário</th>
-                <th>Perfil</th>
-                <th>Região</th>
-                <th>Situação</th>
-                <th className={styles.actionsHeader}>Ações</th>
-              </tr>
-            </thead>
+        {/* ESTADOS DA TELA */}
+        {loading ? (
+          <div className={styles.loadingState}>
+            <RefreshCw
+              className={styles.spinning}
+              size={24}
+            />
 
-            <tbody>
-              {filteredUsers.map((user) => (
-                <tr key={user.id}>
-                  <td>
-                    <div className={styles.userInfo}>
-                      <div className={styles.avatar}>
-                        {user.name
-                          .split(" ")
-                          .slice(0, 2)
-                          .map((part) => part[0])
-                          .join("")
-                          .toUpperCase()}
-                      </div>
+            <span>Carregando usuários...</span>
+          </div>
+        ) : filteredUsers.length === 0 ? (
+          <div className={styles.emptyState}>
+            <UsersIcon size={34} />
 
-                      <div>
-                        <strong>{user.name}</strong>
-                        <span>{user.email}</span>
-                      </div>
-                    </div>
-                  </td>
+            <strong>Nenhum usuário encontrado</strong>
 
-                  <td>{user.role}</td>
-                  <td>{user.region || "—"}</td>
-
-                  <td>
-                    <span
-                      className={`${styles.status} ${
-                        styles[user.status.toLowerCase()]
-                      }`}
-                    >
-                      {user.status}
-                    </span>
-                  </td>
-
-                  <td>
-                    <div className={styles.actions}>
-                      <button
-                        type="button"
-                        title="Editar usuário"
-                        aria-label={`Editar ${user.name}`}
-                        onClick={() => openEditModal(user)}
-                      >
-                        <Pencil size={17} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredUsers.length === 0 && (
+            <span>
+              Tente alterar os filtros ou cadastre um novo usuário.
+            </span>
+          </div>
+        ) : (
+          <div className={styles.tableWrapper}>
+            <table className={styles.table}>
+              <thead>
                 <tr>
-                  <td colSpan="5" className={styles.emptyState}>
-                    Nenhum usuário encontrado.
-                  </td>
+                  <th>Usuário</th>
+                  <th>Perfil</th>
+                  <th>Região</th>
+                  <th>Empresa</th>
+                  <th>Status</th>
+                  <th className={styles.actionsHeading}>
+                    Ações
+                  </th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+
+              <tbody>
+                {filteredUsers.map((user) => {
+                  const region = regions.find(
+                    (item) =>
+                      Number(item.id_region) ===
+                      Number(user.id_region),
+                  );
+
+                  return (
+                    <tr key={user.id_user}>
+                      {/* USUÁRIO */}
+                      <td>
+                        <div className={styles.userCell}>
+                          <div className={styles.avatar}>
+                            {user.name_user
+                              ?.charAt(0)
+                              ?.toUpperCase() || "U"}
+                          </div>
+
+                          <div className={styles.userInfo}>
+                            <strong>{user.name_user}</strong>
+
+                            <span>{user.email_user}</span>
+
+                            <small>ID #{user.id_user}</small>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* PERFIL */}
+                      <td>
+                        <span
+                          className={`${styles.roleBadge} ${
+                            user.role_user === "MASTER"
+                              ? styles.masterBadge
+                              : user.role_user === "ADMIN"
+                                ? styles.adminBadge
+                                : styles.userBadge
+                          }`}
+                        >
+                          {user.role_user}
+                        </span>
+                      </td>
+
+                      {/* REGIÃO */}
+                      <td>
+                        {region?.name_region ||
+                          `#${user.id_region}`}
+                      </td>
+
+                      {/* EMPRESA */}
+                      <td>
+                        {user.company_id
+                          ? `Empresa #${user.company_id}`
+                          : "—"}
+                      </td>
+
+                      {/* STATUS */}
+                      <td>
+                        <span
+                          className={`${styles.statusBadge} ${
+                            user.active_user
+                              ? styles.activeBadge
+                              : styles.inactiveBadge
+                          }`}
+                        >
+                          {user.active_user ? "Ativo" : "Inativo"}
+                        </span>
+                      </td>
+
+                      {/* AÇÕES */}
+                      <td>
+                        <div className={styles.actionButtons}>
+                          {canManageUser(user) && (
+                            <>
+                              <button
+                                type="button"
+                                className={styles.iconButton}
+                                title="Editar usuário"
+                                onClick={() =>
+                                  openEditModal(user)
+                                }
+                              >
+                                <Pencil size={16} />
+                              </button>
+
+                              <button
+                                type="button"
+                                className={styles.iconButton}
+                                title="Redefinir senha"
+                                onClick={() =>
+                                  openPasswordModal(user)
+                                }
+                              >
+                                <KeyRound size={16} />
+                              </button>
+
+                              <button
+                                type="button"
+                                className={`${styles.iconButton} ${
+                                  user.active_user
+                                    ? styles.dangerAction
+                                    : styles.successAction
+                                }`}
+                                title={
+                                  user.active_user
+                                    ? "Desativar usuário"
+                                    : "Ativar usuário"
+                                }
+                                onClick={() =>
+                                  handleStatusChange(user)
+                                }
+                              >
+                                {user.active_user ? (
+                                  <PowerOff size={16} />
+                                ) : (
+                                  <Power size={16} />
+                                )}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* RODAPÉ DA LISTAGEM */}
+        <div className={styles.listFooter}>
+          Exibindo {filteredUsers.length} de {users.length} usuários
         </div>
       </section>
 
-      {isModalOpen && (
-        <div className={styles.modalOverlay} onClick={closeModal}>
-          <div
-            className={styles.modal}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className={styles.modalHeader}>
-              <div>
-                <h2>{editingUser ? "Editar usuário" : "Novo usuário"}</h2>
-                <p>
-                  {editingUser
-                    ? "Atualize as informações do usuário."
-                    : "Preencha os dados para cadastrar um usuário."}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className={styles.closeButton}
-                onClick={closeModal}
-                aria-label="Fechar"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit}>
-              <label>
-                Nome completo
-                <input
-                  required
-                  value={form.name}
-                  onChange={(event) =>
-                    setForm({ ...form, name: event.target.value })
-                  }
-                  placeholder="Digite o nome completo"
-                />
-              </label>
-
-              <label>
-                E-mail
-                <input
-                  required
-                  type="email"
-                  value={form.email}
-                  onChange={(event) =>
-                    setForm({ ...form, email: event.target.value })
-                  }
-                  placeholder="usuario@empresa.com.br"
-                />
-              </label>
-
-              <div className={styles.formRow}>
-                <label>
-                  Perfil
-                  <select
-                    value={form.role}
-                    onChange={(event) =>
-                      setForm({ ...form, role: event.target.value })
-                    }
-                  >
-                    <option>Usuário</option>
-                    <option>Administrador</option>
-                  </select>
-                </label>
-
-                <label>
-                  Região
-                  <input
-                    required
-                    value={form.region}
-                    onChange={(event) =>
-                      setForm({ ...form, region: event.target.value })
-                    }
-                    placeholder="Ex.: Sudeste"
-                  />
-                </label>
-              </div>
-
-              <label>
-                Situação
-                <select
-                  value={form.status}
-                  onChange={(event) =>
-                    setForm({ ...form, status: event.target.value })
-                  }
-                >
-                  <option>Ativo</option>
-                  <option>Pendente</option>
-                  <option>Inativo</option>
-                </select>
-              </label>
-
-              <div className={styles.modalActions}>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={closeModal}
-                >
-                  Cancelar
-                </button>
-
-                <button type="submit" className={styles.primaryButton}>
-                  {editingUser ? "Salvar alterações" : "Cadastrar usuário"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {/* MODAL */}
+      {modalOpen && (
+        <UsersModel
+          mode={modalMode}
+          user={selectedUser}
+          regions={regions}
+          regionsLoading={regionsLoading}
+          isMaster={isMaster}
+          onClose={closeModal}
+          onSuccess={handleModalSuccess}
+        />
       )}
     </div>
   );
 }
 
-export default UsersPage;
+export default Users;
