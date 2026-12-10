@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Users,
   FileText,
@@ -6,241 +7,334 @@ import {
   ArrowUpRight,
   ArrowRight,
   Clock3,
-  Plus,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import api from "../../../services/api";
 import styles from "./Dashboard.module.css";
 
-const indicators = [
-  {
-    title: "Total de usuários",
-    value: "128",
-    description: "Usuários cadastrados",
-    icon: Users,
-  },
-  {
-    title: "Contratos ativos",
-    value: "34",
-    description: "Contratos disponíveis",
-    icon: FileText,
-  },
-  {
-    title: "Produtos",
-    value: "1.284",
-    description: "Produtos no catálogo",
-    icon: Package,
-  },
-  {
-    title: "Usuários ativos",
-    value: "116",
-    description: "Contas habilitadas",
-    icon: UserCheck,
-  },
-];
+const Dashboard = () => {
+  const [dashboard, setDashboard] = useState({
+    stats: {
+      total_users: 0,
+      active_users: 0,
+      inactive_users: 0,
+      total_companies: 0,
+      active_companies: 0,
+      total_contracts: 0,
+      active_contracts: 0,
+      total_products: 0,
+      active_products: 0,
+      total_regions: 0,
+      active_regions: 0,
+    },
+    recentUsers: [],
+    recentContracts: [],
+  });
 
-const recentUsers = [
-  {
-    name: "Carlos Henrique",
-    email: "carlos@empresa.com.br",
-    status: "Ativo",
-    initials: "CH",
-  },
-  {
-    name: "Mariana Oliveira",
-    email: "mariana@empresa.com.br",
-    status: "Pendente",
-    initials: "MO",
-  },
-  {
-    name: "Roberto Santos",
-    email: "roberto@empresa.com.br",
-    status: "Ativo",
-    initials: "RS",
-  },
-];
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-const recentContracts = [
-  {
-    name: "Contrato Industrial 001",
-    code: "CTR-0001",
-    client: "Empresa Alpha",
-    status: "Ativo",
-  },
-  {
-    name: "Contrato Industrial 002",
-    code: "CTR-0002",
-    client: "Empresa Beta",
-    status: "Ativo",
-  },
-  {
-    name: "Contrato Industrial 003",
-    code: "CTR-0003",
-    client: "Empresa Gamma",
-    status: "Pendente",
-  },
-];
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-function Dashboard() {
+        const baseURL = api.defaults.baseURL || "";
+        const endpoint = baseURL.replace(/\/+$/, "").endsWith("/api")
+          ? "/admin/dashboard"
+          : "/api/admin/dashboard";
+
+        const response = await api.get(endpoint);
+
+        if (!response.data?.success) {
+          throw new Error("Resposta inválida do servidor.");
+        }
+
+        setDashboard(response.data.data);
+      } catch (err) {
+        console.error("Erro ao carregar dashboard:", err);
+
+        setError(
+          err.response?.data?.message ||
+            err.message ||
+            "Não foi possível carregar os dados do dashboard.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
+  const { stats, recentUsers, recentContracts } = dashboard;
+
+  const indicators = [
+    {
+      title: "Total de usuários",
+      value: stats.total_users,
+      description: `${stats.active_users} usuários ativos`,
+      icon: Users,
+    },
+    {
+      title: "Contratos ativos",
+      value: stats.active_contracts,
+      description: `${stats.total_contracts} contratos cadastrados`,
+      icon: FileText,
+    },
+    {
+      title: "Produtos",
+      value: stats.total_products,
+      description: `${stats.active_products} produtos ativos`,
+      icon: Package,
+    },
+    {
+      title: "Usuários ativos",
+      value: stats.active_users,
+      description: `${stats.inactive_users} usuários inativos`,
+      icon: UserCheck,
+    },
+  ];
+
+  const formatDate = (date) => {
+    if (!date) return "Data não disponível";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Data inválida";
+    }
+
+    return parsedDate.toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.dashboard}>
+        <p>Carregando informações do dashboard...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={styles.dashboard}>
+        <p>{error}</p>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.dashboard}>
-      <section className={styles.welcome}>
+      <div className={styles.welcome}>
         <div>
           <span className={styles.eyebrow}>PAINEL ADMINISTRATIVO</span>
-          <h1>Visão geral</h1>
-          <p>
-            Acompanhe as principais informações e atividades do Viferro Catalog.
-          </p>
+          <h1>Visão Geral</h1>
+          <p>Acompanhe os principais indicadores do sistema.</p>
         </div>
 
         <span className={styles.date}>
-          <Clock3 size={15} />
-          Ambiente administrativo
+          {new Date().toLocaleDateString("pt-BR", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          })}
         </span>
-      </section>
+      </div>
 
+      {/* INDICADORES */}
       <section className={styles.indicators}>
         {indicators.map((item) => {
           const Icon = item.icon;
 
           return (
-            <article className={styles.indicatorCard} key={item.title}>
+            <div className={styles.indicatorCard} key={item.title}>
               <div className={styles.indicatorTop}>
                 <span>{item.title}</span>
+
                 <div className={styles.indicatorIcon}>
                   <Icon size={20} />
                 </div>
               </div>
 
-              <strong className={styles.indicatorValue}>{item.value}</strong>
+              <h2 className={styles.indicatorValue}>{item.value}</h2>
 
-              <span className={styles.indicatorDescription}>
-                {item.description}
-              </span>
-            </article>
+              <p className={styles.indicatorDescription}>{item.description}</p>
+            </div>
           );
         })}
       </section>
 
-      <section className={styles.quickActions}>
+      {/* AÇÕES RÁPIDAS */}
+      <section>
         <div className={styles.sectionHeading}>
           <div>
-            <h2>Acesso rápido</h2>
-            <p>Atalhos para as principais operações.</p>
+            <h2>Ações rápidas</h2>
+            <p>Acesse rapidamente as principais funcionalidades.</p>
           </div>
         </div>
 
         <div className={styles.actionGrid}>
           <Link to="/admin/users" className={styles.actionCard}>
             <div className={styles.actionIcon}>
-              <Plus size={20} />
+              <Users size={21} />
             </div>
+
             <div>
-              <strong>Gerenciar usuários</strong>
-              <span>Consultar e cadastrar usuários</span>
+              <h3>Usuários</h3>
+              <p>Gerenciar usuários do sistema</p>
             </div>
-            <ArrowUpRight size={18} className={styles.actionArrow} />
+
+            <ArrowUpRight className={styles.actionArrow} size={18} />
           </Link>
 
           <Link to="/admin/contracts" className={styles.actionCard}>
             <div className={styles.actionIcon}>
-              <FileText size={20} />
+              <FileText size={21} />
             </div>
+
             <div>
-              <strong>Gerenciar contratos</strong>
-              <span>Consultar contratos cadastrados</span>
+              <h3>Contratos</h3>
+              <p>Gerenciar contratos cadastrados</p>
             </div>
-            <ArrowUpRight size={18} className={styles.actionArrow} />
+
+            <ArrowUpRight className={styles.actionArrow} size={18} />
           </Link>
 
           <Link to="/admin/products" className={styles.actionCard}>
             <div className={styles.actionIcon}>
-              <Package size={20} />
+              <Package size={21} />
             </div>
+
             <div>
-              <strong>Gerenciar produtos</strong>
-              <span>Consultar o catálogo de produtos</span>
+              <h3>Produtos</h3>
+              <p>Gerenciar catálogo de produtos</p>
             </div>
-            <ArrowUpRight size={18} className={styles.actionArrow} />
+
+            <ArrowUpRight className={styles.actionArrow} size={18} />
           </Link>
         </div>
       </section>
 
-      <section className={styles.recentGrid}>
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div>
-              <h2>Usuários recentes</h2>
-              <p>Últimos usuários cadastrados.</p>
+      {/* ATIVIDADES RECENTES */}
+      <section>
+        <div className={styles.sectionHeading}>
+          <div>
+            <h2>Atividades recentes</h2>
+            <p>Últimos cadastros realizados no sistema.</p>
+          </div>
+        </div>
+
+        <div className={styles.recentGrid}>
+          {/* USUÁRIOS RECENTES */}
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h3>Usuários recentes</h3>
+                <p>Últimos usuários cadastrados</p>
+              </div>
+
+              <Link to="/admin/users" className={styles.viewAll}>
+                Ver todos <ArrowRight size={15} />
+              </Link>
             </div>
 
-            <Link to="/admin/users" className={styles.viewAll}>
-              Ver todos <ArrowRight size={15} />
-            </Link>
+            <div className={styles.userList}>
+              {recentUsers.length > 0 ? (
+                recentUsers.map((user) => (
+                  <div className={styles.userItem} key={user.id_user}>
+                    <div className={styles.userAvatar}>
+                      {user.name_user?.charAt(0)?.toUpperCase() || "U"}
+                    </div>
+
+                    <div className={styles.userInfo}>
+                      <strong>{user.name_user}</strong>
+                      <span>{user.email_user}</span>
+
+                      {user.name_company && <small>{user.name_company}</small>}
+                    </div>
+
+                    <span
+                      className={`${styles.status} ${
+                        user.active_user ? styles.active : styles.pending
+                      }`}
+                    >
+                      {user.active_user ? "Ativo" : "Inativo"}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p>Nenhum usuário cadastrado.</p>
+              )}
+            </div>
           </div>
 
-          <div className={styles.userList}>
-            {recentUsers.map((user) => (
-              <div className={styles.userItem} key={user.email}>
-                <div className={styles.userAvatar}>{user.initials}</div>
-
-                <div className={styles.userInfo}>
-                  <strong>{user.name}</strong>
-                  <span>{user.email}</span>
-                </div>
-
-                <span
-                  className={`${styles.status} ${
-                    user.status === "Ativo" ? styles.active : styles.pending
-                  }`}
-                >
-                  {user.status}
-                </span>
+          {/* CONTRATOS RECENTES */}
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h3>Contratos recentes</h3>
+                <p>Últimos contratos cadastrados</p>
               </div>
-            ))}
-          </div>
-        </article>
 
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div>
-              <h2>Contratos recentes</h2>
-              <p>Últimos contratos cadastrados.</p>
+              <Link to="/admin/contracts" className={styles.viewAll}>
+                Ver todos <ArrowRight size={15} />
+              </Link>
             </div>
 
-            <Link to="/admin/contracts" className={styles.viewAll}>
-              Ver todos <ArrowRight size={15} />
-            </Link>
+            <div className={styles.contractList}>
+              {recentContracts.length > 0 ? (
+                recentContracts.map((contract) => (
+                  <div
+                    className={styles.contractItem}
+                    key={contract.id_contract}
+                  >
+                    <div className={styles.contractIcon}>
+                      <FileText size={19} />
+                    </div>
+
+                    <div className={styles.contractInfo}>
+                      <strong>{contract.name_contract}</strong>
+
+                      <span>
+                        {contract.number_contract || "Sem número"}
+                        {" · "}
+                        {contract.name_company}
+                      </span>
+
+                      <small className={styles.contractDate}>
+                        <Clock3 size={13} />
+                        <span>{formatDate(contract.created_at)}</span>
+                      </small>
+                    </div>
+
+                    <span
+                      className={`${styles.status} ${
+                        contract.active_contract
+                          ? styles.active
+                          : styles.pending
+                      }`}
+                    >
+                      {contract.active_contract ? "Ativo" : "Inativo"}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p>Nenhum contrato cadastrado.</p>
+              )}
+            </div>
           </div>
-
-          <div className={styles.contractList}>
-            {recentContracts.map((contract) => (
-              <div className={styles.contractItem} key={contract.code}>
-                <div className={styles.contractIcon}>
-                  <FileText size={19} />
-                </div>
-
-                <div className={styles.contractInfo}>
-                  <strong>{contract.name}</strong>
-                  <span>
-                    {contract.code} · {contract.client}
-                  </span>
-                </div>
-
-                <span
-                  className={`${styles.status} ${
-                    contract.status === "Ativo" ? styles.active : styles.pending
-                  }`}
-                >
-                  {contract.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        </article>
+        </div>
       </section>
     </div>
   );
-}
+};
 
 export default Dashboard;

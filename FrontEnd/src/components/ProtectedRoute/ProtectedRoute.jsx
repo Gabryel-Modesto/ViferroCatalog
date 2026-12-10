@@ -10,12 +10,10 @@ function isTokenExpired(token) {
 
     const decodedPayload = JSON.parse(atob(base64));
 
-    // O backend emite tokens com expiração.
     if (typeof decodedPayload.exp !== "number") {
       return true;
     }
 
-    // Pequena margem para evitar uso no limite da expiração.
     return decodedPayload.exp <= Math.floor(Date.now() / 1000);
   } catch {
     return true;
@@ -33,21 +31,23 @@ function clearSession() {
 function ProtectedRoute({ allowedRoles }) {
   const location = useLocation();
 
-  const token = localStorage.getItem("token");
-  const storedUser = localStorage.getItem("user");
+  // Busca a sessão nos dois armazenamentos.
+  const token =
+    localStorage.getItem("token") || sessionStorage.getItem("token");
 
-  // Verifica se existe uma sessão.
+  const storedUser =
+    localStorage.getItem("user") || sessionStorage.getItem("user");
+
   if (!token || !storedUser) {
     clearSession();
 
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  // Verifica se o JWT está expirado ou malformado.
   if (isTokenExpired(token)) {
     clearSession();
 
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return <Navigate to="/login" replace />;
   }
 
   let user;
@@ -70,7 +70,6 @@ function ProtectedRoute({ allowedRoles }) {
     return <Navigate to="/login" replace />;
   }
 
-  // Verifica a autorização para a rota.
   if (allowedRoles && !allowedRoles.includes(role)) {
     if (role === "MASTER" || role === "ADMIN") {
       return <Navigate to="/admin" replace />;

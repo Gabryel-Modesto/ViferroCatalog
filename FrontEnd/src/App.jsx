@@ -32,7 +32,10 @@ function App() {
   return (
     <Routes>
       {/* ROTA INICIAL */}
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route
+        path="/"
+        element={<Navigate to="/login" replace />}
+      />
 
       {/* AUTENTICAÇÃO */}
       <Route element={<AuthLayout />}>
@@ -43,7 +46,7 @@ function App() {
         <Route path="/password-updated" element={<PasswordUpdated />} />
       </Route>
 
-      {/* ÁREA PRIVADA - TODOS OS PERFIS AUTENTICADOS */}
+      {/* ÁREA PRIVADA - TODOS OS PERFIS */}
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
           <Route path="/contracts" element={<Contracts />} />
@@ -64,23 +67,26 @@ function App() {
 
       {/* ÁREA ADMINISTRATIVA - MASTER E ADMIN */}
       <Route element={<ProtectedRoute allowedRoles={["MASTER", "ADMIN"]} />}>
-        <Route element={<AdminLayout />}>
-          <Route path="/admin" element={<Dashboard />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Dashboard />} />
 
-          <Route path="/admin/users" element={<Users />} />
+          <Route path="users" element={<Users />} />
 
-          <Route path="/admin/contracts" element={<AdminContracts />} />
+          <Route path="contracts" element={<AdminContracts />} />
 
-          <Route path="/admin/products" element={<Products />} />
+          <Route path="products" element={<Products />} />
 
-          <Route path="/admin/companies" element={<Companies />} />
+          <Route path="companies" element={<Companies />} />
 
-          <Route path="/admin/regions" element={<Regions />} />
+          <Route path="regions" element={<Regions />} />
         </Route>
       </Route>
 
       {/* ROTA NÃO ENCONTRADA */}
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route
+        path="*"
+        element={<Navigate to="/login" replace />}
+      />
     </Routes>
   );
 }

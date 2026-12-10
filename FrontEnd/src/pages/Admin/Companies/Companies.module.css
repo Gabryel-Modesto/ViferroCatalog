@@ -351,26 +351,41 @@
   background: currentColor;
 }
 
+/* AÇÕES DA TABELA */
+
 .actionsColumn {
   text-align: right;
 }
 
 .actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
 }
 
 .editButton,
+.domainsButton,
 .activateButton,
 .deactivateButton {
-  padding: 7px 11px;
-  border-radius: 6px;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
+
+/* EDITAR */
 
 .editButton {
   border: 1px solid #dbeafe;
@@ -382,6 +397,25 @@
   background: #dbeafe;
 }
 
+/* DOMÍNIOS */
+
+.domainsButton {
+  border: 1px solid #dbe2ea;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.domainsButton:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.domainsButton svg {
+  flex-shrink: 0;
+}
+
+/* DESATIVAR */
+
 .deactivateButton {
   border: 1px solid #fee2e2;
   background: #fef2f2;
@@ -392,6 +426,8 @@
   background: #fee2e2;
 }
 
+/* ATIVAR */
+
 .activateButton {
   border: 1px solid #d1fae5;
   background: #ecfdf5;
@@ -401,6 +437,18 @@
 .activateButton:hover {
   background: #d1fae5;
 }
+
+/* FOCO ACESSÍVEL */
+
+.editButton:focus-visible,
+.domainsButton:focus-visible,
+.activateButton:focus-visible,
+.deactivateButton:focus-visible {
+  outline: 2px solid #64748b;
+  outline-offset: 2px;
+}
+
+/* ESTADOS DE CARREGAMENTO E LISTA VAZIA */
 
 .stateMessage {
   display: flex;
@@ -438,6 +486,32 @@
   animation: spin 0.8s linear infinite;
 }
 
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+  .container {
+    padding: 20px;
+  }
+
+  .table th,
+  .table td {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .actions {
+    gap: 5px;
+  }
+
+  .editButton,
+  .domainsButton,
+  .activateButton,
+  .deactivateButton {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+}
+
 @media (max-width: 850px) {
   .stats {
     grid-template-columns: 1fr;
@@ -450,6 +524,10 @@
 
   .searchBox {
     max-width: none;
+  }
+
+  .tableWrapper {
+    overflow-x: auto;
   }
 }
 
@@ -477,5 +555,19 @@
 
   .statCard {
     padding: 16px;
+  }
+
+  .actions {
+    gap: 5px;
+  }
+
+  .editButton,
+  .domainsButton,
+  .activateButton,
+  .deactivateButton {
+    min-height: 34px;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 11px;
   }
 }

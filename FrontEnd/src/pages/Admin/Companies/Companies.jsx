@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Globe } from "lucide-react";
@@ -118,7 +119,9 @@ export default function Companies() {
 
       await api.patch(`/api/companies/${company.id_company}/${endpoint}`);
 
-      setNotice(`Empresa ${isActive ? "desativada" : "ativada"} com sucesso.`);
+      setNotice(
+        `Empresa ${isActive ? "desativada" : "ativada"} com sucesso.`,
+      );
 
       await loadCompanies(true);
     } catch (err) {
@@ -383,7 +386,7 @@ export default function Companies() {
 
                         <button
                           type="button"
-                          className={styles.editButton}
+                          className={styles.domainsButton}
                           onClick={() => handleManageDomains(company)}
                           title="Gerenciar domínios"
                         >

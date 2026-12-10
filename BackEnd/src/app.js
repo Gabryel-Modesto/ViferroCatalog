@@ -12,6 +12,8 @@ import contractRoutes from "./routes/contract.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import companyRoutes from "./routes/company.routes.js";
 import contractProductRoutes from "./routes/contractProduct.routes.js";
+import dashboardRoutes from "./routes/dashboard.routes.js";
+import accountRoutes from "./routes/account.routes.js";
 
 const app = express();
 
@@ -36,6 +38,8 @@ app.use("/api/products", productRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/contracts", contractProductRoutes);
 app.use("/api/contracts", contractRoutes);
+app.use("/api/admin/dashboard", dashboardRoutes);
+app.use("/api/account", accountRoutes);
 
 // TRATAMENTO DE ERROS
 app.use(notfound);

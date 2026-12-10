@@ -1,12 +1,31 @@
 import axios from "axios";
 
+// Normaliza a URL para evitar duplicidade de /api.
+// Exemplo: http://localhost:3000/api -> http://localhost:3000
+function normalizeBaseURL(url) {
+  return url
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/api$/i, "");
+}
+
+const baseURL = normalizeBaseURL(
+  import.meta.env.VITE_API_URL || "http://localhost:3000",
+);
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
+  baseURL,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
+// Recupera o token do armazenamento disponível.
+function getStoredToken() {
+  return localStorage.getItem("token") || sessionStorage.getItem("token");
+}
+
+// Limpa os dados de autenticação dos dois armazenamentos.
 function clearSession() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
@@ -18,9 +37,10 @@ function clearSession() {
 // Adiciona o JWT automaticamente às requisições.
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = getStoredToken();
 
     if (token) {
+      config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -37,7 +57,7 @@ api.interceptors.response.use(
     const message = error.response?.data?.message;
     const requestUrl = error.config?.url || "";
 
-    const token = localStorage.getItem("token");
+    const token = getStoredToken();
 
     const isLoginRequest = requestUrl.includes("/auth/login");
 

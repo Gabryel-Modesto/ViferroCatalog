@@ -39,6 +39,19 @@ const findUserById = async (id_user) => {
   return result.rows[0] || null;
 };
 
+
+const findUserPasswordById = async (id_user) => {
+  const result = await pool.query(
+    `SELECT password_user
+     FROM users
+     WHERE id_user = $1`,
+    [id_user],
+  );
+
+  return result.rows[0] || null;
+};
+
+
 const findByEmail = async (email_user) => {
   const result = await pool.query(
     `SELECT
@@ -229,4 +242,5 @@ export {
   activateUser,
   deactivateUser,
   findUserByEmailForAuth,
+  findUserPasswordById,
 };

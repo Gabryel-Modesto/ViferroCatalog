@@ -10,14 +10,14 @@
 /* SIDEBAR */
 
 .sidebar {
-  width: 260px;
-  flex: 0 0 260px;
+  width: 220px;
+  flex: 0 0 220px;
   min-height: 100%;
   display: flex;
   flex-direction: column;
   background: #172536;
   color: #ffffff;
-  padding: 26px 18px 20px;
+  padding: 18px 12px 14px;
   box-sizing: border-box;
 }
 
@@ -25,37 +25,40 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 8px 30px;
+  padding: 0 4px 20px;
 }
 
 .sidebarBrand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
+  min-width: 0;
 }
 
 .brandIcon {
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #263c54;
   color: #ffffff;
 }
 
 .sidebarBrand strong {
   display: block;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .sidebarBrand div span {
   display: block;
-  margin-top: 4px;
+  margin-top: 3px;
   color: #9eacbb;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 /* NAVEGAÇÃO */
@@ -67,33 +70,37 @@
 
 .sectionLabel {
   display: block;
-  padding: 0 10px;
-  margin-bottom: 12px;
+  padding: 0 9px;
+  margin-bottom: 9px;
   color: #8292a5;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
 }
 
 .navigation {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .menuItem {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 12px 13px;
-  border-radius: 8px;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 7px;
   color: #b8c4d1;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   text-decoration: none;
   transition:
     background 0.2s ease,
     color 0.2s ease;
+}
+
+.menuItem svg {
+  flex-shrink: 0;
 }
 
 .menuItem:hover {
@@ -109,8 +116,8 @@
 /* AÇÕES DO SIDEBAR */
 
 .sidebarActions {
-  margin-top: 24px;
-  padding: 20px 4px 0;
+  margin-top: 16px;
+  padding: 13px 3px 0;
   border-top: 1px solid #2b3b4d;
 }
 
@@ -118,14 +125,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 9px 10px;
   border: 1px solid #477bb5;
-  border-radius: 8px;
+  border-radius: 7px;
   background: #2d5d91;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   box-sizing: border-box;
@@ -133,6 +140,10 @@
     background 0.2s ease,
     border-color 0.2s ease,
     transform 0.2s ease;
+}
+
+.createProductButton svg {
+  flex-shrink: 0;
 }
 
 .createProductButton:hover {
@@ -146,32 +157,30 @@
   outline-offset: 3px;
 }
 
-/* RODAPÉ FIXO */
+/* RODAPÉ */
 
 .sidebarFooter {
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 11px;
   border-top: 1px solid #2b3b4d;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   width: 100%;
   flex-shrink: 0;
   box-sizing: border-box;
 }
 
-/* LINKS DO RODAPÉ */
-
 .footerLink {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   box-sizing: border-box;
-  padding: 12px 13px;
-  border-radius: 8px;
+  padding: 9px 10px;
+  border-radius: 7px;
   color: #b8c4d1;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   text-decoration: none;
   transition:
@@ -179,12 +188,14 @@
     color 0.2s ease;
 }
 
+.footerLink svg {
+  flex-shrink: 0;
+}
+
 .footerLink:hover {
   background: #24384d;
   color: #ffffff;
 }
-
-/* MINHA CONTA ATIVA */
 
 .footerLinkActive {
   background: #2d4a68;
@@ -205,15 +216,16 @@
 
 .logoutWrapper button {
   width: 100%;
-  min-height: 44px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
-  padding: 12px 13px;
+  gap: 10px;
+  padding: 9px 10px;
   box-sizing: border-box;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 7px;
+  font-size: 12px;
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -252,11 +264,11 @@
   width: 100%;
   max-width: 1600px;
   margin: 0 auto;
-  padding: 36px;
+  padding: 26px;
   box-sizing: border-box;
 }
 
-/* FOOTER DA ÁREA DE CONTEÚDO */
+/* FOOTER DO CONTEÚDO */
 
 .mainFooter {
   width: 100%;
@@ -283,7 +295,7 @@
     bottom: 0;
     left: 0;
     z-index: 100;
-    width: 280px;
+    width: 260px;
     max-width: 85vw;
     min-height: 100vh;
     transform: translateX(-100%);
@@ -332,13 +344,13 @@
   }
 
   .content {
-    padding: 26px 24px;
+    padding: 22px 24px;
   }
 }
 
 @media (max-width: 480px) {
   .content {
-    padding: 22px 16px;
+    padding: 18px 16px;
   }
 
   .mobileToolbar {
