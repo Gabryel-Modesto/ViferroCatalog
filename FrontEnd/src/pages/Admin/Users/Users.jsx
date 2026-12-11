@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -13,15 +14,20 @@ import {
   Power,
   PowerOff,
   AlertCircle,
+  SlidersHorizontal,
 } from "lucide-react";
 
 import api from "../../../services/api";
 import UsersModel from "./UsersModel";
+import UserAccessModal from "./UserAccessModal";
 import styles from "./Users.module.css";
 
 function getStoredUser() {
   try {
-    return JSON.parse(localStorage.getItem("user") || "{}");
+    const storedUser =
+      localStorage.getItem("user") || sessionStorage.getItem("user");
+
+    return JSON.parse(storedUser || "{}");
   } catch {
     return {};
   }
@@ -50,12 +56,19 @@ function Users() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // MODAL DE CADASTRO / EDIÇÃO
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState("create");
   const [selectedUser, setSelectedUser] = useState(null);
 
+  // MODAL DE PERMISSÕES
+  const [accessModalOpen, setAccessModalOpen] = useState(false);
+  const [accessUser, setAccessUser] = useState(null);
+
   const [actor] = useState(getStoredUser);
+
   const isMaster = actor.role_user === "MASTER";
+  const isAdmin = actor.role_user === "ADMIN";
 
   // CARREGAR USUÁRIOS
   const loadUsers = useCallback(async () => {
@@ -65,7 +78,6 @@ function Users() {
 
       const response = await api.get("/api/users");
 
-      // A API retorna o array diretamente.
       setUsers(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -111,7 +123,8 @@ function Users() {
         user.email_user?.toLowerCase().includes(normalizedSearch) ||
         String(user.id_user).includes(normalizedSearch);
 
-      const matchesRole = roleFilter === "ALL" || user.role_user === roleFilter;
+      const matchesRole =
+        roleFilter === "ALL" || user.role_user === roleFilter;
 
       const matchesStatus =
         statusFilter === "ALL" ||
@@ -133,7 +146,7 @@ function Users() {
     [users],
   );
 
-  // ABRIR MODAIS
+  // MODAL DE CADASTRO
   function openCreateModal() {
     setSelectedUser(null);
     setModalMode("create");
@@ -160,10 +173,22 @@ function Users() {
     setSelectedUser(null);
   }
 
+  // MODAL DE PERMISSÕES
+  function openAccessModal(user) {
+    setAccessUser(user);
+    setAccessModalOpen(true);
+    setNotice("");
+    setError("");
+  }
+
+  function closeAccessModal() {
+    setAccessModalOpen(false);
+    setAccessUser(null);
+  }
+
   // ATIVAR / DESATIVAR
   async function handleStatusChange(user) {
     const action = user.active_user ? "deactivate" : "activate";
-
     const actionLabel = user.active_user ? "desativar" : "ativar";
 
     const confirmed = window.confirm(
@@ -188,21 +213,70 @@ function Users() {
     }
   }
 
-  // SUCESSO DO MODAL
+  // SUCESSO DO MODAL DE USUÁRIO
   async function handleModalSuccess(message) {
     closeModal();
     setNotice(message);
     setError("");
+
     await loadUsers();
   }
 
-  // PERMISSÕES VISUAIS
+  // SUCESSO DO MODAL DE PERMISSÕES
+  async function handleAccessSuccess(message) {
+    closeAccessModal();
+    setNotice(message);
+    setError("");
+
+    await loadUsers();
+  }
+
+  // PERMISSÕES VISUAIS DE GERENCIAMENTO DE USUÁRIOS
   function canManageUser(user) {
     if (user.role_user === "MASTER") return false;
 
     if (isMaster) return true;
 
-    return user.role_user === "USER";
+    if (isAdmin) {
+      return ["SELLER", "USER"].includes(user.role_user);
+    }
+
+    return false;
+  }
+
+  // PERMISSÕES VISUAIS DE ACESSO
+  function canManageAccess(user) {
+    const isValidTarget = ["SELLER", "USER"].includes(user.role_user);
+
+    return (isMaster || isAdmin) && isValidTarget;
+  }
+
+  // IDENTIFICAÇÃO VISUAL DO PERFIL
+  function getRoleBadgeClass(role) {
+    switch (role) {
+      case "MASTER":
+        return styles.masterBadge;
+
+      case "ADMIN":
+        return styles.adminBadge;
+
+      case "SELLER":
+        return styles.sellerBadge;
+
+      default:
+        return styles.userBadge;
+    }
+  }
+
+  function getRoleLabel(role) {
+    const labels = {
+      MASTER: "MASTER",
+      ADMIN: "ADMIN",
+      SELLER: "VENDEDOR",
+      USER: "USUÁRIO",
+    };
+
+    return labels[role] || role;
   }
 
   return (
@@ -338,8 +412,11 @@ function Users() {
           >
             <option value="ALL">Todos os perfis</option>
 
-            {isMaster && <option value="ADMIN">Administrador</option>}
+            {isMaster && (
+              <option value="ADMIN">Administrador</option>
+            )}
 
+            <option value="SELLER">Vendedor</option>
             <option value="USER">Usuário</option>
           </select>
 
@@ -367,7 +444,9 @@ function Users() {
 
             <strong>Nenhum usuário encontrado</strong>
 
-            <span>Tente alterar os filtros ou cadastre um novo usuário.</span>
+            <span>
+              Tente alterar os filtros ou cadastre um novo usuário.
+            </span>
           </div>
         ) : (
           <div className={styles.tableWrapper}>
@@ -386,7 +465,8 @@ function Users() {
               <tbody>
                 {filteredUsers.map((user) => {
                   const region = regions.find(
-                    (item) => Number(item.id_region) === Number(user.id_region),
+                    (item) =>
+                      Number(item.id_region) === Number(user.id_region),
                   );
 
                   return (
@@ -411,24 +491,26 @@ function Users() {
                       {/* PERFIL */}
                       <td>
                         <span
-                          className={`${styles.roleBadge} ${
-                            user.role_user === "MASTER"
-                              ? styles.masterBadge
-                              : user.role_user === "ADMIN"
-                                ? styles.adminBadge
-                                : styles.userBadge
-                          }`}
+                          className={`${styles.roleBadge} ${getRoleBadgeClass(
+                            user.role_user,
+                          )}`}
                         >
-                          {user.role_user}
+                          {getRoleLabel(user.role_user)}
                         </span>
                       </td>
 
                       {/* REGIÃO */}
-                      <td>{region?.name_region || `#${user.id_region}`}</td>
+                      <td>
+                        {region?.name_region || `#${user.id_region}`}
+                      </td>
 
                       {/* EMPRESA */}
                       <td>
-                        {user.company_id ? `Empresa #${user.company_id}` : "—"}
+                        {user.company_id
+                          ? `Empresa #${user.company_id}`
+                          : user.role_user === "SELLER"
+                            ? "Empresas atribuídas"
+                            : "—"}
                       </td>
 
                       {/* STATUS */}
@@ -489,6 +571,21 @@ function Users() {
                               </button>
                             </>
                           )}
+
+                          {canManageAccess(user) && (
+                            <button
+                              type="button"
+                              className={styles.iconButton}
+                              title={
+                                user.role_user === "SELLER"
+                                  ? "Gerenciar empresas do vendedor"
+                                  : "Gerenciar contratos autorizados"
+                              }
+                              onClick={() => openAccessModal(user)}
+                            >
+                              <SlidersHorizontal size={16} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -499,13 +596,13 @@ function Users() {
           </div>
         )}
 
-        {/* RODAPÉ DA LISTAGEM */}
+        {/* RODAPÉ */}
         <div className={styles.listFooter}>
           Exibindo {filteredUsers.length} de {users.length} usuários
         </div>
       </section>
 
-      {/* MODAL */}
+      {/* MODAL DE CADASTRO / EDIÇÃO */}
       {modalOpen && (
         <UsersModel
           mode={modalMode}
@@ -515,6 +612,15 @@ function Users() {
           isMaster={isMaster}
           onClose={closeModal}
           onSuccess={handleModalSuccess}
+        />
+      )}
+
+      {/* MODAL DE PERMISSÕES */}
+      {accessModalOpen && accessUser && (
+        <UserAccessModal
+          user={accessUser}
+          onClose={closeAccessModal}
+          onSuccess={handleAccessSuccess}
         />
       )}
     </div>

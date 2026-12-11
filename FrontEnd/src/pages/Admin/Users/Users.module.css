@@ -397,6 +397,13 @@
   color: #1d4ed8;
 }
 
+/* NOVO PERFIL: SELLER */
+
+.sellerBadge {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
 .userBadge {
   background: #f1f5f9;
   color: #475569;

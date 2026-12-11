@@ -31,7 +31,6 @@ function clearSession() {
 function ProtectedRoute({ allowedRoles }) {
   const location = useLocation();
 
-  // Busca a sessão nos dois armazenamentos.
   const token =
     localStorage.getItem("token") || sessionStorage.getItem("token");
 
@@ -62,7 +61,8 @@ function ProtectedRoute({ allowedRoles }) {
 
   const role = String(user?.role_user || "").toUpperCase();
 
-  const validRoles = ["MASTER", "ADMIN", "USER"];
+  // Todos os perfis válidos do sistema.
+  const validRoles = ["MASTER", "ADMIN", "SELLER", "USER"];
 
   if (!validRoles.includes(role)) {
     clearSession();
@@ -70,6 +70,7 @@ function ProtectedRoute({ allowedRoles }) {
     return <Navigate to="/login" replace />;
   }
 
+  // Controle de acesso às áreas restritas.
   if (allowedRoles && !allowedRoles.includes(role)) {
     if (role === "MASTER" || role === "ADMIN") {
       return <Navigate to="/admin" replace />;

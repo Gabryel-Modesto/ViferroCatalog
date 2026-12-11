@@ -2,28 +2,20 @@ import { useCallback, useEffect, useState } from "react";
 import {
   UserRound,
   Mail,
-  LockKeyhole,
   ShieldCheck,
   MapPin,
   Building2,
   Save,
-  Eye,
-  EyeOff,
 } from "lucide-react";
 
 import api from "../../services/api";
 import styles from "./Account.module.css";
 
-const emptyPasswordForm = {
-  currentPassword: "",
-  newPassword: "",
-  confirmPassword: "",
-};
-
 function getRoleLabel(role) {
   const roles = {
     MASTER: "Master",
     ADMIN: "Administrador",
+    SELLER: "Vendedor",
     USER: "Usuário",
   };
 
@@ -47,6 +39,7 @@ function getErrorMessage(error) {
   return (
     error.response?.data?.message ||
     error.response?.data?.error ||
+    error.message ||
     "Não foi possível concluir a operação. Tente novamente."
   );
 }
@@ -59,17 +52,8 @@ function Account() {
     email: "",
   });
 
-  const [passwordForm, setPasswordForm] = useState(emptyPasswordForm);
-
-  const [showPasswords, setShowPasswords] = useState({
-    current: false,
-    new: false,
-    confirm: false,
-  });
-
   const [loadingAccount, setLoadingAccount] = useState(true);
   const [savingAccount, setSavingAccount] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -151,60 +135,6 @@ function Account() {
     }
   }
 
-  async function handlePasswordSubmit(event) {
-    event.preventDefault();
-    clearFeedback();
-
-    if (
-      !passwordForm.currentPassword ||
-      !passwordForm.newPassword ||
-      !passwordForm.confirmPassword
-    ) {
-      setError("Preencha todos os campos de senha.");
-      return;
-    }
-
-    if (passwordForm.newPassword.length < 8) {
-      setError("A nova senha deve ter pelo menos 8 caracteres.");
-      return;
-    }
-
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setError("A confirmação da senha não corresponde à nova senha.");
-      return;
-    }
-
-    setSavingPassword(true);
-
-    try {
-      const response = await api.patch("/api/account/me/password", {
-        current_password: passwordForm.currentPassword,
-        new_password: passwordForm.newPassword,
-      });
-
-      setPasswordForm(emptyPasswordForm);
-
-      setShowPasswords({
-        current: false,
-        new: false,
-        confirm: false,
-      });
-
-      setMessage(response.data?.message || "Senha alterada com sucesso.");
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setSavingPassword(false);
-    }
-  }
-
-  function togglePassword(field) {
-    setShowPasswords((current) => ({
-      ...current,
-      [field]: !current[field],
-    }));
-  }
-
   const role = getRoleLabel(account?.role_user);
   const region = account?.region_name || "Não vinculada";
   const company = account?.company_name || "Não vinculada";
@@ -256,9 +186,7 @@ function Account() {
         <div>
           <span className={styles.eyebrow}>ÁREA DO USUÁRIO</span>
           <h1>Minha conta</h1>
-          <p>
-            Gerencie suas informações pessoais e as configurações de segurança.
-          </p>
+          <p>Gerencie suas informações pessoais.</p>
         </div>
       </header>
 
@@ -322,7 +250,10 @@ function Account() {
                     type="text"
                     value={form.name}
                     onChange={(event) =>
-                      setForm({ ...form, name: event.target.value })
+                      setForm({
+                        ...form,
+                        name: event.target.value,
+                      })
                     }
                     placeholder="Seu nome completo"
                     autoComplete="name"
@@ -340,7 +271,10 @@ function Account() {
                     type="email"
                     value={form.email}
                     onChange={(event) =>
-                      setForm({ ...form, email: event.target.value })
+                      setForm({
+                        ...form,
+                        email: event.target.value,
+                      })
                     }
                     placeholder="seu.nome@empresa.com.br"
                     autoComplete="email"
@@ -379,133 +313,6 @@ function Account() {
               >
                 <Save size={17} />
                 {savingAccount ? "Salvando..." : "Salvar alterações"}
-              </button>
-            </form>
-          </section>
-
-          <section className={styles.formCard}>
-            <div className={styles.sectionHeader}>
-              <div className={styles.sectionIcon}>
-                <LockKeyhole size={20} />
-              </div>
-
-              <div>
-                <h2>Segurança</h2>
-                <p>Altere sua senha de acesso ao sistema.</p>
-              </div>
-            </div>
-
-            <form onSubmit={handlePasswordSubmit}>
-              <label>
-                Senha atual
-                <div className={styles.inputWrapper}>
-                  <LockKeyhole size={17} />
-
-                  <input
-                    type={showPasswords.current ? "text" : "password"}
-                    value={passwordForm.currentPassword}
-                    onChange={(event) =>
-                      setPasswordForm({
-                        ...passwordForm,
-                        currentPassword: event.target.value,
-                      })
-                    }
-                    placeholder="Digite sua senha atual"
-                    autoComplete="current-password"
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className={styles.passwordToggle}
-                    onClick={() => togglePassword("current")}
-                    aria-label="Mostrar ou ocultar senha atual"
-                  >
-                    {showPasswords.current ? (
-                      <EyeOff size={17} />
-                    ) : (
-                      <Eye size={17} />
-                    )}
-                  </button>
-                </div>
-              </label>
-
-              <label>
-                Nova senha
-                <div className={styles.inputWrapper}>
-                  <LockKeyhole size={17} />
-
-                  <input
-                    type={showPasswords.new ? "text" : "password"}
-                    value={passwordForm.newPassword}
-                    onChange={(event) =>
-                      setPasswordForm({
-                        ...passwordForm,
-                        newPassword: event.target.value,
-                      })
-                    }
-                    placeholder="Digite sua nova senha"
-                    autoComplete="new-password"
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className={styles.passwordToggle}
-                    onClick={() => togglePassword("new")}
-                    aria-label="Mostrar ou ocultar nova senha"
-                  >
-                    {showPasswords.new ? (
-                      <EyeOff size={17} />
-                    ) : (
-                      <Eye size={17} />
-                    )}
-                  </button>
-                </div>
-                <small>A senha deve ter pelo menos 8 caracteres.</small>
-              </label>
-
-              <label>
-                Confirmar nova senha
-                <div className={styles.inputWrapper}>
-                  <LockKeyhole size={17} />
-
-                  <input
-                    type={showPasswords.confirm ? "text" : "password"}
-                    value={passwordForm.confirmPassword}
-                    onChange={(event) =>
-                      setPasswordForm({
-                        ...passwordForm,
-                        confirmPassword: event.target.value,
-                      })
-                    }
-                    placeholder="Repita sua nova senha"
-                    autoComplete="new-password"
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className={styles.passwordToggle}
-                    onClick={() => togglePassword("confirm")}
-                    aria-label="Mostrar ou ocultar confirmação da senha"
-                  >
-                    {showPasswords.confirm ? (
-                      <EyeOff size={17} />
-                    ) : (
-                      <Eye size={17} />
-                    )}
-                  </button>
-                </div>
-              </label>
-
-              <button
-                type="submit"
-                className={styles.primaryButton}
-                disabled={savingPassword}
-              >
-                <LockKeyhole size={17} />
-                {savingPassword ? "Alterando..." : "Alterar senha"}
               </button>
             </form>
           </section>

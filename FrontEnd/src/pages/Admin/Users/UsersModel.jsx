@@ -82,6 +82,7 @@ function UsersModel({
 
     if (isEdit && user.role_user === "USER") {
       const originalDomain = user.email_user?.split("@")[1]?.toLowerCase();
+
       const newDomain = form.email_user?.trim().split("@")[1]?.toLowerCase();
 
       if (originalDomain !== newDomain) {
@@ -104,7 +105,11 @@ function UsersModel({
           id_region: Number(form.id_region),
         });
 
-        onSuccess("Usuário cadastrado com sucesso.");
+        onSuccess(
+          form.role_user === "SELLER"
+            ? "Vendedor cadastrado com sucesso."
+            : "Usuário cadastrado com sucesso.",
+        );
       }
 
       if (isEdit) {
@@ -259,10 +264,24 @@ function UsersModel({
                     </small>
                   )}
 
+                  {isCreate && form.role_user === "SELLER" && (
+                    <small>
+                      As empresas atendidas serão atribuídas posteriormente pelo
+                      gerenciamento de permissões.
+                    </small>
+                  )}
+
                   {isEdit && user?.role_user === "USER" && (
                     <small>
                       O domínio do e-mail deve permanecer vinculado à mesma
                       empresa.
+                    </small>
+                  )}
+
+                  {isEdit && user?.role_user === "SELLER" && (
+                    <small>
+                      As empresas vinculadas ao vendedor são gerenciadas
+                      separadamente nas permissões.
                     </small>
                   )}
                 </div>
@@ -309,6 +328,8 @@ function UsersModel({
                         onChange={handleChange}
                       >
                         <option value="USER">Usuário</option>
+                        <option value="SELLER">Vendedor</option>
+
                         {isMaster && (
                           <option value="ADMIN">Administrador</option>
                         )}
