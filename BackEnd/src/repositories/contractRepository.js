@@ -1,7 +1,7 @@
 import pool from "../config/database.js";
 
 // LISTAR CONTRATOS
-const findAllContracts = async (role_user, company_id) => {
+const findAllContracts = async (role_user, id_user) => {
   const result = await pool.query(
     `SELECT
       c.id_contract,
@@ -29,22 +29,40 @@ const findAllContracts = async (role_user, company_id) => {
        ON r.id_region = c.id_region
      INNER JOIN companies co
        ON co.id_company = c.company_id
-     WHERE (
+     WHERE
        $1 IN ('MASTER', 'ADMIN')
        OR (
-         c.company_id = $2
-         AND c.active_contract = TRUE
+         c.active_contract = TRUE
+         AND (
+           (
+             $1 = 'SELLER'
+             AND EXISTS (
+               SELECT 1
+               FROM seller_company_access sca
+               WHERE sca.id_user = $2
+                 AND sca.id_company = c.company_id
+             )
+           )
+           OR (
+             $1 = 'USER'
+             AND EXISTS (
+               SELECT 1
+               FROM contract_user_access cua
+               WHERE cua.id_user = $2
+                 AND cua.id_contract = c.id_contract
+             )
+           )
+         )
        )
-     )
      ORDER BY c.created_at DESC`,
-    [role_user, company_id],
+    [role_user, id_user],
   );
 
   return result.rows;
 };
 
 // BUSCAR CONTRATO POR ID
-const findContractById = async (id_contract, role_user, company_id) => {
+const findContractById = async (id_contract, role_user, id_user) => {
   const result = await pool.query(
     `SELECT
       c.id_contract,
@@ -76,11 +94,30 @@ const findContractById = async (id_contract, role_user, company_id) => {
        AND (
          $2 IN ('MASTER', 'ADMIN')
          OR (
-           c.company_id = $3
-           AND c.active_contract = TRUE
+           c.active_contract = TRUE
+           AND (
+             (
+               $2 = 'SELLER'
+               AND EXISTS (
+                 SELECT 1
+                 FROM seller_company_access sca
+                 WHERE sca.id_user = $3
+                   AND sca.id_company = c.company_id
+               )
+             )
+             OR (
+               $2 = 'USER'
+               AND EXISTS (
+                 SELECT 1
+                 FROM contract_user_access cua
+                 WHERE cua.id_user = $3
+                   AND cua.id_contract = c.id_contract
+               )
+             )
+           )
          )
        )`,
-    [id_contract, role_user, company_id],
+    [id_contract, role_user, id_user],
   );
 
   return result.rows[0];

@@ -74,6 +74,7 @@ const normalizeOptionalField = (value) => {
 };
 
 // CONSULTAS
+
 const getAllProducts = async (user) => {
   validateAuthenticatedUser(user);
 
@@ -99,8 +100,9 @@ const getProductById = async (id_product, user) => {
 };
 
 // CRIAÇÃO
+
 const createProductService = async (data, user) => {
-  validateManagementUser(user);
+  validateProductManagementUser(user);
 
   const { name_product, description_product, cod_vale_product, photo_product } =
     data;
@@ -127,8 +129,9 @@ const createProductService = async (data, user) => {
 };
 
 // ATUALIZAÇÃO
+
 const updateProductService = async (data, id_product, user) => {
-  validateManagementUser(user);
+  validateProductManagementUser(user);
 
   const { name_product, description_product, cod_vale_product, photo_product } =
     data;
@@ -171,8 +174,9 @@ const updateProductService = async (data, id_product, user) => {
 };
 
 // ATIVAÇÃO
+
 const activateProductService = async (id_product, user) => {
-  validateManagementUser(user);
+  validateProductManagementUser(user);
 
   const product = await getProductById(id_product, user);
 
@@ -184,8 +188,9 @@ const activateProductService = async (id_product, user) => {
 };
 
 // DESATIVAÇÃO
+
 const deactivateProductService = async (id_product, user) => {
-  validateManagementUser(user);
+  validateProductManagementUser(user);
 
   const product = await getProductById(id_product, user);
 

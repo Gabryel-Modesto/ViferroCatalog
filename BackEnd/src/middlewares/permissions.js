@@ -1,7 +1,14 @@
 import authorizeRoles from "./authorizeRoles.js";
 
-// MASTER e ADMIN
+// MASTER e ADMIN: gerenciamento administrativo
 export const authorizeManagement = authorizeRoles("MASTER", "ADMIN");
 
-// Somente MASTER
+// MASTER: operações exclusivas
 export const authorizeMaster = authorizeRoles("MASTER");
+
+// MASTER, ADMIN e SELLER: gerenciamento de produtos
+export const authorizeProductManagement = authorizeRoles(
+  "MASTER",
+  "ADMIN",
+  "SELLER",
+);

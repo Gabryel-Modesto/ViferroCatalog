@@ -464,3 +464,92 @@ ORDER BY table_name;
 -- =====================================================
 -- FIM DO SCRIPT
 -- =====================================================
+
+
+INSERT INTO users (
+    name_user,
+    email_user,
+    password_user,
+    role_user,
+    id_region,
+    active_user
+)
+VALUES (
+    'Administrador',
+    'admin@viferro.com.br',
+    '$2y$12$kiP6q53ygABUmGyPqfGoVuPYjB3Fe.lUgvqkJKbum7gmp4eHy1wvK',
+    'MASTER',
+    (SELECT id_region FROM regions ORDER BY id_region LIMIT 1),
+    TRUE
+);
+
+
+UPDATE users
+SET
+    password_user = '$2b$12$ymQN0zJvMrIfbZvDg1dTUO4/cbMIlqz17FD1oH493qH9u.IE2SzRe',
+    active_user = TRUE,
+    role_user = 'MASTER'
+WHERE LOWER(email_user) = 'admin@viferro.com.br';
+
+select * from users
+
+
+select * from contracts;
+
+
+-- 1. Remover as restrições antigas de perfil e empresa
+ALTER TABLE users
+DROP CONSTRAINT IF EXISTS chk_users_role;
+
+ALTER TABLE users
+DROP CONSTRAINT IF EXISTS chk_users_company_role;
+
+-- 2. Permitir o novo perfil SELLER
+ALTER TABLE users
+ADD CONSTRAINT chk_users_role
+CHECK (role_user IN ('MASTER', 'ADMIN', 'USER', 'SELLER'));
+
+-- 3. Atualizar a regra de vínculo com empresas
+ALTER TABLE users
+ADD CONSTRAINT chk_users_company_role
+CHECK (
+    (role_user IN ('MASTER', 'ADMIN', 'SELLER')
+        AND company_id IS NULL)
+    OR
+    (role_user = 'USER'
+        AND company_id IS NOT NULL)
+);
+
+-- 4. Permissões individuais de contratos
+CREATE TABLE IF NOT EXISTS contract_user_access (
+    id_access SERIAL PRIMARY KEY,
+    id_user INTEGER NOT NULL REFERENCES users(id_user) ON DELETE CASCADE,
+    id_contract INTEGER NOT NULL REFERENCES contracts(id_contract) ON DELETE CASCADE,
+    granted_by INTEGER NOT NULL REFERENCES users(id_user),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT unique_contract_user UNIQUE (id_user, id_contract)
+);
+
+-- 5. Empresas atribuídas aos vendedores
+CREATE TABLE IF NOT EXISTS seller_company_access (
+    id_access SERIAL PRIMARY KEY,
+    id_user INTEGER NOT NULL REFERENCES users(id_user) ON DELETE CASCADE,
+    id_company INTEGER NOT NULL REFERENCES companies(id_company) ON DELETE CASCADE,
+    granted_by INTEGER NOT NULL REFERENCES users(id_user),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT unique_seller_company UNIQUE (id_user, id_company)
+);
+
+-- 6. Índices
+CREATE INDEX IF NOT EXISTS idx_contract_access_user
+ON contract_user_access(id_user);
+
+CREATE INDEX IF NOT EXISTS idx_contract_access_contract
+ON contract_user_access(id_contract);
+
+CREATE INDEX IF NOT EXISTS idx_seller_company_user
+ON seller_company_access(id_user);
+
+CREATE INDEX IF NOT EXISTS idx_seller_company_company
+ON seller_company_access(id_company);
+

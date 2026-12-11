@@ -1,36 +1,49 @@
 import AppError from "./AppError.js";
 
-const ROLES = {
-  MASTER: "MASTER",
-  ADMIN: "ADMIN",
-  USER: "USER",
-};
+// ========================================
+// USUÁRIO AUTENTICADO
+// ========================================
 
-// VALIDAÇÃO DE AUTENTICAÇÃO
 export const validateAuthenticatedUser = (user) => {
   if (!user) {
     throw new AppError("Usuário não autenticado", 401);
   }
-
-  if (!Object.values(ROLES).includes(user.role_user)) {
-    throw new AppError("Perfil de usuário inválido", 403);
-  }
 };
 
-// VALIDAÇÃO DE PERMISSÃO ADMINISTRATIVA
+// ========================================
+// GERENCIAMENTO ADMINISTRATIVO
+// MASTER e ADMIN
+// ========================================
+
 export const validateManagementUser = (user) => {
   validateAuthenticatedUser(user);
 
-  if (![ROLES.MASTER, ROLES.ADMIN].includes(user.role_user)) {
+  if (!["MASTER", "ADMIN"].includes(user.role_user)) {
     throw new AppError("Acesso não autorizado", 403);
   }
 };
 
-// VALIDAÇÃO DE PERMISSÃO MASTER
+// ========================================
+// ACESSO EXCLUSIVO MASTER
+// ========================================
+
 export const validateMasterUser = (user) => {
   validateAuthenticatedUser(user);
 
-  if (user.role_user !== ROLES.MASTER) {
-    throw new AppError("Apenas MASTER pode realizar esta operação", 403);
+  if (user.role_user !== "MASTER") {
+    throw new AppError("Acesso não autorizado", 403);
+  }
+};
+
+// ========================================
+// GERENCIAMENTO DE PRODUTOS
+// MASTER, ADMIN e SELLER
+// ========================================
+
+export const validateProductManagementUser = (user) => {
+  validateAuthenticatedUser(user);
+
+  if (!["MASTER", "ADMIN", "SELLER"].includes(user.role_user)) {
+    throw new AppError("Acesso não autorizado", 403);
   }
 };
