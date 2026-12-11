@@ -1,37 +1,80 @@
+/* ========================================
+   ESTRUTURA PRINCIPAL
+======================================== */
+
 .workspace {
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: calc(100vh - 60px);
   display: flex;
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-width: 0;
+
+  height: calc(100vh - 76px);
+  height: calc(100dvh - 76px);
+
+  min-height: 0;
+
   align-items: stretch;
   position: relative;
+
+  overflow: hidden;
 }
 
-/* SIDEBAR */
+/* ========================================
+   SIDEBAR
+======================================== */
 
 .sidebar {
   width: 220px;
   flex: 0 0 220px;
-  min-height: 100%;
+
+  height: 100%;
+  min-height: 0;
+
   display: flex;
   flex-direction: column;
-  background: #172536;
-  color: #ffffff;
+
   padding: 18px 12px 14px;
   box-sizing: border-box;
+
+  background: #172536;
+  color: #ffffff;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #40536a transparent;
 }
+
+.sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #40536a;
+  border-radius: 10px;
+}
+
+/* ========================================
+   CABEÇALHO
+======================================== */
 
 .sidebarHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   padding: 0 4px 20px;
+
+  flex-shrink: 0;
 }
 
 .sidebarBrand {
   display: flex;
   align-items: center;
   gap: 9px;
+
   min-width: 0;
 }
 
@@ -39,40 +82,52 @@
   width: 36px;
   height: 36px;
   flex-shrink: 0;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   border-radius: 9px;
+
   background: #263c54;
   color: #ffffff;
 }
 
 .sidebarBrand strong {
   display: block;
+
   font-size: 12px;
   font-weight: 700;
+
   white-space: nowrap;
 }
 
 .sidebarBrand div span {
   display: block;
+
   margin-top: 3px;
+
   color: #9eacbb;
   font-size: 10px;
 }
 
-/* NAVEGAÇÃO */
+/* ========================================
+   NAVEGAÇÃO
+======================================== */
 
 .sidebarContent {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
 }
 
 .sectionLabel {
   display: block;
+
   padding: 0 9px;
   margin-bottom: 9px;
+
   color: #8292a5;
+
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.9px;
@@ -88,12 +143,18 @@
   display: flex;
   align-items: center;
   gap: 10px;
+
   padding: 9px 10px;
+
   border-radius: 7px;
+
   color: #b8c4d1;
+
   font-size: 12px;
   font-weight: 500;
+
   text-decoration: none;
+
   transition:
     background 0.2s ease,
     color 0.2s ease;
@@ -113,12 +174,17 @@
   color: #ffffff;
 }
 
-/* AÇÕES DO SIDEBAR */
+/* ========================================
+   NOVO PRODUTO
+======================================== */
 
 .sidebarActions {
   margin-top: 16px;
   padding: 13px 3px 0;
+
   border-top: 1px solid #2b3b4d;
+
+  flex-shrink: 0;
 }
 
 .createProductButton {
@@ -126,20 +192,25 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+
   width: 100%;
   padding: 9px 10px;
+
   border: 1px solid #477bb5;
   border-radius: 7px;
+
   background: #2d5d91;
   color: #ffffff;
+
   font-size: 12px;
   font-weight: 600;
+
   text-decoration: none;
   box-sizing: border-box;
+
   transition:
     background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
+    border-color 0.2s ease;
 }
 
 .createProductButton svg {
@@ -149,7 +220,6 @@
 .createProductButton:hover {
   background: #3974ad;
   border-color: #6194c9;
-  transform: translateY(-1px);
 }
 
 .createProductButton:focus-visible {
@@ -157,17 +227,23 @@
   outline-offset: 3px;
 }
 
-/* RODAPÉ */
+/* ========================================
+   RODAPÉ
+======================================== */
 
 .sidebarFooter {
   margin-top: auto;
   padding-top: 11px;
+
   border-top: 1px solid #2b3b4d;
+
   display: flex;
   flex-direction: column;
   gap: 4px;
+
   width: 100%;
   flex-shrink: 0;
+
   box-sizing: border-box;
 }
 
@@ -175,14 +251,21 @@
   display: flex;
   align-items: center;
   gap: 10px;
+
   width: 100%;
-  box-sizing: border-box;
   padding: 9px 10px;
+
+  box-sizing: border-box;
+
   border-radius: 7px;
+
   color: #b8c4d1;
+
   font-size: 12px;
   font-weight: 500;
+
   text-decoration: none;
+
   transition:
     background 0.2s ease,
     color 0.2s ease;
@@ -207,7 +290,9 @@
   color: #ffffff;
 }
 
-/* BOTÃO SAIR */
+/* ========================================
+   BOTÃO SAIR
+======================================== */
 
 .logoutWrapper {
   width: 100%;
@@ -217,15 +302,21 @@
 .logoutWrapper button {
   width: 100%;
   min-height: 36px;
+
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
+
   padding: 9px 10px;
+
   box-sizing: border-box;
+
   border: 1px solid transparent;
   border-radius: 7px;
+
   font-size: 12px;
+
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -243,32 +334,45 @@
   outline-offset: 3px;
 }
 
-/* BOTÃO FECHAR */
+/* ========================================
+   FECHAR SIDEBAR
+======================================== */
 
 .closeButton {
   display: none;
 }
 
-/* CONTEÚDO PRINCIPAL */
+/* ========================================
+   CONTEÚDO PRINCIPAL
+======================================== */
 
 .main {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
+
   display: flex;
   flex-direction: column;
+
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .content {
-  flex: 1;
+  flex: 1 0 auto;
+
   width: 100%;
   max-width: 1600px;
+
   margin: 0 auto;
   padding: 26px;
+
   box-sizing: border-box;
 }
 
-/* FOOTER DO CONTEÚDO */
+/* ========================================
+   FOOTER DO CONTEÚDO
+======================================== */
 
 .mainFooter {
   width: 100%;
@@ -276,7 +380,9 @@
   flex-shrink: 0;
 }
 
-/* MENU MOBILE */
+/* ========================================
+   MOBILE
+======================================== */
 
 .mobileToolbar {
   display: none;
@@ -286,18 +392,41 @@
   display: none;
 }
 
-/* RESPONSIVIDADE */
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
 
 @media (max-width: 900px) {
+  .workspace {
+    height: auto;
+
+    min-height: calc(100vh - 76px);
+    min-height: calc(100dvh - 76px);
+
+    overflow: visible;
+  }
+
+  .main {
+    overflow: visible;
+  }
+
   .sidebar {
     position: fixed;
+
     top: 0;
     bottom: 0;
     left: 0;
+
     z-index: 100;
+
     width: 260px;
     max-width: 85vw;
-    min-height: 100vh;
+
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 0;
+
     transform: translateX(-100%);
     transition: transform 0.25s ease;
   }
@@ -310,17 +439,23 @@
     display: flex;
     align-items: center;
     justify-content: center;
+
     border: none;
+
     background: transparent;
     color: #ffffff;
+
     cursor: pointer;
   }
 
   .overlay {
     display: block;
+
     position: fixed;
     inset: 0;
+
     z-index: 90;
+
     border: none;
     background: rgba(0, 0, 0, 0.45);
   }
@@ -334,12 +469,17 @@
     display: flex;
     align-items: center;
     gap: 9px;
+
     padding: 10px 13px;
+
     border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: var(--color-surface);
+
+    background: var(--color-white);
     color: var(--color-text);
+
     font-size: 13px;
+
     cursor: pointer;
   }
 

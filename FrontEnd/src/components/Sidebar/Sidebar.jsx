@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 
@@ -76,6 +75,7 @@ function Sidebar({ variant = "client", children, footer }) {
         id="system-sidebar"
         className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
       >
+        {/* CABEÇALHO */}
         <div className={styles.sidebarHeader}>
           <div className={styles.sidebarBrand}>
             <span className={styles.brandIcon}>
@@ -84,6 +84,7 @@ function Sidebar({ variant = "client", children, footer }) {
 
             <div>
               <strong>Viferro Catalog</strong>
+
               <span>
                 {variant === "admin"
                   ? "Painel administrativo"
@@ -102,6 +103,7 @@ function Sidebar({ variant = "client", children, footer }) {
           </button>
         </div>
 
+        {/* NAVEGAÇÃO */}
         <div className={styles.sidebarContent}>
           <span className={styles.sectionLabel}>
             {variant === "admin" ? "GERENCIAMENTO" : "NAVEGAÇÃO"}
@@ -124,12 +126,14 @@ function Sidebar({ variant = "client", children, footer }) {
                   }
                 >
                   <Icon size={19} strokeWidth={1.8} />
+
                   <span>{item.label}</span>
                 </NavLink>
               );
             })}
           </nav>
 
+          {/* NOVO PRODUTO */}
           {variant === "admin" && (
             <div className={styles.sidebarActions}>
               <Link
@@ -144,6 +148,7 @@ function Sidebar({ variant = "client", children, footer }) {
           )}
         </div>
 
+        {/* RODAPÉ */}
         <div className={styles.sidebarFooter}>
           {variant === "admin" && (
             <Link
@@ -174,6 +179,7 @@ function Sidebar({ variant = "client", children, footer }) {
         </div>
       </aside>
 
+      {/* OVERLAY MOBILE */}
       {sidebarOpen && (
         <button
           type="button"
@@ -183,6 +189,7 @@ function Sidebar({ variant = "client", children, footer }) {
         />
       )}
 
+      {/* CONTEÚDO */}
       <main className={styles.main}>
         <div className={styles.mobileToolbar}>
           <button

@@ -1,25 +1,22 @@
 .layout {
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+
   background: var(--color-background);
 }
 
-/* HEADER */
 .layout > :first-child {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  width: 100%;
 }
 
-/* SIDEBAR E CONTEÚDO */
 .layout > :last-child {
-  flex: 1 1 auto;
-  min-height: calc(100vh - 60px);
-  display: flex;
-}
-
-/* RESPONSIVIDADE */
-@media (max-width: 900px) {
-  .layout > :last-child {
-    min-height: calc(100vh - 60px);
-  }
+  flex: 1 0 auto;
+  min-width: 0;
+  min-height: 0;
 }
