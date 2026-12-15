@@ -86,7 +86,7 @@ const findByContractAndProduct = async (id_contract, id_product) => {
 };
 
 // ADICIONAR PRODUTO AO CONTRATO
-const create = async (id_contract, id_product, value_product) => {
+const create = async (id_contract, id_product) => {
   const result = await pool.query(
     `INSERT INTO contract_products (
       id_contract,
@@ -96,7 +96,7 @@ const create = async (id_contract, id_product, value_product) => {
       created_at,
       updated_at
     )
-    VALUES ($1, $2, $3, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    VALUES ($1, $2, 0, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
     RETURNING
       id_contract_product,
       id_contract,
@@ -105,7 +105,7 @@ const create = async (id_contract, id_product, value_product) => {
       active_contract_product,
       created_at,
       updated_at`,
-    [id_contract, id_product, value_product],
+    [id_contract, id_product],
   );
 
   return result.rows[0];

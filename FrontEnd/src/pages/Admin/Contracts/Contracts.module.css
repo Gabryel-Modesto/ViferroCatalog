@@ -37,6 +37,8 @@
   margin: 0;
 }
 
+/* BOTÕES */
+
 .primaryButton,
 .secondaryButton {
   display: inline-flex;
@@ -79,6 +81,8 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* INDICADORES */
 
 .statsGrid {
   display: grid;
@@ -149,6 +153,8 @@
   font-size: 11px;
 }
 
+/* CONTEÚDO */
+
 .contentCard {
   position: relative;
   background: var(--color-surface);
@@ -182,6 +188,8 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
+/* FILTROS */
 
 .filters {
   display: flex;
@@ -231,6 +239,8 @@
 .filterBox select {
   cursor: pointer;
 }
+
+/* TABELA */
 
 .tableWrapper {
   width: 100%;
@@ -325,6 +335,8 @@
   font-weight: 600;
 }
 
+/* STATUS */
+
 .status {
   display: inline-flex;
   align-items: center;
@@ -357,6 +369,8 @@
   background: #ffeded;
 }
 
+/* MENU FLUTUANTE */
+
 .actionsCell {
   width: 45px;
   text-align: center;
@@ -386,11 +400,9 @@
 }
 
 .actionMenu {
-  position: absolute;
-  z-index: 10;
-  top: 36px;
-  right: 0;
-  min-width: 145px;
+  position: fixed;
+  z-index: 99999;
+  min-width: 180px;
   padding: 5px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -420,6 +432,8 @@
 .actionMenu .deleteAction {
   color: #d34e4e;
 }
+
+/* ESTADO VAZIO */
 
 .emptyState {
   min-height: 190px;
@@ -463,7 +477,7 @@
   border: 1px solid #abefc6;
 }
 
-/* MODAL */
+/* MODAIS */
 
 .modalOverlay {
   position: fixed;
@@ -607,6 +621,265 @@
   background: #f5f6f8;
 }
 
+/* IMPORTAÇÃO DE PRODUTOS */
+
+.importModal {
+  max-width: 900px;
+}
+
+.importInstructions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  margin-bottom: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-background);
+  color: var(--color-primary);
+}
+
+.importInstructions div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.importInstructions strong {
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.importInstructions span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fileInputLabel {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px dashed var(--color-primary);
+  border-radius: 8px;
+  color: var(--color-text);
+  font-size: 13px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.fileInputLabel:hover {
+  background: var(--color-background);
+}
+
+.hiddenFileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.importPreview {
+  margin-top: 22px;
+}
+
+.importSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.importSummary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.importSummary span {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.importSummary strong {
+  color: var(--color-text);
+  font-size: 20px;
+}
+
+.importSummary .importValid strong,
+.importStatusValid {
+  color: #21865a;
+}
+
+.importSummary .importInvalid strong,
+.importStatusInvalid {
+  color: #bd5555;
+}
+
+.importTableWrapper {
+  max-height: 300px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.importTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.importTable th,
+.importTable td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 12px;
+  vertical-align: top;
+}
+
+.importTable th {
+  position: sticky;
+  top: 0;
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.importTable td {
+  white-space: normal;
+}
+
+.importStatusValid,
+.importStatusInvalid {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.importWarning {
+  margin: 12px 0 0;
+  color: #a15c12;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ASSOCIAÇÃO MANUAL DE PRODUTOS */
+
+.addProductModal {
+  max-width: 650px;
+}
+
+.productSearchBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  color: #687386;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.productSearchBox:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(48, 104, 180, 0.1);
+}
+
+.productSearchBox input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #202631;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.productSearchBox input::placeholder {
+  color: #9ca3af;
+}
+
+.availableProducts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 12px 0 20px;
+  padding: 2px;
+}
+
+.availableProduct {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #303846;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.availableProduct:hover {
+  border-color: var(--color-primary);
+  background: #f8faff;
+}
+
+.availableProductSelected {
+  border-color: var(--color-primary);
+  background: #eff6ff;
+  color: var(--color-primary);
+}
+
+.availableProductInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.availableProductInfo strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.availableProductInfo small {
+  color: #687386;
+  font-size: 11px;
+}
+
+.availableProductSelected > svg {
+  flex-shrink: 0;
+}
+
+.productListEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  padding: 15px;
+  border: 1px dashed #d1d5db;
+  border-radius: 8px;
+  color: #687386;
+  font-size: 12px;
+  text-align: center;
+}
+
 /* RESPONSIVIDADE */
 
 @media (max-width: 1100px) {
@@ -662,6 +935,18 @@
 
   .modalFooter button {
     width: 100%;
+  }
+
+  .importSummary {
+    grid-template-columns: 1fr;
+  }
+
+  .importTable {
+    min-width: 650px;
+  }
+
+  .availableProducts {
+    max-height: 220px;
   }
 }
 

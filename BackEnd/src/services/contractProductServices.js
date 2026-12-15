@@ -110,7 +110,7 @@ const getContractProductById = async (
 const addProductToContract = async (id_contract, data, user) => {
   validateManagementUser(user);
 
-  const { id_product, value_product } = data;
+  const { id_product } = data;
 
   const contract = await validateContractAccess(id_contract, user);
 
@@ -122,7 +122,6 @@ const addProductToContract = async (id_contract, data, user) => {
   }
 
   const productId = validateId(id_product, "ID do produto");
-  const productValue = validateProductValue(value_product);
 
   const product = await findProductById(productId, user.role_user);
 
@@ -150,7 +149,7 @@ const addProductToContract = async (id_contract, data, user) => {
     throw new AppError("Este produto já está associado a este contrato", 409);
   }
 
-  return await create(contract.id_contract, productId, productValue);
+  return await create(contract.id_contract, productId);
 };
 
 // ATUALIZAR PREÇO

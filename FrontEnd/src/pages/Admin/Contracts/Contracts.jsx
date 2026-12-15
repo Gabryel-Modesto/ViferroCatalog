@@ -13,6 +13,9 @@ import {
   Building2,
   MapPin,
   Filter,
+  FileSpreadsheet,
+  Upload,
+  AlertCircle,
 } from "lucide-react";
 
 import api from "../../../services/api";
@@ -45,6 +48,24 @@ function Contracts() {
   const [form, setForm] = useState(emptyForm);
 
   const [selectedMenu, setSelectedMenu] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+
+  // IMPORTAÇÃO DE PRODUTOS
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importContract, setImportContract] = useState(null);
+  const [importFile, setImportFile] = useState(null);
+  const [importPreview, setImportPreview] = useState(null);
+  const [importLoading, setImportLoading] = useState(false);
+  const [importError, setImportError] = useState("");
+
+  // ASSOCIAÇÃO MANUAL DE PRODUTOS
+  const [addProductModalOpen, setAddProductModalOpen] = useState(false);
+  const [availableProducts, setAvailableProducts] = useState([]);
+  const [productSearch, setProductSearch] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState("");
+  const [addProductLoading, setAddProductLoading] = useState(false);
+  const [addProductSaving, setAddProductSaving] = useState(false);
+  const [addProductError, setAddProductError] = useState("");
 
   // CARREGAR DADOS
   const loadData = async () => {
@@ -261,6 +282,209 @@ function Contracts() {
     }
   }
 
+  // ABRIR IMPORTAÇÃO
+  function openImportModal(contract) {
+    setImportContract(contract);
+    setImportFile(null);
+    setImportPreview(null);
+    setImportError("");
+    setImportModalOpen(true);
+    setSelectedMenu(null);
+  }
+
+  // FECHAR IMPORTAÇÃO
+  function closeImportModal() {
+    if (importLoading) return;
+
+    setImportModalOpen(false);
+    setImportContract(null);
+    setImportFile(null);
+    setImportPreview(null);
+    setImportError("");
+  }
+
+  // VALIDAR PLANILHA
+  async function handlePreviewImport(event) {
+    event.preventDefault();
+
+    if (!importFile || !importContract) {
+      setImportError("Selecione uma planilha Excel.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", importFile);
+
+    try {
+      setImportLoading(true);
+      setImportError("");
+      setImportPreview(null);
+
+      const response = await api.post(
+        `/api/contracts/${importContract.id_contract}/products/import/preview`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } },
+      );
+
+      setImportPreview(response.data.data);
+    } catch (err) {
+      console.error("Erro ao validar planilha:", err);
+      setImportError(
+        err.response?.data?.message || "Não foi possível validar a planilha.",
+      );
+    } finally {
+      setImportLoading(false);
+    }
+  }
+
+  // CONFIRMAR IMPORTAÇÃO
+  async function handleConfirmImport() {
+    if (!importPreview || importPreview.invalid > 0) return;
+
+    try {
+      setImportLoading(true);
+      setImportError("");
+
+      const items = importPreview.items
+        .filter((item) => item.valid)
+        .map((item) => ({
+          cod_vale_product: item.cod_vale_product,
+          value_product: item.value_product,
+        }));
+
+      const response = await api.post(
+        `/api/contracts/${importContract.id_contract}/products/import/confirm`,
+        { items },
+      );
+
+      setSuccess(
+        response.data.message ||
+          `${response.data.data?.total || items.length} produto(s) importado(s) com sucesso!`,
+      );
+
+      setImportModalOpen(false);
+      setImportContract(null);
+      setImportFile(null);
+      setImportPreview(null);
+
+      await loadData();
+    } catch (err) {
+      console.error("Erro ao confirmar importação:", err);
+      setImportError(
+        err.response?.data?.message ||
+          "Não foi possível concluir a importação.",
+      );
+    } finally {
+      setImportLoading(false);
+    }
+  }
+
+  // ABRIR ASSOCIAÇÃO MANUAL
+  async function openAddProductModal(contract) {
+    setImportContract(contract);
+    setAvailableProducts([]);
+    setProductSearch("");
+    setSelectedProduct("");
+    setAddProductError("");
+    setAddProductModalOpen(true);
+    setSelectedMenu(null);
+
+    try {
+      setAddProductLoading(true);
+
+      const [productsResponse, linkedResponse] = await Promise.all([
+        api.get("/api/products"),
+        api.get(`/api/contracts/${contract.id_contract}/products`),
+      ]);
+
+      const products = productsResponse.data.data || [];
+      const linkedProducts = linkedResponse.data.data || [];
+
+      const linkedIds = new Set(
+        linkedProducts.map((item) => Number(item.id_product)),
+      );
+
+      setAvailableProducts(
+        products.filter(
+          (product) =>
+            product.active_product &&
+            !linkedIds.has(Number(product.id_product)),
+        ),
+      );
+    } catch (err) {
+      console.error("Erro ao carregar produtos:", err);
+
+      setAddProductError(
+        err.response?.data?.message ||
+          "Não foi possível carregar os produtos disponíveis.",
+      );
+    } finally {
+      setAddProductLoading(false);
+    }
+  }
+
+  // FECHAR ASSOCIAÇÃO MANUAL
+  function closeAddProductModal() {
+    if (addProductSaving) return;
+
+    setAddProductModalOpen(false);
+    setImportContract(null);
+    setAvailableProducts([]);
+    setProductSearch("");
+    setSelectedProduct("");
+    setAddProductError("");
+  }
+
+  // FILTRAR PRODUTOS DISPONÍVEIS
+  const filteredAvailableProducts = availableProducts.filter((product) => {
+    const searchValue = productSearch.toLowerCase().trim();
+
+    return [
+      product.name_product,
+      product.cod_vale_product,
+      product.description_product,
+    ].some((value) =>
+      String(value || "").toLowerCase().includes(searchValue),
+    );
+  });
+
+  // ASSOCIAR PRODUTO AO CONTRATO
+  async function handleAddProduct(event) {
+    event.preventDefault();
+
+    if (!selectedProduct) {
+      setAddProductError("Selecione um produto.");
+      return;
+    }
+
+    try {
+      setAddProductSaving(true);
+      setAddProductError("");
+
+      await api.post(
+        `/api/contracts/${importContract.id_contract}/products`,
+        {
+          id_product: Number(selectedProduct),
+        },
+      );
+
+      setSuccess("Produto associado ao contrato com sucesso!");
+      setAddProductModalOpen(false);
+      setImportContract(null);
+
+      await loadData();
+    } catch (err) {
+      console.error("Erro ao associar produto:", err);
+
+      setAddProductError(
+        err.response?.data?.message ||
+          "Não foi possível associar o produto ao contrato.",
+      );
+    } finally {
+      setAddProductSaving(false);
+    }
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
@@ -291,6 +515,7 @@ function Contracts() {
           <div className={`${styles.statIcon} ${styles.blue}`}>
             <FileText size={21} />
           </div>
+
           <div>
             <span>Total de contratos</span>
             <strong>{stats.total}</strong>
@@ -302,6 +527,7 @@ function Contracts() {
           <div className={`${styles.statIcon} ${styles.green}`}>
             <CheckCircle2 size={21} />
           </div>
+
           <div>
             <span>Ativos</span>
             <strong>{stats.active}</strong>
@@ -313,6 +539,7 @@ function Contracts() {
           <div className={`${styles.statIcon} ${styles.red}`}>
             <XCircle size={21} />
           </div>
+
           <div>
             <span>Inativos</span>
             <strong>{stats.inactive}</strong>
@@ -324,6 +551,7 @@ function Contracts() {
           <div className={`${styles.statIcon} ${styles.orange}`}>
             <FileText size={21} />
           </div>
+
           <div>
             <span>Produtos vinculados</span>
             <strong>{stats.products}</strong>
@@ -412,6 +640,7 @@ function Contracts() {
                         <strong className={styles.contractNumber}>
                           {contract.number_contract || "Sem número"}
                         </strong>
+
                         <div className={styles.contractName}>
                           {contract.name_contract}
                         </div>
@@ -423,6 +652,7 @@ function Contracts() {
                         <span className={styles.companyIcon}>
                           <Building2 size={17} />
                         </span>
+
                         <strong>{contract.name_company || "—"}</strong>
                       </div>
                     </td>
@@ -460,19 +690,77 @@ function Contracts() {
                           className={styles.iconButton}
                           aria-label={`Ações para ${contract.name_contract}`}
                           aria-expanded={selectedMenu === contract.id_contract}
-                          onClick={() =>
-                            setSelectedMenu(
-                              selectedMenu === contract.id_contract
-                                ? null
-                                : contract.id_contract,
-                            )
-                          }
+                          onClick={(event) => {
+                            if (selectedMenu === contract.id_contract) {
+                              setSelectedMenu(null);
+                              return;
+                            }
+
+                            const rect =
+                              event.currentTarget.getBoundingClientRect();
+
+                            const menuWidth = 180;
+                            const menuEstimatedHeight = contract.active_contract
+                              ? 140
+                              : 100;
+
+                            const spaceBelow = window.innerHeight - rect.bottom;
+
+                            const openAbove =
+                              spaceBelow < menuEstimatedHeight + 12;
+
+                            setMenuPosition({
+                              top: openAbove
+                                ? Math.max(
+                                    8,
+                                    rect.top - menuEstimatedHeight - 6,
+                                  )
+                                : rect.bottom + 6,
+
+                              left: Math.max(
+                                8,
+                                Math.min(
+                                  rect.right - menuWidth,
+                                  window.innerWidth - menuWidth - 8,
+                                ),
+                              ),
+                            });
+
+                            setSelectedMenu(contract.id_contract);
+                          }}
                         >
                           <MoreHorizontal size={21} />
                         </button>
 
                         {selectedMenu === contract.id_contract && (
-                          <div className={styles.actionMenu}>
+                          <div
+                            className={styles.actionMenu}
+                            style={{
+                              position: "fixed",
+                              top: `${menuPosition.top}px`,
+                              left: `${menuPosition.left}px`,
+                            }}
+                          >
+                            {contract.active_contract && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => openAddProductModal(contract)}
+                                >
+                                  <Plus size={16} />
+                                  Adicionar produto
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => openImportModal(contract)}
+                                >
+                                  <FileSpreadsheet size={16} />
+                                  Importar produtos
+                                </button>
+                              </>
+                            )}
+
                             <button
                               type="button"
                               onClick={() => openEditModal(contract)}
@@ -502,6 +790,7 @@ function Contracts() {
         </div>
       </section>
 
+      {/* MODAL DE CADASTRO / EDIÇÃO */}
       {modalOpen && (
         <div className={styles.modalOverlay} onMouseDown={closeModal}>
           <div
@@ -641,6 +930,340 @@ function Contracts() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE ASSOCIAÇÃO MANUAL */}
+      {addProductModalOpen && importContract && (
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeAddProductModal();
+            }
+          }}
+        >
+          <div
+            className={`${styles.modal} ${styles.addProductModal}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-product-modal-title"
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.eyebrow}>
+                  GERENCIAMENTO DE PRODUTOS
+                </span>
+
+                <h2 id="add-product-modal-title">Adicionar produto</h2>
+
+                <p>
+                  Contrato:{" "}
+                  <strong>
+                    {importContract.number_contract ||
+                      importContract.name_contract}
+                  </strong>
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className={styles.closeButton}
+                onClick={closeAddProductModal}
+                disabled={addProductSaving}
+                aria-label="Fechar"
+              >
+                <X size={21} />
+              </button>
+            </div>
+
+            {addProductError && (
+              <div className={styles.errorMessage}>
+                <AlertCircle size={17} />
+                {addProductError}
+              </div>
+            )}
+
+            <form onSubmit={handleAddProduct}>
+              <div className={styles.formGroup}>
+                <label htmlFor="product-search">Pesquisar produto</label>
+
+                <div className={styles.productSearchBox}>
+                  <Search size={18} />
+
+                  <input
+                    id="product-search"
+                    type="text"
+                    placeholder="Digite o nome ou código do produto..."
+                    value={productSearch}
+                    onChange={(event) => {
+                      setProductSearch(event.target.value);
+                      setSelectedProduct("");
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.availableProducts}>
+                {addProductLoading ? (
+                  <div className={styles.productListEmpty}>
+                    Carregando produtos...
+                  </div>
+                ) : filteredAvailableProducts.length === 0 ? (
+                  <div className={styles.productListEmpty}>
+                    {availableProducts.length === 0
+                      ? "Não existem produtos disponíveis para associar."
+                      : "Nenhum produto encontrado para essa pesquisa."}
+                  </div>
+                ) : (
+                  filteredAvailableProducts.map((product) => (
+                    <button
+                      key={product.id_product}
+                      type="button"
+                      className={`${styles.availableProduct} ${
+                        Number(selectedProduct) === Number(product.id_product)
+                          ? styles.availableProductSelected
+                          : ""
+                      }`}
+                      onClick={() =>
+                        setSelectedProduct(String(product.id_product))
+                      }
+                    >
+                      <span className={styles.availableProductInfo}>
+                        <strong>{product.name_product}</strong>
+
+                        <small>
+                          Código: {product.cod_vale_product || "Não informado"}
+                        </small>
+                      </span>
+
+                      {Number(selectedProduct) === Number(product.id_product) && (
+                        <CheckCircle2 size={19} />
+                      )}
+                    </button>
+                  ))
+                )}
+              </div>
+
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={closeAddProductModal}
+                  disabled={addProductSaving}
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  className={styles.primaryButton}
+                  disabled={
+                    addProductSaving || addProductLoading || !selectedProduct
+                  }
+                >
+                  {addProductSaving ? "Associando..." : "Associar produto"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE IMPORTAÇÃO */}
+      {importModalOpen && importContract && (
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeImportModal();
+          }}
+        >
+          <div
+            className={`${styles.modal} ${styles.importModal}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="import-modal-title"
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.eyebrow}>IMPORTAÇÃO DE PRODUTOS</span>
+
+                <h2 id="import-modal-title">Importar produtos</h2>
+
+                <p>
+                  Contrato:{" "}
+                  <strong>
+                    {importContract.number_contract ||
+                      importContract.name_contract}
+                  </strong>
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className={styles.closeButton}
+                onClick={closeImportModal}
+                disabled={importLoading}
+                aria-label="Fechar"
+              >
+                <X size={21} />
+              </button>
+            </div>
+
+            {importError && (
+              <div className={styles.errorMessage}>
+                <AlertCircle size={17} />
+                {importError}
+              </div>
+            )}
+
+            <form onSubmit={handlePreviewImport}>
+              <div className={styles.importInstructions}>
+                <FileSpreadsheet size={25} />
+
+                <div>
+                  <strong>Selecione sua planilha Excel (.xlsx)</strong>
+
+                  <span>
+                    A primeira linha deve conter as colunas cod_vale_product e
+                    value_product.
+                  </span>
+                </div>
+              </div>
+
+              <label
+                className={styles.fileInputLabel}
+                htmlFor="contract-products-file"
+              >
+                <Upload size={18} />
+
+                {importFile ? importFile.name : "Escolher arquivo Excel"}
+              </label>
+
+              <input
+                id="contract-products-file"
+                className={styles.hiddenFileInput}
+                type="file"
+                accept=".xlsx"
+                onChange={(event) => {
+                  setImportFile(event.target.files?.[0] || null);
+                  setImportPreview(null);
+                  setImportError("");
+                }}
+              />
+
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={closeImportModal}
+                  disabled={importLoading}
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  className={styles.primaryButton}
+                  disabled={!importFile || importLoading}
+                >
+                  {importLoading ? "Validando..." : "Validar planilha"}
+                </button>
+              </div>
+            </form>
+
+            {importPreview && (
+              <div className={styles.importPreview}>
+                <div className={styles.importSummary}>
+                  <div>
+                    <span>Total de linhas</span>
+                    <strong>{importPreview.total}</strong>
+                  </div>
+
+                  <div className={styles.importValid}>
+                    <span>Válidos</span>
+                    <strong>{importPreview.valid}</strong>
+                  </div>
+
+                  <div className={styles.importInvalid}>
+                    <span>Com erros</span>
+                    <strong>{importPreview.invalid}</strong>
+                  </div>
+                </div>
+
+                <div className={styles.importTableWrapper}>
+                  <table className={styles.importTable}>
+                    <thead>
+                      <tr>
+                        <th>Linha</th>
+                        <th>Código</th>
+                        <th>Produto</th>
+                        <th>Valor</th>
+                        <th>Validação</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {importPreview.items.map((item) => (
+                        <tr key={`${item.row}-${item.cod_vale_product}`}>
+                          <td>{item.row}</td>
+                          <td>{item.cod_vale_product || "—"}</td>
+                          <td>{item.name_product || "Não encontrado"}</td>
+                          <td>{item.value_product || "—"}</td>
+
+                          <td>
+                            {item.valid ? (
+                              <span className={styles.importStatusValid}>
+                                Válido
+                              </span>
+                            ) : (
+                              <span className={styles.importStatusInvalid}>
+                                {item.errors.join(", ")}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {importPreview.invalid > 0 && (
+                  <p className={styles.importWarning}>
+                    Corrija os erros na planilha e envie o arquivo novamente. A
+                    importação só pode ser confirmada quando todos os itens
+                    forem válidos.
+                  </p>
+                )}
+
+                <div className={styles.modalFooter}>
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    onClick={() => {
+                      setImportPreview(null);
+                      setImportFile(null);
+                      setImportError("");
+                    }}
+                    disabled={importLoading}
+                  >
+                    Escolher outra planilha
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.primaryButton}
+                    onClick={handleConfirmImport}
+                    disabled={importPreview.invalid > 0 || importLoading}
+                  >
+                    {importLoading
+                      ? "Importando..."
+                      : `Confirmar ${importPreview.valid} produto(s)`}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
