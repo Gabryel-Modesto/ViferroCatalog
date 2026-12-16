@@ -18,7 +18,6 @@ import {
 import { findContractById } from "../repositories/contractRepository.js";
 import { findProductById } from "../repositories/productRepository.js";
 
-// VALIDAR IDENTIFICADORES
 const validateId = (value, fieldName) => {
   const id = Number(value);
 
@@ -29,7 +28,6 @@ const validateId = (value, fieldName) => {
   return id;
 };
 
-// VALIDAR PREÇO
 const validateProductValue = (value_product) => {
   if (typeof value_product !== "number" && typeof value_product !== "string") {
     throw new AppError("O preço do produto é obrigatório", 400);
@@ -49,16 +47,18 @@ const validateProductValue = (value_product) => {
   return normalizedValue;
 };
 
-// VALIDAR ACESSO AO CONTRATO
 const validateContractAccess = async (id_contract, user) => {
   validateAuthenticatedUser(user);
 
   const contractId = validateId(id_contract, "ID do contrato");
 
+  // IMPORTANTE:
+  // O terceiro parâmetro espera o ID DO USUÁRIO,
+  // e não o ID da empresa.
   const contract = await findContractById(
     contractId,
     user.role_user,
-    user.company_id,
+    user.id_user,
   );
 
   if (!contract) {
@@ -68,7 +68,6 @@ const validateContractAccess = async (id_contract, user) => {
   return contract;
 };
 
-// CONSULTAR ASSOCIAÇÃO
 const validateAssociation = async (id_contract_product, id_contract, user) => {
   const associationId = validateId(id_contract_product, "ID da associação");
 
@@ -90,14 +89,12 @@ const validateAssociation = async (id_contract_product, id_contract, user) => {
   return association;
 };
 
-// LISTAR PRODUTOS DO CONTRATO
 const getContractProducts = async (id_contract, user) => {
   const contract = await validateContractAccess(id_contract, user);
 
   return await findAllByContract(contract.id_contract, user.role_user);
 };
 
-// CONSULTAR PRODUTO DO CONTRATO
 const getContractProductById = async (
   id_contract,
   id_contract_product,
@@ -106,7 +103,6 @@ const getContractProductById = async (
   return await validateAssociation(id_contract_product, id_contract, user);
 };
 
-// ADICIONAR PRODUTO AO CONTRATO
 const addProductToContract = async (id_contract, data, user) => {
   validateManagementUser(user);
 
@@ -149,10 +145,11 @@ const addProductToContract = async (id_contract, data, user) => {
     throw new AppError("Este produto já está associado a este contrato", 409);
   }
 
+  // A associação manual utiliza o valor padrão definido
+  // no repository. A importação Excel permanece independente.
   return await create(contract.id_contract, productId);
 };
 
-// ATUALIZAR PREÇO
 const updateContractProduct = async (
   id_contract,
   id_contract_product,
@@ -162,6 +159,7 @@ const updateContractProduct = async (
   validateManagementUser(user);
 
   const { value_product } = data;
+
   const productValue = validateProductValue(value_product);
 
   const association = await validateAssociation(
@@ -177,7 +175,6 @@ const updateContractProduct = async (
   );
 };
 
-// ATIVAR ASSOCIAÇÃO
 const activateContractProduct = async (
   id_contract,
   id_contract_product,
@@ -217,7 +214,6 @@ const activateContractProduct = async (
   );
 };
 
-// DESATIVAR ASSOCIAÇÃO
 const deactivateContractProduct = async (
   id_contract,
   id_contract_product,

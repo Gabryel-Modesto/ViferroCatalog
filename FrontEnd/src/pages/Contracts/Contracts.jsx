@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FileText, Search, Package, RefreshCw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { FileText, Search, Package, RefreshCw, ArrowRight } from "lucide-react";
 
 import api from "../../services/api";
 import styles from "./Contracts.module.css";
 
 function Contracts() {
+  const navigate = useNavigate();
+
   const [contracts, setContracts] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Busca os contratos na API
+  // Busca os contratos vinculados ao usuário
   const loadContracts = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -60,6 +63,13 @@ function Contracts() {
   const activeContracts = contracts.filter(
     (contract) => contract.active_contract === true,
   ).length;
+
+  // Acessar produtos do contrato
+  const handleAccessContract = (contractId) => {
+    if (!contractId) return;
+
+    navigate(`/contracts/${contractId}/products`);
+  };
 
   return (
     <div className={styles.page}>
@@ -196,6 +206,25 @@ function Contracts() {
                             {Number(contract.products_count) || 0} produtos
                           </span>
                         </div>
+
+                        <button
+                          type="button"
+                          className={styles.accessButton}
+                          onClick={() =>
+                            handleAccessContract(contract.id_contract)
+                          }
+                          disabled={!isActive}
+                          aria-disabled={!isActive}
+                        >
+                          {isActive ? (
+                            <>
+                              Acessar contrato
+                              <ArrowRight size={17} />
+                            </>
+                          ) : (
+                            "Contrato inativo"
+                          )}
+                        </button>
                       </div>
                     </article>
                   );

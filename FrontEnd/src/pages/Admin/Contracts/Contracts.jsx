@@ -444,7 +444,9 @@ function Contracts() {
       product.cod_vale_product,
       product.description_product,
     ].some((value) =>
-      String(value || "").toLowerCase().includes(searchValue),
+      String(value || "")
+        .toLowerCase()
+        .includes(searchValue),
     );
   });
 
@@ -461,12 +463,9 @@ function Contracts() {
       setAddProductSaving(true);
       setAddProductError("");
 
-      await api.post(
-        `/api/contracts/${importContract.id_contract}/products`,
-        {
-          id_product: Number(selectedProduct),
-        },
-      );
+      await api.post(`/api/contracts/${importContract.id_contract}/products`, {
+        id_product: Number(selectedProduct),
+      });
 
       setSuccess("Produto associado ao contrato com sucesso!");
       setAddProductModalOpen(false);
@@ -1038,7 +1037,8 @@ function Contracts() {
                         </small>
                       </span>
 
-                      {Number(selectedProduct) === Number(product.id_product) && (
+                      {Number(selectedProduct) ===
+                        Number(product.id_product) && (
                         <CheckCircle2 size={19} />
                       )}
                     </button>
@@ -1199,7 +1199,6 @@ function Contracts() {
                         <th>Linha</th>
                         <th>Código</th>
                         <th>Produto</th>
-                        <th>Valor</th>
                         <th>Validação</th>
                       </tr>
                     </thead>
@@ -1210,7 +1209,6 @@ function Contracts() {
                           <td>{item.row}</td>
                           <td>{item.cod_vale_product || "—"}</td>
                           <td>{item.name_product || "Não encontrado"}</td>
-                          <td>{item.value_product || "—"}</td>
 
                           <td>
                             {item.valid ? (
