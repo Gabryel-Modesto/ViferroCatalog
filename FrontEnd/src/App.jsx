@@ -1,4 +1,3 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
@@ -32,10 +31,7 @@ function App() {
   return (
     <Routes>
       {/* ROTA INICIAL */}
-      <Route
-        path="/"
-        element={<Navigate to="/login" replace />}
-      />
+      <Route path="/" element={<Navigate to="/login" replace />} />
 
       {/* AUTENTICAÇÃO */}
       <Route element={<AuthLayout />}>
@@ -51,10 +47,7 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/contracts" element={<Contracts />} />
 
-          <Route
-            path="/contracts/:contractId/products"
-            element={<Catalog />}
-          />
+          <Route path="/contracts/:contractId/products" element={<Catalog />} />
 
           <Route
             path="/contracts/:contractId/products/:productId"
@@ -71,22 +64,18 @@ function App() {
           <Route index element={<Dashboard />} />
 
           <Route path="users" element={<Users />} />
-
           <Route path="contracts" element={<AdminContracts />} />
-
           <Route path="products" element={<Products />} />
-
           <Route path="companies" element={<Companies />} />
-
           <Route path="regions" element={<Regions />} />
+
+          {/* MINHA CONTA ADMINISTRATIVA */}
+          <Route path="account" element={<Account />} />
         </Route>
       </Route>
 
       {/* ROTA NÃO ENCONTRADA */}
-      <Route
-        path="*"
-        element={<Navigate to="/login" replace />}
-      />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 }

@@ -5,23 +5,6 @@ import { Link, useParams } from "react-router-dom";
 import api from "../../services/api";
 import styles from "./Catalog.module.css";
 
-function formatCurrency(value) {
-  if (value === null || value === undefined || value === "") {
-    return "Não informado";
-  }
-
-  const number = Number(value);
-
-  if (!Number.isFinite(number)) {
-    return "Não informado";
-  }
-
-  return number.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
-
 function Catalog() {
   const { contractId } = useParams();
 
@@ -218,11 +201,6 @@ function Catalog() {
                   </div>
 
                   <div className={styles.productFooter}>
-                    <span>
-                      Valor:{" "}
-                      <strong>{formatCurrency(product.value_product)}</strong>
-                    </span>
-
                     <Link
                       to={`/contracts/${contractId}/products/${product.id_contract_product}`}
                       className={styles.detailsButton}

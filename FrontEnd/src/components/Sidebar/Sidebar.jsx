@@ -21,6 +21,8 @@ import styles from "./Sidebar.module.css";
 function Sidebar({ variant = "client", children, footer }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const isAdmin = variant === "admin";
+
   const adminMenu = [
     {
       label: "Visão geral",
@@ -63,7 +65,10 @@ function Sidebar({ variant = "client", children, footer }) {
     },
   ];
 
-  const menuItems = variant === "admin" ? adminMenu : clientMenu;
+  const menuItems = isAdmin ? adminMenu : clientMenu;
+
+  // Define a rota de acordo com o layout
+  const accountPath = isAdmin ? "/admin/account" : "/account";
 
   function closeSidebar() {
     setSidebarOpen(false);
@@ -86,9 +91,7 @@ function Sidebar({ variant = "client", children, footer }) {
               <strong>Viferro Catalog</strong>
 
               <span>
-                {variant === "admin"
-                  ? "Painel administrativo"
-                  : "Área do cliente"}
+                {isAdmin ? "Painel administrativo" : "Área do cliente"}
               </span>
             </div>
           </div>
@@ -106,7 +109,7 @@ function Sidebar({ variant = "client", children, footer }) {
         {/* NAVEGAÇÃO */}
         <div className={styles.sidebarContent}>
           <span className={styles.sectionLabel}>
-            {variant === "admin" ? "GERENCIAMENTO" : "NAVEGAÇÃO"}
+            {isAdmin ? "GERENCIAMENTO" : "NAVEGAÇÃO"}
           </span>
 
           <nav className={styles.navigation}>
@@ -126,7 +129,6 @@ function Sidebar({ variant = "client", children, footer }) {
                   }
                 >
                   <Icon size={19} strokeWidth={1.8} />
-
                   <span>{item.label}</span>
                 </NavLink>
               );
@@ -134,7 +136,7 @@ function Sidebar({ variant = "client", children, footer }) {
           </nav>
 
           {/* NOVO PRODUTO */}
-          {variant === "admin" && (
+          {isAdmin && (
             <div className={styles.sidebarActions}>
               <Link
                 to="/admin/products?new=1"
@@ -150,7 +152,7 @@ function Sidebar({ variant = "client", children, footer }) {
 
         {/* RODAPÉ */}
         <div className={styles.sidebarFooter}>
-          {variant === "admin" && (
+          {isAdmin && (
             <Link
               to="/contracts"
               className={styles.footerLink}
@@ -161,8 +163,9 @@ function Sidebar({ variant = "client", children, footer }) {
             </Link>
           )}
 
+          {/* MINHA CONTA */}
           <NavLink
-            to="/account"
+            to={accountPath}
             end
             className={({ isActive }) =>
               `${styles.footerLink} ${isActive ? styles.footerLinkActive : ""}`
