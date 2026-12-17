@@ -29,26 +29,6 @@ const normalizeCode = (value) => {
   return String(value ?? "").trim();
 };
 
-// NORMALIZAR VALOR
-const normalizeValue = (value) => {
-  if (typeof value === "number") {
-    return value.toFixed(2);
-  }
-
-  let normalized = String(value ?? "").trim();
-
-  if (normalized.includes(",")) {
-    normalized = normalized.replace(/\./g, "").replace(",", ".");
-  }
-
-  return normalized;
-};
-
-// VALIDAR VALOR
-const isValidValue = (value) => {
-  return /^\d{1,13}(\.\d{1,2})?$/.test(value);
-};
-
 // VALIDAR CONTRATO
 const validateContract = async (id_contract) => {
   const contract = await findContractForImport(id_contract);
@@ -86,11 +66,10 @@ const readExcelFile = async (buffer) => {
   });
 
   const codeColumn = headers["cod_vale_product"];
-  const valueColumn = headers["value_product"];
 
-  if (!codeColumn || !valueColumn) {
+  if (!codeColumn) {
     throw new AppError(
-      "A planilha precisa conter as colunas cod_vale_product e value_product",
+      "A planilha precisa conter a coluna cod_vale_product",
       400,
     );
   }
@@ -101,14 +80,12 @@ const readExcelFile = async (buffer) => {
     if (rowNumber === 1) return;
 
     const code = normalizeCode(row.getCell(codeColumn).text);
-    const value = normalizeValue(row.getCell(valueColumn).value);
 
-    if (!code && !value) return;
+    if (!code) return;
 
     rows.push({
       row: rowNumber,
       cod_vale_product: code,
-      value_product: value,
     });
   });
 
@@ -132,7 +109,7 @@ const validateRows = async (client, id_contract, rows) => {
     ...new Set(rows.map((item) => item.cod_vale_product).filter(Boolean)),
   ];
 
-  const products = await findProductsByCodes(client, codes);
+  const products = codes.length ? await findProductsByCodes(client, codes) : [];
 
   const productsByCode = new Map(
     products.map((product) => [product.cod_vale_product, product]),
@@ -166,10 +143,6 @@ const validateRows = async (client, id_contract, rows) => {
       errors.push("Código Vale não informado");
     }
 
-    if (!isValidValue(item.value_product)) {
-      errors.push("Valor inválido");
-    }
-
     if (item.cod_vale_product && codeCounts.get(item.cod_vale_product) > 1) {
       errors.push("Código duplicado na planilha");
     }
@@ -200,7 +173,7 @@ const validateRows = async (client, id_contract, rows) => {
       row: item.row,
       cod_vale_product: item.cod_vale_product,
       name_product: product?.name_product || null,
-      value_product: item.value_product,
+      value_product: "0.00",
       id_product: product?.id_product || null,
       valid: errors.length === 0,
       errors,
@@ -254,10 +227,11 @@ const confirmContractProductImport = async (id_contract, items, user) => {
     throw new AppError("Limite de 1000 produtos por importação", 400);
   }
 
+  // Considerar somente os códigos enviados.
+  // Qualquer value_product enviado pelo cliente é ignorado.
   const rows = items.map((item, index) => ({
     row: index + 2,
     cod_vale_product: normalizeCode(item.cod_vale_product),
-    value_product: normalizeValue(item.value_product),
   }));
 
   const client = await pool.connect();
@@ -291,7 +265,6 @@ const confirmContractProductImport = async (id_contract, items, user) => {
 
     const productsToInsert = validatedRows.map((item) => ({
       id_product: item.id_product,
-      value_product: item.value_product,
     }));
 
     const inserted = await bulkCreateContractProducts(

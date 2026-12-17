@@ -1,7 +1,17 @@
 import pool from "../config/database.js";
+import AppError from "../utils/AppError.js";
 
-// BUSCAR EMPRESA PELO DOMÍNIO DO EMAIL
+const handleDatabaseError = (error, message) => {
+  if (error.code === "23505") {
+    throw new AppError(message, 409);
+  }
+
+  throw error;
+};
+
 const findCompanyByDomain = async (domain) => {
+  const normalizedDomain = domain.trim().toLowerCase();
+
   const result = await pool.query(
     `SELECT
         c.id_company,
@@ -15,13 +25,12 @@ const findCompanyByDomain = async (domain) => {
      WHERE cd.domain = $1
        AND cd.active_domain = TRUE
        AND c.active_company = TRUE`,
-    [domain],
+    [normalizedDomain],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// LISTAR EMPRESAS
 const findAllCompanies = async () => {
   const result = await pool.query(
     `SELECT
@@ -37,7 +46,6 @@ const findAllCompanies = async () => {
   return result.rows;
 };
 
-// BUSCAR EMPRESA POR ID
 const findCompanyById = async (id_company) => {
   const result = await pool.query(
     `SELECT
@@ -51,88 +59,101 @@ const findCompanyById = async (id_company) => {
     [id_company],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// BUSCAR EMPRESA PELO NOME
 const findCompanyByName = async (name_company, id_company = null) => {
   const result = await pool.query(
     `SELECT
         id_company,
         name_company
      FROM companies
-     WHERE LOWER(name_company) = LOWER($1)
-       AND ($2::INTEGER IS NULL OR id_company <> $2)`,
+     WHERE LOWER(TRIM(name_company)) = LOWER(TRIM($1))
+       AND ($2::INTEGER IS NULL OR id_company <> $2)
+     LIMIT 1`,
     [name_company, id_company],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// CADASTRAR EMPRESA
 const createCompany = async (name_company) => {
-  const result = await pool.query(
-    `INSERT INTO companies (
-        name_company
-     )
-     VALUES ($1)
-     RETURNING
-        id_company,
-        name_company,
-        active_company,
-        created_at,
-        updated_at`,
-    [name_company],
-  );
+  try {
+    const result = await pool.query(
+      `INSERT INTO companies (
+          name_company
+       )
+       VALUES ($1)
+       RETURNING
+          id_company,
+          name_company,
+          active_company,
+          created_at,
+          updated_at`,
+      [name_company],
+    );
 
-  return result.rows[0];
+    return result.rows[0];
+  } catch (error) {
+    handleDatabaseError(error, "Já existe uma empresa com esse nome");
+  }
 };
 
-// ATUALIZAR EMPRESA
 const updateCompany = async (id_company, name_company) => {
-  const result = await pool.query(
-    `UPDATE companies
-     SET name_company = $1
-     WHERE id_company = $2
-     RETURNING
-        id_company,
-        name_company,
-        active_company,
-        created_at,
-        updated_at`,
-    [name_company, id_company],
-  );
+  try {
+    const result = await pool.query(
+      `UPDATE companies
+       SET name_company = $1
+       WHERE id_company = $2
+       RETURNING
+          id_company,
+          name_company,
+          active_company,
+          created_at,
+          updated_at`,
+      [name_company, id_company],
+    );
 
-  return result.rows[0];
+    return result.rows[0] || null;
+  } catch (error) {
+    handleDatabaseError(error, "Já existe outra empresa com esse nome");
+  }
 };
 
-// ATIVAR EMPRESA
 const activateCompany = async (id_company) => {
   const result = await pool.query(
     `UPDATE companies
      SET active_company = TRUE
      WHERE id_company = $1
-     RETURNING *`,
+     RETURNING
+        id_company,
+        name_company,
+        active_company,
+        created_at,
+        updated_at`,
     [id_company],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// DESATIVAR EMPRESA
 const deactivateCompany = async (id_company) => {
   const result = await pool.query(
     `UPDATE companies
      SET active_company = FALSE
      WHERE id_company = $1
-     RETURNING *`,
+     RETURNING
+        id_company,
+        name_company,
+        active_company,
+        created_at,
+        updated_at`,
     [id_company],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// LISTAR DOMÍNIOS DE UMA EMPRESA
 const findCompanyDomains = async (id_company) => {
   const result = await pool.query(
     `SELECT
@@ -151,7 +172,6 @@ const findCompanyDomains = async (id_company) => {
   return result.rows;
 };
 
-// BUSCAR DOMÍNIO POR ID
 const findCompanyDomainById = async (id_company_domain) => {
   const result = await pool.query(
     `SELECT
@@ -166,11 +186,12 @@ const findCompanyDomainById = async (id_company_domain) => {
     [id_company_domain],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// BUSCAR DOMÍNIO PELO VALOR
 const findCompanyDomainByValue = async (domain) => {
+  const normalizedDomain = domain.trim().toLowerCase();
+
   const result = await pool.query(
     `SELECT
         id_company_domain,
@@ -178,55 +199,167 @@ const findCompanyDomainByValue = async (domain) => {
         domain,
         active_domain
      FROM company_domains
-     WHERE domain = $1`,
-    [domain],
+     WHERE domain = $1
+     LIMIT 1`,
+    [normalizedDomain],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// CADASTRAR DOMÍNIO
 const createCompanyDomain = async (id_company, domain) => {
-  const result = await pool.query(
-    `INSERT INTO company_domains (
-        id_company,
-        domain
-     )
-     VALUES ($1, $2)
-     RETURNING *`,
-    [id_company, domain],
-  );
+  const client = await pool.connect();
 
-  return result.rows[0];
+  try {
+    await client.query("BEGIN");
+
+    // Bloqueia a empresa enquanto valida e cadastra o domínio.
+    // Isso serializa a operação com uma eventual desativação.
+    const companyResult = await client.query(
+      `SELECT
+          id_company,
+          active_company
+       FROM companies
+       WHERE id_company = $1
+       FOR UPDATE`,
+      [id_company],
+    );
+
+    const company = companyResult.rows[0];
+
+    if (!company) {
+      throw new AppError("Empresa não encontrada", 404);
+    }
+
+    if (!company.active_company) {
+      throw new AppError(
+        "Não é possível adicionar domínio a uma empresa inativa",
+        400,
+      );
+    }
+
+    const result = await client.query(
+      `INSERT INTO company_domains (
+          id_company,
+          domain
+       )
+       VALUES ($1, $2)
+       RETURNING
+          id_company_domain,
+          id_company,
+          domain,
+          active_domain,
+          created_at,
+          updated_at`,
+      [id_company, domain],
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    if (error.code === "23505") {
+      throw new AppError("Esse domínio já está cadastrado", 409);
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
-// ATIVAR DOMÍNIO
 const activateCompanyDomain = async (id_company_domain) => {
-  const result = await pool.query(
-    `UPDATE company_domains
-     SET active_domain = TRUE
-     WHERE id_company_domain = $1
-     RETURNING *`,
-    [id_company_domain],
-  );
+  const client = await pool.connect();
 
-  return result.rows[0];
+  try {
+    await client.query("BEGIN");
+
+    // Descobre a empresa vinculada ao domínio.
+    const domainResult = await client.query(
+      `SELECT
+          id_company_domain,
+          id_company
+       FROM company_domains
+       WHERE id_company_domain = $1`,
+      [id_company_domain],
+    );
+
+    const domain = domainResult.rows[0];
+
+    if (!domain) {
+      throw new AppError("Domínio não encontrado", 404);
+    }
+
+    // Bloqueia a empresa para impedir ativação simultânea
+    // com uma operação de desativação da mesma empresa.
+    const companyResult = await client.query(
+      `SELECT
+          id_company,
+          active_company
+       FROM companies
+       WHERE id_company = $1
+       FOR UPDATE`,
+      [domain.id_company],
+    );
+
+    const company = companyResult.rows[0];
+
+    if (!company) {
+      throw new AppError("Empresa não encontrada", 404);
+    }
+
+    if (!company.active_company) {
+      throw new AppError(
+        "Não é possível ativar domínio de uma empresa inativa",
+        400,
+      );
+    }
+
+    const result = await client.query(
+      `UPDATE company_domains
+       SET active_domain = TRUE
+       WHERE id_company_domain = $1
+       RETURNING
+          id_company_domain,
+          id_company,
+          domain,
+          active_domain,
+          created_at,
+          updated_at`,
+      [id_company_domain],
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0] || null;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
-// DESATIVAR DOMÍNIO
 const deactivateCompanyDomain = async (id_company_domain) => {
   const result = await pool.query(
     `UPDATE company_domains
      SET active_domain = FALSE
      WHERE id_company_domain = $1
-     RETURNING *`,
+     RETURNING
+        id_company_domain,
+        id_company,
+        domain,
+        active_domain,
+        created_at,
+        updated_at`,
     [id_company_domain],
   );
 
-  return result.rows[0];
+  return result.rows[0] || null;
 };
 
-// EXPORTAÇÕES
 export {
   findCompanyByDomain,
   findAllCompanies,

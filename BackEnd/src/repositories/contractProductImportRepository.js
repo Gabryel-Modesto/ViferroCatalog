@@ -56,10 +56,9 @@ const findContractForImportTransaction = async (client, id_contract) => {
   return result.rows[0];
 };
 
-// INSERIR TODOS OS PRODUTOS
+// INSERIR TODOS OS PRODUTOS COM VALOR ZERO
 const bulkCreateContractProducts = async (client, id_contract, items) => {
   const productIds = items.map((item) => item.id_product);
-  const values = items.map((item) => item.value_product);
 
   const result = await client.query(
     `INSERT INTO contract_products (
@@ -73,14 +72,11 @@ const bulkCreateContractProducts = async (client, id_contract, items) => {
     SELECT
       $1,
       imported.id_product,
-      imported.value_product,
+      0,
       TRUE,
       CURRENT_TIMESTAMP,
       CURRENT_TIMESTAMP
-    FROM UNNEST(
-      $2::integer[],
-      $3::numeric[]
-    ) AS imported(id_product, value_product)
+    FROM UNNEST($2::integer[]) AS imported(id_product)
     RETURNING
       id_contract_product,
       id_contract,
@@ -89,7 +85,7 @@ const bulkCreateContractProducts = async (client, id_contract, items) => {
       active_contract_product,
       created_at,
       updated_at`,
-    [id_contract, productIds, values],
+    [id_contract, productIds],
   );
 
   return result.rows;

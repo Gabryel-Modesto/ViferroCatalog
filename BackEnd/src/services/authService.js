@@ -22,22 +22,19 @@ const login = async (email_user, password_user) => {
 
   const normalizedEmail = email_user.trim().toLowerCase();
 
-  // Buscar usuário com hash exclusivo para autenticação
+  // Buscar usuário para autenticação
   const user = await findUserByEmailForAuth(normalizedEmail);
 
+  // Evitar revelar se o e-mail está cadastrado
   if (!user) {
     throw new AppError("E-mail ou senha inválidos", 401);
-  }
-
-  // Verificar se o usuário está ativo
-  if (!user.active_user) {
-    throw new AppError("Usuário desativado", 403);
   }
 
   // Comparar senha com hash armazenado
   const passwordMatch = await bcrypt.compare(password_user, user.password_user);
 
-  if (!passwordMatch) {
+  // Credenciais inválidas ou usuário desativado
+  if (!passwordMatch || !user.active_user) {
     throw new AppError("E-mail ou senha inválidos", 401);
   }
 
@@ -49,6 +46,7 @@ const login = async (email_user, password_user) => {
     process.env.JWT_SECRET,
     {
       expiresIn: "8h",
+      algorithm: "HS256",
     },
   );
 

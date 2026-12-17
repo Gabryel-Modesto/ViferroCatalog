@@ -28,33 +28,11 @@ const validateId = (value, fieldName) => {
   return id;
 };
 
-const validateProductValue = (value_product) => {
-  if (typeof value_product !== "number" && typeof value_product !== "string") {
-    throw new AppError("O preço do produto é obrigatório", 400);
-  }
-
-  const normalizedValue = String(value_product).trim();
-
-  const priceRegex = /^\d{1,13}(\.\d{1,2})?$/;
-
-  if (!priceRegex.test(normalizedValue)) {
-    throw new AppError(
-      "O preço deve ser positivo ou zero, com até 13 dígitos inteiros e 2 casas decimais",
-      400,
-    );
-  }
-
-  return normalizedValue;
-};
-
 const validateContractAccess = async (id_contract, user) => {
   validateAuthenticatedUser(user);
 
   const contractId = validateId(id_contract, "ID do contrato");
 
-  // IMPORTANTE:
-  // O terceiro parâmetro espera o ID DO USUÁRIO,
-  // e não o ID da empresa.
   const contract = await findContractById(
     contractId,
     user.role_user,
@@ -92,7 +70,7 @@ const validateAssociation = async (id_contract_product, id_contract, user) => {
 const getContractProducts = async (id_contract, user) => {
   const contract = await validateContractAccess(id_contract, user);
 
-  return await findAllByContract(contract.id_contract, user.role_user);
+  return findAllByContract(contract.id_contract, user.role_user);
 };
 
 const getContractProductById = async (
@@ -100,13 +78,11 @@ const getContractProductById = async (
   id_contract_product,
   user,
 ) => {
-  return await validateAssociation(id_contract_product, id_contract, user);
+  return validateAssociation(id_contract_product, id_contract, user);
 };
 
 const addProductToContract = async (id_contract, data, user) => {
   validateManagementUser(user);
-
-  const { id_product } = data;
 
   const contract = await validateContractAccess(id_contract, user);
 
@@ -117,7 +93,7 @@ const addProductToContract = async (id_contract, data, user) => {
     );
   }
 
-  const productId = validateId(id_product, "ID do produto");
+  const productId = validateId(data?.id_product, "ID do produto");
 
   const product = await findProductById(productId, user.role_user);
 
@@ -145,33 +121,19 @@ const addProductToContract = async (id_contract, data, user) => {
     throw new AppError("Este produto já está associado a este contrato", 409);
   }
 
-  // A associação manual utiliza o valor padrão definido
-  // no repository. A importação Excel permanece independente.
-  return await create(contract.id_contract, productId);
+  // O repository define value_product = 0.
+  return create(contract.id_contract, productId);
 };
 
-const updateContractProduct = async (
-  id_contract,
-  id_contract_product,
-  data,
-  user,
-) => {
-  validateManagementUser(user);
+// A alteração manual de valor foi desabilitada.
+// O valor deve permanecer zero conforme a regra de negócio.
+// A função permanece exportada temporariamente para manter
+// compatibilidade com o controller existente.
 
-  const { value_product } = data;
-
-  const productValue = validateProductValue(value_product);
-
-  const association = await validateAssociation(
-    id_contract_product,
-    id_contract,
-    user,
-  );
-
-  return await updateValue(
-    productValue,
-    association.id_contract_product,
-    association.id_contract,
+const updateContractProduct = async () => {
+  throw new AppError(
+    "A alteração manual do valor do produto está desabilitada",
+    403,
   );
 };
 
@@ -208,10 +170,7 @@ const activateContractProduct = async (
     );
   }
 
-  return await activate(
-    association.id_contract_product,
-    association.id_contract,
-  );
+  return activate(association.id_contract_product, association.id_contract);
 };
 
 const deactivateContractProduct = async (
@@ -231,10 +190,7 @@ const deactivateContractProduct = async (
     throw new AppError("Esta associação já está inativa", 400);
   }
 
-  return await deactivate(
-    association.id_contract_product,
-    association.id_contract,
-  );
+  return deactivate(association.id_contract_product, association.id_contract);
 };
 
 export {

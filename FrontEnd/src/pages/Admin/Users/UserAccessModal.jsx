@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+
 import {
   X,
   Save,
@@ -9,6 +10,8 @@ import {
   AlertCircle,
   CheckSquare,
   Square,
+  CheckCircle2,
+  Ban,
 } from "lucide-react";
 
 import api from "../../../services/api";
@@ -43,6 +46,7 @@ function UserAccessModal({ user, onClose, onSuccess }) {
 
   const itemId = isSeller ? "id_company" : "id_contract";
 
+  // CARREGAR PERMISSÕES
   const loadAccess = useCallback(async () => {
     if (!user?.id_user || (!isSeller && !isUser)) {
       setError("Perfil de usuário inválido para gerenciamento de permissões.");
@@ -67,17 +71,45 @@ function UserAccessModal({ user, onClose, onSuccess }) {
         api.get(assignedEndpoint),
       ]);
 
-      const availableItems = availableResponse.data?.data || [];
-      const assignedItems = assignedResponse.data?.data || [];
+      const availableItems = Array.isArray(availableResponse.data?.data)
+        ? availableResponse.data.data
+        : [];
 
-      setItems(Array.isArray(availableItems) ? availableItems : []);
+      const assignedItems = Array.isArray(assignedResponse.data?.data)
+        ? assignedResponse.data.data
+        : [];
 
-      setSelectedIds(
-        Array.isArray(assignedItems)
-          ? assignedItems.map((item) => Number(item[itemId]))
-          : [],
+      // IDs que podem receber uma nova permissão.
+      const availableIds = new Set(
+        availableItems.map((item) => Number(item[itemId])),
       );
+
+      // Registros ativos disponíveis para atribuição.
+      const normalizedAvailableItems = availableItems.map((item) => ({
+        ...item,
+        _isAvailable: true,
+      }));
+
+      // Permissões antigas que não aparecem na lista de disponíveis.
+      // São exibidas, mas não podem ser alteradas pela interface.
+      const inactiveAssignedItems = assignedItems
+        .filter((item) => !availableIds.has(Number(item[itemId])))
+        .map((item) => ({
+          ...item,
+          _isAvailable: false,
+        }));
+
+      setItems([...normalizedAvailableItems, ...inactiveAssignedItems]);
+
+      // Somente registros ativos entram na seleção editável.
+      // Os vínculos inativos permanecem preservados no backend.
+      const activeAssignedIds = assignedItems
+        .map((item) => Number(item[itemId]))
+        .filter((id) => availableIds.has(id));
+
+      setSelectedIds([...new Set(activeAssignedIds)]);
     } catch (err) {
+      console.error("Erro ao carregar permissões:", err);
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
@@ -88,6 +120,7 @@ function UserAccessModal({ user, onClose, onSuccess }) {
     loadAccess();
   }, [loadAccess]);
 
+  // FILTRAR EMPRESAS OU CONTRATOS
   const filteredItems = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
 
@@ -104,44 +137,68 @@ function UserAccessModal({ user, onClose, onSuccess }) {
       return (
         item.name_contract?.toLowerCase().includes(normalizedSearch) ||
         item.name_company?.toLowerCase().includes(normalizedSearch) ||
-        String(item.number_contract || "").includes(normalizedSearch) ||
+        String(item.number_contract || "")
+          .toLowerCase()
+          .includes(normalizedSearch) ||
         String(item.id_contract).includes(normalizedSearch)
       );
     });
   }, [items, search, isSeller]);
 
-  const allFilteredSelected =
-    filteredItems.length > 0 &&
-    filteredItems.every((item) => selectedIds.includes(Number(item[itemId])));
+  // SOMENTE REGISTROS ATIVOS PODEM SER SELECIONADOS
+  const selectableFilteredItems = useMemo(
+    () => filteredItems.filter((item) => item._isAvailable),
+    [filteredItems],
+  );
 
-  function toggleItem(id) {
-    const numericId = Number(id);
+  const allFilteredSelected =
+    selectableFilteredItems.length > 0 &&
+    selectableFilteredItems.every((item) =>
+      selectedIds.includes(Number(item[itemId])),
+    );
+
+  const inactiveItemsCount = items.filter((item) => !item._isAvailable).length;
+
+  const availableItemsCount = items.filter((item) => item._isAvailable).length;
+
+  // SELECIONAR OU DESMARCAR UM ITEM
+  function toggleItem(item) {
+    if (!item._isAvailable) return;
+
+    const numericId = Number(item[itemId]);
 
     setSelectedIds((previous) =>
       previous.includes(numericId)
-        ? previous.filter((itemId) => itemId !== numericId)
+        ? previous.filter((selectedId) => selectedId !== numericId)
         : [...previous, numericId],
     );
   }
 
+  // SELECIONAR OU DESMARCAR TODOS OS ITENS EXIBIDOS
   function toggleAllFiltered() {
-    const filteredIds = filteredItems.map((item) => Number(item[itemId]));
+    const filteredIds = selectableFilteredItems.map((item) =>
+      Number(item[itemId]),
+    );
 
     if (allFilteredSelected) {
       setSelectedIds((previous) =>
         previous.filter((id) => !filteredIds.includes(id)),
       );
+
       return;
     }
 
     setSelectedIds((previous) => [...new Set([...previous, ...filteredIds])]);
   }
 
+  // SALVAR PERMISSÕES
   async function handleSave() {
     try {
       setSaving(true);
       setError("");
 
+      // O backend altera somente os vínculos ativos.
+      // As permissões antigas de registros inativos são preservadas.
       if (isSeller) {
         await api.put(`/api/access/sellers/${user.id_user}/companies`, {
           companyIds: selectedIds,
@@ -158,6 +215,7 @@ function UserAccessModal({ user, onClose, onSuccess }) {
           : "Permissões de contratos atualizadas com sucesso.",
       );
     } catch (err) {
+      console.error("Erro ao salvar permissões:", err);
       setError(getErrorMessage(err));
     } finally {
       setSaving(false);
@@ -175,6 +233,7 @@ function UserAccessModal({ user, onClose, onSuccess }) {
         aria-labelledby="access-modal-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
+        {/* CABEÇALHO */}
         <header className={styles.header}>
           <div className={styles.headingIcon}>
             {isSeller ? <Building2 size={21} /> : <FileText size={21} />}
@@ -196,11 +255,13 @@ function UserAccessModal({ user, onClose, onSuccess }) {
           </button>
         </header>
 
+        {/* USUÁRIO SELECIONADO */}
         <div className={styles.userInfo}>
           <strong>{user.name_user}</strong>
           <span>{user.email_user}</span>
         </div>
 
+        {/* CONTEÚDO */}
         <div className={styles.content}>
           {error && (
             <div className={styles.errorMessage}>
@@ -209,13 +270,36 @@ function UserAccessModal({ user, onClose, onSuccess }) {
             </div>
           )}
 
+          {/* AVISO SOBRE PERMISSÕES INATIVAS */}
+          {!loading && inactiveItemsCount > 0 && (
+            <div className={styles.inactiveNotice}>
+              <AlertCircle size={18} />
+
+              <div>
+                <strong>
+                  {inactiveItemsCount} permissão(ões) vinculada(s) a registros
+                  inativos
+                </strong>
+
+                <span>
+                  Esses registros não podem receber novas permissões. As
+                  permissões antigas serão preservadas e não poderão ser
+                  alteradas enquanto estiverem inativos.
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* RESUMO DAS SELEÇÕES */}
           <div className={styles.selectionHeader}>
             <div>
               <strong>
                 {isSeller ? "Empresas disponíveis" : "Contratos disponíveis"}
               </strong>
+
               <span>
-                {selectedIds.length} selecionado(s) de {items.length}
+                {selectedIds.length} selecionado(s) de {availableItemsCount}{" "}
+                disponível(is)
               </span>
             </div>
 
@@ -223,19 +307,21 @@ function UserAccessModal({ user, onClose, onSuccess }) {
               type="button"
               className={styles.selectAllButton}
               onClick={toggleAllFiltered}
-              disabled={loading || filteredItems.length === 0}
+              disabled={loading || selectableFilteredItems.length === 0}
             >
               {allFilteredSelected ? (
                 <CheckSquare size={16} />
               ) : (
                 <Square size={16} />
               )}
+
               {allFilteredSelected
                 ? "Desmarcar exibidos"
                 : "Selecionar exibidos"}
             </button>
           </div>
 
+          {/* BUSCA */}
           <div className={styles.searchBox}>
             <Search size={17} />
 
@@ -251,6 +337,7 @@ function UserAccessModal({ user, onClose, onSuccess }) {
             />
           </div>
 
+          {/* LISTAGEM */}
           {loading ? (
             <div className={styles.loadingState}>
               <RefreshCw className={styles.spinning} size={23} />
@@ -259,7 +346,9 @@ function UserAccessModal({ user, onClose, onSuccess }) {
           ) : items.length === 0 ? (
             <div className={styles.emptyState}>
               <AlertCircle size={25} />
+
               <strong>Nenhum registro disponível</strong>
+
               <span>
                 {isSeller
                   ? "Não existem empresas ativas para atribuir."
@@ -269,30 +358,39 @@ function UserAccessModal({ user, onClose, onSuccess }) {
           ) : filteredItems.length === 0 ? (
             <div className={styles.emptyState}>
               <Search size={25} />
+
               <strong>Nenhum resultado encontrado</strong>
+
               <span>Tente pesquisar com outro termo.</span>
             </div>
           ) : (
             <div className={styles.itemsList}>
               {filteredItems.map((item) => {
                 const id = Number(item[itemId]);
+                const isAvailable = item._isAvailable;
                 const checked = selectedIds.includes(id);
 
                 return (
                   <label
                     key={id}
-                    className={`${styles.item} ${
-                      checked ? styles.itemSelected : ""
-                    }`}
+                    className={[
+                      styles.item,
+                      checked ? styles.itemSelected : "",
+                      !isAvailable ? styles.itemUnavailable : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() => toggleItem(id)}
+                      disabled={!isAvailable || saving}
+                      onChange={() => toggleItem(item)}
                     />
 
                     <span className={styles.checkboxVisual}>
                       {checked && <CheckSquare size={17} />}
+                      {!isAvailable && <Ban size={15} />}
                     </span>
 
                     <span className={styles.itemInfo}>
@@ -304,6 +402,7 @@ function UserAccessModal({ user, onClose, onSuccess }) {
                       ) : (
                         <>
                           <strong>{item.name_contract}</strong>
+
                           <small>
                             {item.number_contract
                               ? `Contrato ${item.number_contract}`
@@ -314,6 +413,26 @@ function UserAccessModal({ user, onClose, onSuccess }) {
                         </>
                       )}
                     </span>
+
+                    <span
+                      className={`${styles.statusBadge} ${
+                        isAvailable
+                          ? styles.statusActive
+                          : styles.statusInactive
+                      }`}
+                    >
+                      {isAvailable ? (
+                        <>
+                          <CheckCircle2 size={12} />
+                          Ativo
+                        </>
+                      ) : (
+                        <>
+                          <AlertCircle size={12} />
+                          Inativo / indisponível
+                        </>
+                      )}
+                    </span>
                   </label>
                 );
               })}
@@ -321,6 +440,7 @@ function UserAccessModal({ user, onClose, onSuccess }) {
           )}
         </div>
 
+        {/* RODAPÉ */}
         <footer className={styles.footer}>
           <button
             type="button"

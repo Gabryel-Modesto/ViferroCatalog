@@ -15,10 +15,7 @@ import {
 } from "../repositories/contractRepository.js";
 
 import { findById as findRegionById } from "../repositories/regionRepository.js";
-
 import { findCompanyById } from "../repositories/companyRepository.js";
-
-// VALIDAÇÕES
 
 const validateContractName = (name_contract) => {
   if (typeof name_contract !== "string" || !name_contract.trim()) {
@@ -31,6 +28,8 @@ const validateContractName = (name_contract) => {
       400,
     );
   }
+
+  return name_contract.trim();
 };
 
 const validateContractNumber = (number_contract) => {
@@ -107,8 +106,6 @@ const validateCompany = async (company_id) => {
   return companyId;
 };
 
-// NORMALIZAÇÃO
-
 const normalizeNumber = (number_contract) => {
   if (number_contract === undefined || number_contract === null) {
     return null;
@@ -128,8 +125,6 @@ const normalizeDescription = (description_contract) => {
 
   return normalized || null;
 };
-
-// CONSULTAS
 
 const getAllContracts = async (user) => {
   validateAuthenticatedUser(user);
@@ -159,8 +154,6 @@ const getContractById = async (id_contract, user) => {
   return contract;
 };
 
-// CRIAÇÃO
-
 const createContractService = async (data, user) => {
   validateManagementUser(user);
 
@@ -172,7 +165,8 @@ const createContractService = async (data, user) => {
     company_id,
   } = data;
 
-  validateContractName(name_contract);
+  const normalizedName = validateContractName(name_contract);
+
   validateContractNumber(number_contract);
   validateDescription(description_contract);
 
@@ -180,7 +174,7 @@ const createContractService = async (data, user) => {
   const companyId = await validateCompany(company_id);
 
   return await createContract(
-    name_contract.trim(),
+    normalizedName,
     normalizeNumber(number_contract),
     normalizeDescription(description_contract),
     regionId,
@@ -188,22 +182,8 @@ const createContractService = async (data, user) => {
   );
 };
 
-// ATUALIZAÇÃO
-
 const updateContractService = async (data, id_contract, user) => {
   validateManagementUser(user);
-
-  const {
-    name_contract,
-    number_contract,
-    description_contract,
-    id_region,
-    company_id,
-  } = data;
-
-  validateContractName(name_contract);
-  validateContractNumber(number_contract);
-  validateDescription(description_contract);
 
   const contractId = Number(id_contract);
 
@@ -211,7 +191,6 @@ const updateContractService = async (data, id_contract, user) => {
     throw new AppError("ID do contrato inválido", 400);
   }
 
-  // Verifica se o contrato existe.
   const existingContract = await findContractById(
     contractId,
     user.role_user,
@@ -222,26 +201,62 @@ const updateContractService = async (data, id_contract, user) => {
     throw new AppError("Contrato não encontrado", 404);
   }
 
-  const regionId = await validateRegion(id_region);
+  const {
+    name_contract,
+    number_contract,
+    description_contract,
+    id_region,
+    company_id,
+  } = data;
+
+  const normalizedName =
+    name_contract === undefined
+      ? existingContract.name_contract
+      : validateContractName(name_contract);
+
+  validateContractNumber(number_contract);
+  validateDescription(description_contract);
+
+  const normalizedNumber =
+    number_contract === undefined
+      ? existingContract.number_contract
+      : normalizeNumber(number_contract);
+
+  const normalizedDescription =
+    description_contract === undefined
+      ? existingContract.description_contract
+      : normalizeDescription(description_contract);
+
+  const regionId =
+    id_region === undefined
+      ? existingContract.id_region
+      : await validateRegion(id_region);
 
   const companyId =
     company_id === undefined
-      ? existingContract.company_id
+      ? Number(existingContract.company_id)
       : await validateCompany(company_id);
 
-  return await updateContract(
-    name_contract.trim(),
-    normalizeNumber(number_contract),
-    normalizeDescription(description_contract),
+  const updatedContract = await updateContract(
+    normalizedName,
+    normalizedNumber,
+    normalizedDescription,
     regionId,
     companyId,
     contractId,
     user.role_user,
     user.company_id,
   );
-};
 
-// ATIVAÇÃO
+  if (!updatedContract) {
+    throw new AppError(
+      "Não foi possível atualizar o contrato. Verifique a empresa vinculada.",
+      400,
+    );
+  }
+
+  return updatedContract;
+};
 
 const activateContractService = async (id_contract, user) => {
   validateManagementUser(user);
@@ -266,10 +281,31 @@ const activateContractService = async (id_contract, user) => {
     throw new AppError("Este contrato já está ativo", 400);
   }
 
-  return await activateContract(contractId, user.role_user, user.company_id);
-};
+  const company = await findCompanyById(contract.company_id);
 
-// DESATIVAÇÃO
+  if (!company) {
+    throw new AppError("Empresa não encontrada", 404);
+  }
+
+  if (!company.active_company) {
+    throw new AppError(
+      "Não é possível ativar um contrato vinculado a uma empresa inativa",
+      400,
+    );
+  }
+
+  const activatedContract = await activateContract(
+    contractId,
+    user.role_user,
+    user.company_id,
+  );
+
+  if (!activatedContract) {
+    throw new AppError("Não foi possível ativar o contrato", 400);
+  }
+
+  return activatedContract;
+};
 
 const deactivateContractService = async (id_contract, user) => {
   validateManagementUser(user);
@@ -294,7 +330,17 @@ const deactivateContractService = async (id_contract, user) => {
     throw new AppError("Este contrato já está inativo", 400);
   }
 
-  return await deactivateContract(contractId, user.role_user, user.company_id);
+  const deactivatedContract = await deactivateContract(
+    contractId,
+    user.role_user,
+    user.company_id,
+  );
+
+  if (!deactivatedContract) {
+    throw new AppError("Não foi possível desativar o contrato", 400);
+  }
+
+  return deactivatedContract;
 };
 
 export {

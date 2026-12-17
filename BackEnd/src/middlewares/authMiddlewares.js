@@ -13,7 +13,7 @@ const authMiddleware = async (req, res, next) => {
     // Validar formato Bearer
     const parts = authHeader.trim().split(/\s+/);
 
-    if (parts.length !== 2 || parts[0] !== "Bearer") {
+    if (parts.length !== 2 || parts[0] !== "Bearer" || !parts[1]) {
       throw new AppError("Formato de token inválido", 401);
     }
 
@@ -24,11 +24,15 @@ const authMiddleware = async (req, res, next) => {
       throw new Error("JWT_SECRET não configurado");
     }
 
-    // Validar token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Validar token e algoritmo
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
 
+    // Validar conteúdo do token
     if (
       typeof decoded !== "object" ||
+      decoded === null ||
       !Number.isSafeInteger(Number(decoded.id_user)) ||
       Number(decoded.id_user) <= 0
     ) {
@@ -36,17 +40,19 @@ const authMiddleware = async (req, res, next) => {
     }
 
     // Buscar usuário atualizado no banco
-    const user = await findUserById(decoded.id_user);
+    const user = await findUserById(Number(decoded.id_user));
 
     if (!user) {
       throw new AppError("Usuário não encontrado", 401);
     }
 
+    // Bloquear usuários desativados
     if (!user.active_user) {
       throw new AppError("Usuário desativado", 403);
     }
 
     // Disponibilizar dados autenticados
+    // Sempre utilizar os dados atuais do banco
     req.user = {
       id_user: user.id_user,
       name_user: user.name_user,

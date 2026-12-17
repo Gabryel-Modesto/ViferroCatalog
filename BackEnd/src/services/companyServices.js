@@ -17,7 +17,6 @@ import {
 import AppError from "../utils/AppError.js";
 import { validateManagementUser } from "../utils/permissions.js";
 
-// VALIDAR ID
 const validateId = (id) => {
   const parsedId = Number(id);
 
@@ -28,13 +27,8 @@ const validateId = (id) => {
   return parsedId;
 };
 
-// VALIDAR NOME DA EMPRESA
 const validateCompanyName = (name_company) => {
-  if (
-    !name_company ||
-    typeof name_company !== "string" ||
-    !name_company.trim()
-  ) {
+  if (typeof name_company !== "string" || !name_company.trim()) {
     throw new AppError("Nome da empresa é obrigatório", 400);
   }
 
@@ -50,16 +44,15 @@ const validateCompanyName = (name_company) => {
   return normalizedName;
 };
 
-// VALIDAR DOMÍNIO
 const validateDomain = (domain) => {
-  if (!domain || typeof domain !== "string" || !domain.trim()) {
+  if (typeof domain !== "string" || !domain.trim()) {
     throw new AppError("Domínio é obrigatório", 400);
   }
 
   const normalizedDomain = domain.trim().toLowerCase();
 
   const domainRegex =
-    /^(?=.{1,255}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
+    /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
   if (!domainRegex.test(normalizedDomain)) {
     throw new AppError("Domínio inválido", 400);
@@ -68,7 +61,6 @@ const validateDomain = (domain) => {
   return normalizedDomain;
 };
 
-// VALIDAR SE A EMPRESA EXISTE
 const validateCompanyExists = async (id_company) => {
   const companyId = validateId(id_company);
 
@@ -81,14 +73,12 @@ const validateCompanyExists = async (id_company) => {
   return company;
 };
 
-// LISTAR EMPRESAS
 const getAllCompaniesService = async (user) => {
   validateManagementUser(user);
 
-  return await findAllCompanies();
+  return findAllCompanies();
 };
 
-// BUSCAR EMPRESA POR ID
 const getCompanyByIdService = async (id_company, user) => {
   validateManagementUser(user);
 
@@ -97,7 +87,6 @@ const getCompanyByIdService = async (id_company, user) => {
   return company;
 };
 
-// CADASTRAR EMPRESA
 const createCompanyService = async (data, user) => {
   validateManagementUser(user);
 
@@ -109,10 +98,9 @@ const createCompanyService = async (data, user) => {
     throw new AppError("Já existe uma empresa com esse nome", 409);
   }
 
-  return await createCompany(name_company);
+  return createCompany(name_company);
 };
 
-// ATUALIZAR EMPRESA
 const updateCompanyService = async (id_company, data, user) => {
   validateManagementUser(user);
 
@@ -128,10 +116,9 @@ const updateCompanyService = async (id_company, data, user) => {
     throw new AppError("Já existe outra empresa com esse nome", 409);
   }
 
-  return await updateCompany(companyId, name_company);
+  return updateCompany(companyId, name_company);
 };
 
-// ATIVAR EMPRESA
 const activateCompanyService = async (id_company, user) => {
   validateManagementUser(user);
 
@@ -139,10 +126,9 @@ const activateCompanyService = async (id_company, user) => {
 
   await validateCompanyExists(companyId);
 
-  return await activateCompany(companyId);
+  return activateCompany(companyId);
 };
 
-// DESATIVAR EMPRESA
 const deactivateCompanyService = async (id_company, user) => {
   validateManagementUser(user);
 
@@ -150,10 +136,9 @@ const deactivateCompanyService = async (id_company, user) => {
 
   await validateCompanyExists(companyId);
 
-  return await deactivateCompany(companyId);
+  return deactivateCompany(companyId);
 };
 
-// LISTAR DOMÍNIOS DA EMPRESA
 const getCompanyDomainsService = async (id_company, user) => {
   validateManagementUser(user);
 
@@ -161,10 +146,9 @@ const getCompanyDomainsService = async (id_company, user) => {
 
   await validateCompanyExists(companyId);
 
-  return await findCompanyDomains(companyId);
+  return findCompanyDomains(companyId);
 };
 
-// BUSCAR DOMÍNIO POR ID
 const getCompanyDomainByIdService = async (id_company_domain, user) => {
   validateManagementUser(user);
 
@@ -179,7 +163,6 @@ const getCompanyDomainByIdService = async (id_company_domain, user) => {
   return domain;
 };
 
-// CADASTRAR DOMÍNIO
 const createCompanyDomainService = async (id_company, data, user) => {
   validateManagementUser(user);
 
@@ -202,10 +185,9 @@ const createCompanyDomainService = async (id_company, data, user) => {
     throw new AppError("Esse domínio já está cadastrado", 409);
   }
 
-  return await createCompanyDomain(companyId, domain);
+  return createCompanyDomain(companyId, domain);
 };
 
-// ATIVAR DOMÍNIO
 const activateCompanyDomainService = async (id_company_domain, user) => {
   validateManagementUser(user);
 
@@ -226,10 +208,9 @@ const activateCompanyDomainService = async (id_company_domain, user) => {
     );
   }
 
-  return await activateCompanyDomain(domainId);
+  return activateCompanyDomain(domainId);
 };
 
-// DESATIVAR DOMÍNIO
 const deactivateCompanyDomainService = async (id_company_domain, user) => {
   validateManagementUser(user);
 
@@ -241,7 +222,7 @@ const deactivateCompanyDomainService = async (id_company_domain, user) => {
     throw new AppError("Domínio não encontrado", 404);
   }
 
-  return await deactivateCompanyDomain(domainId);
+  return deactivateCompanyDomain(domainId);
 };
 
 export {

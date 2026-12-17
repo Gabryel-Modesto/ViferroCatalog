@@ -44,10 +44,14 @@ const replaceSellerCompanyAccess = async (id_user, companyIds, granted_by) => {
   try {
     await client.query("BEGIN");
 
-    // Remove as atribuições anteriores.
+    // Remove somente os vínculos com empresas ativas.
+    // Os vínculos com empresas inativas são preservados.
     await client.query(
-      `DELETE FROM seller_company_access
-       WHERE id_user = $1`,
+      `DELETE FROM seller_company_access sca
+       USING companies c
+       WHERE sca.id_company = c.id_company
+         AND sca.id_user = $1
+         AND c.active_company = TRUE`,
       [id_user],
     );
 
@@ -64,6 +68,9 @@ const replaceSellerCompanyAccess = async (id_user, companyIds, granted_by) => {
           selected.id_company,
           $3
         FROM UNNEST($2::INTEGER[]) AS selected(id_company)
+        INNER JOIN companies c
+          ON c.id_company = selected.id_company
+         AND c.active_company = TRUE
         ON CONFLICT (id_user, id_company) DO NOTHING`,
         [id_user, companyIds, granted_by],
       );
@@ -71,7 +78,7 @@ const replaceSellerCompanyAccess = async (id_user, companyIds, granted_by) => {
 
     await client.query("COMMIT");
 
-    // Retorna as permissões atualizadas.
+    // Retorna todas as permissões, inclusive as inativas preservadas.
     const result = await client.query(
       `SELECT
         sca.id_access,
@@ -111,7 +118,8 @@ const findUserContractAccess = async (id_user) => {
       c.number_contract,
       c.company_id,
       co.name_company,
-      c.active_contract
+      c.active_contract,
+      co.active_company
      FROM contract_user_access cua
      INNER JOIN contracts c
        ON c.id_contract = cua.id_contract
@@ -134,7 +142,8 @@ const findAllActiveContractsForAccess = async () => {
       c.number_contract,
       c.company_id,
       co.name_company,
-      c.active_contract
+      c.active_contract,
+      co.active_company
      FROM contracts c
      INNER JOIN companies co
        ON co.id_company = c.company_id
@@ -153,14 +162,21 @@ const replaceUserContractAccess = async (id_user, contractIds, granted_by) => {
   try {
     await client.query("BEGIN");
 
-    // Remove as permissões anteriores.
+    // Remove somente permissões de contratos ativos
+    // vinculados a empresas ativas.
+    // Os demais vínculos permanecem preservados.
     await client.query(
-      `DELETE FROM contract_user_access
-       WHERE id_user = $1`,
+      `DELETE FROM contract_user_access cua
+       USING contracts c, companies co
+       WHERE cua.id_contract = c.id_contract
+         AND c.company_id = co.id_company
+         AND cua.id_user = $1
+         AND c.active_contract = TRUE
+         AND co.active_company = TRUE`,
       [id_user],
     );
 
-    // Insere as novas permissões.
+    // Insere somente contratos ativos de empresas ativas.
     if (contractIds.length > 0) {
       await client.query(
         `INSERT INTO contract_user_access (
@@ -173,6 +189,12 @@ const replaceUserContractAccess = async (id_user, contractIds, granted_by) => {
           selected.id_contract,
           $3
         FROM UNNEST($2::INTEGER[]) AS selected(id_contract)
+        INNER JOIN contracts c
+          ON c.id_contract = selected.id_contract
+         AND c.active_contract = TRUE
+        INNER JOIN companies co
+          ON co.id_company = c.company_id
+         AND co.active_company = TRUE
         ON CONFLICT (id_user, id_contract) DO NOTHING`,
         [id_user, contractIds, granted_by],
       );
@@ -180,7 +202,7 @@ const replaceUserContractAccess = async (id_user, contractIds, granted_by) => {
 
     await client.query("COMMIT");
 
-    // Retorna as permissões atualizadas.
+    // Retorna todas as permissões, inclusive as inativas preservadas.
     const result = await client.query(
       `SELECT
         cua.id_access,
@@ -192,7 +214,8 @@ const replaceUserContractAccess = async (id_user, contractIds, granted_by) => {
         c.number_contract,
         c.company_id,
         co.name_company,
-        c.active_contract
+        c.active_contract,
+        co.active_company
        FROM contract_user_access cua
        INNER JOIN contracts c
          ON c.id_contract = cua.id_contract
