@@ -176,6 +176,23 @@ const deactivateProduct = async (id_product) => {
   return result.rows[0];
 };
 
+// EXCLUIR PRODUTO SEM VÍNCULOS
+const deleteProduct = async (id_product) => {
+  const result = await pool.query(
+    `DELETE FROM products
+     WHERE id_product = $1
+       AND NOT EXISTS (
+         SELECT 1
+         FROM contract_products cp
+         WHERE cp.id_product = products.id_product
+       )
+     RETURNING id_product, name_product`,
+    [id_product],
+  );
+
+  return result.rows[0];
+};
+
 export {
   findAllProducts,
   findProductById,
@@ -184,4 +201,5 @@ export {
   updateProduct,
   activateProduct,
   deactivateProduct,
+  deleteProduct,
 };

@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -9,6 +10,7 @@ import {
   Pencil,
   Power,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 
 import api from "../../../services/api";
@@ -27,48 +29,37 @@ export default function Products() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  // BUSCAR PRODUTOS
   const loadProducts = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
       const response = await api.get("/api/products");
-
       const productData = response.data?.data;
 
       setProducts(Array.isArray(productData) ? productData : []);
     } catch (err) {
       console.error("Erro ao buscar produtos:", err);
-
       setError(
-        err.response?.data?.message || "Não foi possível carregar os produtos.",
+        err.response?.data?.message || "Não foi possível carregar os produtos."
       );
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // CARREGAMENTO INICIAL
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
 
-  // FILTRAR PRODUTOS
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
 
     return products.filter((product) => {
       const matchesSearch =
-        String(product.name_product || "")
-          .toLowerCase()
-          .includes(term) ||
-        String(product.cod_vale_product || "")
-          .toLowerCase()
-          .includes(term) ||
-        String(product.description_product || "")
-          .toLowerCase()
-          .includes(term);
+        String(product.name_product || "").toLowerCase().includes(term) ||
+        String(product.cod_vale_product || "").toLowerCase().includes(term) ||
+        String(product.description_product || "").toLowerCase().includes(term);
 
       const matchesStatus =
         status === "todos" ||
@@ -79,16 +70,14 @@ export default function Products() {
     });
   }, [products, search, status]);
 
-  // INDICADORES
   const activeProducts = products.filter(
-    (product) => product.active_product === true,
+    (product) => product.active_product === true
   ).length;
 
   const inactiveProducts = products.filter(
-    (product) => product.active_product === false,
+    (product) => product.active_product === false
   ).length;
 
-  // ABRIR CADASTRO
   function openCreateModal() {
     setSelectedProduct(null);
     setError("");
@@ -96,7 +85,6 @@ export default function Products() {
     setModalOpen(true);
   }
 
-  // ABRIR EDIÇÃO
   function openEditModal(product) {
     setSelectedProduct(product);
     setError("");
@@ -104,16 +92,13 @@ export default function Products() {
     setModalOpen(true);
   }
 
-  // ATIVAR OU DESATIVAR PRODUTO
   async function handleToggleStatus(product) {
     const isActive = product.active_product === true;
     const action = isActive ? "desativar" : "ativar";
 
-    const confirmed = window.confirm(
-      `Deseja ${action} o produto "${product.name_product}"?`,
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm(
+      `Deseja ${action} o produto "${product.name_product}"?`
+    )) return;
 
     setError("");
     setNotice("");
@@ -123,24 +108,49 @@ export default function Products() {
 
       await api.patch(`/api/products/${product.id_product}/${endpoint}`);
 
-      setNotice(`Produto ${isActive ? "desativado" : "ativado"} com sucesso.`);
+      setNotice(
+        `Produto ${isActive ? "desativado" : "ativado"} com sucesso.`
+      );
 
       await loadProducts();
     } catch (err) {
       console.error("Erro ao atualizar produto:", err);
-
       setError(
         err.response?.data?.message ||
-          "Não foi possível atualizar a situação do produto.",
+        "Não foi possível atualizar a situação do produto."
       );
     }
   }
 
-  // APÓS CADASTRAR OU EDITAR
+  async function handleDeleteProduct(product) {
+    const confirmed = window.confirm(
+      `ATENÇÃO!\n\nDeseja excluir definitivamente o produto "${product.name_product}"?\n\nEssa operação não poderá ser desfeita. Produtos vinculados a contratos não podem ser excluídos.`
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setNotice("");
+
+    try {
+      await api.delete(`/api/products/${product.id_product}`);
+
+      setNotice("Produto excluído com sucesso.");
+
+      await loadProducts();
+    } catch (err) {
+      console.error("Erro ao excluir produto:", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Não foi possível excluir o produto. Verifique se existem contratos vinculados."
+      );
+    }
+  }
+
   async function handleSaved(message) {
     setModalOpen(false);
     setSelectedProduct(null);
-
     setNotice(message || "Produto salvo com sucesso.");
     setError("");
 
@@ -149,13 +159,10 @@ export default function Products() {
 
   return (
     <main className={styles.page}>
-      {/* CABEÇALHO */}
       <header className={styles.header}>
         <div>
           <span className={styles.eyebrow}>PAINEL ADMINISTRATIVO</span>
-
           <h1>Produtos</h1>
-
           <p>Gerencie os produtos disponíveis no catálogo.</p>
         </div>
 
@@ -169,18 +176,14 @@ export default function Products() {
         </button>
       </header>
 
-      {/* MENSAGENS */}
       {notice && <div className={styles.success}>{notice}</div>}
-
       {error && <div className={styles.error}>{error}</div>}
 
-      {/* INDICADORES */}
       <section className={styles.stats}>
         <article className={styles.statCard}>
           <div className={styles.statIcon}>
             <Package size={21} />
           </div>
-
           <div>
             <span>Total de produtos</span>
             <strong>{products.length}</strong>
@@ -191,7 +194,6 @@ export default function Products() {
           <div className={`${styles.statIcon} ${styles.green}`}>
             <PackageCheck size={21} />
           </div>
-
           <div>
             <span>Produtos ativos</span>
             <strong>{activeProducts}</strong>
@@ -202,7 +204,6 @@ export default function Products() {
           <div className={`${styles.statIcon} ${styles.red}`}>
             <PackageX size={21} />
           </div>
-
           <div>
             <span>Produtos inativos</span>
             <strong>{inactiveProducts}</strong>
@@ -210,7 +211,6 @@ export default function Products() {
         </article>
       </section>
 
-      {/* LISTAGEM */}
       <section className={styles.content}>
         <div className={styles.contentHeader}>
           <div>
@@ -223,11 +223,9 @@ export default function Products() {
           </span>
         </div>
 
-        {/* FILTROS */}
         <div className={styles.filters}>
           <div className={styles.search}>
             <Search size={18} />
-
             <input
               type="text"
               value={search}
@@ -252,11 +250,13 @@ export default function Products() {
             disabled={loading}
             title="Atualizar lista"
           >
-            <RefreshCw size={17} className={loading ? styles.spinning : ""} />
+            <RefreshCw
+              size={17}
+              className={loading ? styles.spinning : ""}
+            />
           </button>
         </div>
 
-        {/* TABELA */}
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
             <thead>
@@ -306,7 +306,6 @@ export default function Products() {
 
                         <div>
                           <strong>{product.name_product}</strong>
-
                           <span>
                             {product.description_product || "Sem descrição"}
                           </span>
@@ -332,9 +331,7 @@ export default function Products() {
 
                     <td>
                       {product.updated_at
-                        ? new Date(product.updated_at).toLocaleDateString(
-                            "pt-BR",
-                          )
+                        ? new Date(product.updated_at).toLocaleDateString("pt-BR")
                         : "—"}
                     </td>
 
@@ -350,12 +347,19 @@ export default function Products() {
 
                         <button
                           type="button"
-                          title={
-                            product.active_product ? "Desativar" : "Ativar"
-                          }
+                          title={product.active_product ? "Desativar" : "Ativar"}
                           onClick={() => handleToggleStatus(product)}
                         >
                           <Power size={17} />
+                        </button>
+
+                        <button
+                          type="button"
+                          title="Excluir produto"
+                          className={styles.deleteButton}
+                          onClick={() => handleDeleteProduct(product)}
+                        >
+                          <Trash2 size={17} />
                         </button>
                       </div>
                     </td>
@@ -367,7 +371,6 @@ export default function Products() {
         </div>
       </section>
 
-      {/* MODAL DE CADASTRO E EDIÇÃO */}
       <ProductModal
         key={selectedProduct?.id_product ?? "new"}
         open={modalOpen}

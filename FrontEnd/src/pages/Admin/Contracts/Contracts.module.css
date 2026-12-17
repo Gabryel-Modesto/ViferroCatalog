@@ -37,8 +37,6 @@
   margin: 0;
 }
 
-/* BOTÕES */
-
 .primaryButton,
 .secondaryButton {
   display: inline-flex;
@@ -81,8 +79,6 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
-
-/* INDICADORES */
 
 .statsGrid {
   display: grid;
@@ -153,8 +149,6 @@
   font-size: 11px;
 }
 
-/* CONTEÚDO */
-
 .contentCard {
   position: relative;
   background: var(--color-surface);
@@ -188,8 +182,6 @@
   font-size: 12px;
   white-space: nowrap;
 }
-
-/* FILTROS */
 
 .filters {
   display: flex;
@@ -239,8 +231,6 @@
 .filterBox select {
   cursor: pointer;
 }
-
-/* TABELA */
 
 .tableWrapper {
   width: 100%;
@@ -335,8 +325,6 @@
   font-weight: 600;
 }
 
-/* STATUS */
-
 .status {
   display: inline-flex;
   align-items: center;
@@ -369,8 +357,6 @@
   background: #ffeded;
 }
 
-/* MENU FLUTUANTE */
-
 .actionsCell {
   width: 45px;
   text-align: center;
@@ -398,6 +384,8 @@
   background: var(--color-background);
   color: var(--color-text);
 }
+
+/* MENU FLUTUANTE DOS TRÊS PONTINHOS */
 
 .actionMenu {
   position: fixed;
@@ -432,8 +420,6 @@
 .actionMenu .deleteAction {
   color: #d34e4e;
 }
-
-/* ESTADO VAZIO */
 
 .emptyState {
   min-height: 190px;
@@ -477,7 +463,7 @@
   border: 1px solid #abefc6;
 }
 
-/* MODAIS */
+/* MODAL */
 
 .modalOverlay {
   position: fixed;
@@ -619,6 +605,74 @@
 
 .modalFooter .secondaryButton:hover {
   background: #f5f6f8;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pageHeader .primaryButton {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sectionHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .filters {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 0 20px 18px;
+  }
+
+  .searchBox {
+    max-width: none;
+  }
+
+  .filterBox {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal {
+    padding: 20px;
+    max-height: 92vh;
+  }
+
+  .modalFooter {
+    flex-direction: column-reverse;
+  }
+
+  .modalFooter button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 450px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .pageHeader h1 {
+    font-size: 24px;
+  }
 }
 
 /* IMPORTAÇÃO DE PRODUTOS */
@@ -771,6 +825,16 @@
   line-height: 1.5;
 }
 
+@media (max-width: 700px) {
+  .importSummary {
+    grid-template-columns: 1fr;
+  }
+
+  .importTable {
+    min-width: 650px;
+  }
+}
+
 /* ASSOCIAÇÃO MANUAL DE PRODUTOS */
 
 .addProductModal {
@@ -880,82 +944,128 @@
   text-align: center;
 }
 
-/* RESPONSIVIDADE */
-
-@media (max-width: 1100px) {
-  .statsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 700px) {
-  .pageHeader {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .pageHeader .primaryButton {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .sectionHeader {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 20px;
-  }
-
-  .filters {
-    align-items: stretch;
-    flex-direction: column;
-    padding: 0 20px 18px;
-  }
-
-  .searchBox {
-    max-width: none;
-  }
-
-  .filterBox {
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .formGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .modal {
-    padding: 20px;
-    max-height: 92vh;
-  }
-
-  .modalFooter {
-    flex-direction: column-reverse;
-  }
-
-  .modalFooter button {
-    width: 100%;
-  }
-
-  .importSummary {
-    grid-template-columns: 1fr;
-  }
-
-  .importTable {
-    min-width: 650px;
-  }
-
   .availableProducts {
     max-height: 220px;
   }
 }
 
-@media (max-width: 450px) {
-  .statsGrid {
-    grid-template-columns: 1fr;
+/* GERENCIAMENTO DOS PRODUTOS VINCULADOS AO CONTRATO */
+.manageProductsModal {
+  max-width: 720px;
+}
+
+.manageProductsList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: min(55vh, 460px);
+  overflow-y: auto;
+  margin: 16px 0;
+  padding: 2px;
+}
+
+.managedProduct {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface);
+}
+
+.managedProductInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.managedProductInfo strong {
+  color: var(--color-text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.managedProductInfo small {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.managedProductStatus {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.managedProductStatusActive {
+  color: #167346;
+  background: #e8f7ef;
+}
+
+.managedProductStatusInactive {
+  color: #9a5a16;
+  background: #fff3df;
+}
+
+.removeManagedProductButton,
+.restoreManagedProductButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 104px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.removeManagedProductButton {
+  color: #b42318;
+  background: #fff1f0;
+  border-color: #ffd6d2;
+}
+
+.removeManagedProductButton:hover:not(:disabled) {
+  background: #ffe2df;
+}
+
+.restoreManagedProductButton {
+  color: #167346;
+  background: #eaf8f0;
+  border-color: #c8ecd7;
+}
+
+.restoreManagedProductButton:hover:not(:disabled) {
+  background: #d9f2e4;
+}
+
+.removeManagedProductButton:disabled,
+.restoreManagedProductButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .managedProduct {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
-  .pageHeader h1 {
-    font-size: 24px;
+  .removeManagedProductButton,
+  .restoreManagedProductButton {
+    width: 100%;
   }
 }

@@ -5,6 +5,7 @@ import {
   updateProductService,
   activateProductService,
   deactivateProductService,
+  deleteProductService,
 } from "../services/productServices.js";
 
 const getAllProductsController = async (req, res, next) => {
@@ -23,9 +24,7 @@ const getAllProductsController = async (req, res, next) => {
 
 const getProductByIdController = async (req, res, next) => {
   try {
-    const { id_product } = req.params;
-
-    const product = await getProductById(id_product, req.user);
+    const product = await getProductById(req.params.id_product, req.user);
 
     return res.status(200).json({
       success: true,
@@ -53,9 +52,11 @@ const createProductController = async (req, res, next) => {
 
 const updateProductController = async (req, res, next) => {
   try {
-    const { id_product } = req.params;
-
-    const product = await updateProductService(req.body, id_product, req.user);
+    const product = await updateProductService(
+      req.body,
+      req.params.id_product,
+      req.user,
+    );
 
     return res.status(200).json({
       success: true,
@@ -69,9 +70,10 @@ const updateProductController = async (req, res, next) => {
 
 const activateProductController = async (req, res, next) => {
   try {
-    const { id_product } = req.params;
-
-    const product = await activateProductService(id_product, req.user);
+    const product = await activateProductService(
+      req.params.id_product,
+      req.user,
+    );
 
     return res.status(200).json({
       success: true,
@@ -85,14 +87,28 @@ const activateProductController = async (req, res, next) => {
 
 const deactivateProductController = async (req, res, next) => {
   try {
-    const { id_product } = req.params;
-
-    const product = await deactivateProductService(id_product, req.user);
+    const product = await deactivateProductService(
+      req.params.id_product,
+      req.user,
+    );
 
     return res.status(200).json({
       success: true,
       message: "Produto desativado com sucesso",
       data: product,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const deleteProductController = async (req, res, next) => {
+  try {
+    await deleteProductService(req.params.id_product, req.user);
+
+    return res.status(200).json({
+      success: true,
+      message: "Produto excluído com sucesso",
     });
   } catch (error) {
     return next(error);
@@ -106,4 +122,5 @@ export {
   updateProductController,
   activateProductController,
   deactivateProductController,
+  deleteProductController,
 };

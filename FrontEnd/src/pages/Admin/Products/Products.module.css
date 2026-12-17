@@ -194,7 +194,10 @@
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: background 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
 }
 
 .refreshButton:hover,
@@ -205,6 +208,21 @@
 .refreshButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* BOTÃO EXCLUIR */
+
+.actions .deleteButton {
+  color: #b44242;
+}
+
+.actions .deleteButton:hover {
+  background: #fceaea;
+  color: #a52e2e;
+}
+
+.actions .deleteButton:active {
+  transform: scale(0.94);
 }
 
 /* ANIMAÇÃO DE ATUALIZAÇÃO */

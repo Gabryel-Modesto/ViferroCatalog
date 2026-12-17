@@ -3,6 +3,7 @@ import AppError from "../utils/AppError.js";
 import {
   validateAuthenticatedUser,
   validateManagementUser,
+  validateProductManagementUser,
 } from "../utils/permissions.js";
 
 import {
@@ -13,10 +14,10 @@ import {
   updateProduct,
   activateProduct,
   deactivateProduct,
+  deleteProduct,
 } from "../repositories/productRepository.js";
 
 // VALIDAÇÕES
-
 const validateProductName = (name_product) => {
   if (typeof name_product !== "string" || !name_product.trim()) {
     throw new AppError("O nome do produto é obrigatório", 400);
@@ -74,7 +75,6 @@ const normalizeOptionalField = (value) => {
 };
 
 // CONSULTAS
-
 const getAllProducts = async (user) => {
   validateAuthenticatedUser(user);
 
@@ -100,7 +100,6 @@ const getProductById = async (id_product, user) => {
 };
 
 // CRIAÇÃO
-
 const createProductService = async (data, user) => {
   validateProductManagementUser(user);
 
@@ -129,7 +128,6 @@ const createProductService = async (data, user) => {
 };
 
 // ATUALIZAÇÃO
-
 const updateProductService = async (data, id_product, user) => {
   validateProductManagementUser(user);
 
@@ -174,7 +172,6 @@ const updateProductService = async (data, id_product, user) => {
 };
 
 // ATIVAÇÃO
-
 const activateProductService = async (id_product, user) => {
   validateProductManagementUser(user);
 
@@ -188,7 +185,6 @@ const activateProductService = async (id_product, user) => {
 };
 
 // DESATIVAÇÃO
-
 const deactivateProductService = async (id_product, user) => {
   validateProductManagementUser(user);
 
@@ -201,6 +197,50 @@ const deactivateProductService = async (id_product, user) => {
   return await deactivateProduct(product.id_product);
 };
 
+// EXCLUSÃO DEFINITIVA
+const deleteProductService = async (id_product, user) => {
+  validateManagementUser(user);
+
+  const productId = Number(id_product);
+
+  if (!Number.isSafeInteger(productId) || productId <= 0) {
+    throw new AppError("ID do produto inválido", 400);
+  }
+
+  // Busca o produto independentemente do status ativo/inativo.
+  const existingProduct = await findProductById(productId, "MASTER");
+
+  if (!existingProduct) {
+    throw new AppError("Produto não encontrado", 404);
+  }
+
+  try {
+    const deletedProduct = await deleteProduct(productId);
+
+    if (!deletedProduct) {
+      throw new AppError(
+        "Este produto está vinculado a um ou mais contratos. Desative-o em vez de excluí-lo.",
+        409,
+      );
+    }
+
+    return deletedProduct;
+  } catch (error) {
+    if (error.statusCode === 409) {
+      throw error;
+    }
+
+    if (error.code === "23503") {
+      throw new AppError(
+        "Este produto possui vínculos e não pode ser excluído. Desative-o para preservar o histórico.",
+        409,
+      );
+    }
+
+    throw error;
+  }
+};
+
 export {
   getAllProducts,
   getProductById,
@@ -208,4 +248,5 @@ export {
   updateProductService,
   activateProductService,
   deactivateProductService,
+  deleteProductService,
 };

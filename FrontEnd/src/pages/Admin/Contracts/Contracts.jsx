@@ -16,6 +16,9 @@ import {
   FileSpreadsheet,
   Upload,
   AlertCircle,
+  Package,
+  Trash2,
+  RotateCcw,
 } from "lucide-react";
 
 import api from "../../../services/api";
@@ -63,9 +66,18 @@ function Contracts() {
   const [availableProducts, setAvailableProducts] = useState([]);
   const [productSearch, setProductSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState("");
+  const [productValue, setProductValue] = useState("");
   const [addProductLoading, setAddProductLoading] = useState(false);
   const [addProductSaving, setAddProductSaving] = useState(false);
   const [addProductError, setAddProductError] = useState("");
+
+  // GERENCIAMENTO DOS PRODUTOS VINCULADOS AO CONTRATO
+  const [manageProductsModalOpen, setManageProductsModalOpen] = useState(false);
+  const [managedContract, setManagedContract] = useState(null);
+  const [contractProducts, setContractProducts] = useState([]);
+  const [manageProductsLoading, setManageProductsLoading] = useState(false);
+  const [manageProductsError, setManageProductsError] = useState("");
+  const [managingAssociationId, setManagingAssociationId] = useState(null);
 
   // CARREGAR DADOS
   const loadData = async () => {
@@ -385,6 +397,7 @@ function Contracts() {
     setAvailableProducts([]);
     setProductSearch("");
     setSelectedProduct("");
+    setProductValue("");
     setAddProductError("");
     setAddProductModalOpen(true);
     setSelectedMenu(null);
@@ -399,7 +412,6 @@ function Contracts() {
 
       const products = productsResponse.data.data || [];
       const linkedProducts = linkedResponse.data.data || [];
-
       const linkedIds = new Set(
         linkedProducts.map((item) => Number(item.id_product)),
       );
@@ -413,7 +425,6 @@ function Contracts() {
       );
     } catch (err) {
       console.error("Erro ao carregar produtos:", err);
-
       setAddProductError(
         err.response?.data?.message ||
           "Não foi possível carregar os produtos disponíveis.",
@@ -432,6 +443,7 @@ function Contracts() {
     setAvailableProducts([]);
     setProductSearch("");
     setSelectedProduct("");
+    setProductValue("");
     setAddProductError("");
   }
 
@@ -459,22 +471,33 @@ function Contracts() {
       return;
     }
 
+    const rawValue = productValue.trim();
+    const normalizedValue = rawValue.includes(",")
+      ? rawValue.replace(/\./g, "").replace(",", ".")
+      : rawValue;
+
+    if (!/^\d{1,13}(\.\d{1,2})?$/.test(normalizedValue)) {
+      setAddProductError(
+        "Informe um valor válido, com no máximo duas casas decimais.",
+      );
+      return;
+    }
+
     try {
       setAddProductSaving(true);
       setAddProductError("");
 
       await api.post(`/api/contracts/${importContract.id_contract}/products`, {
         id_product: Number(selectedProduct),
+        value_product: normalizedValue,
       });
 
       setSuccess("Produto associado ao contrato com sucesso!");
       setAddProductModalOpen(false);
       setImportContract(null);
-
       await loadData();
     } catch (err) {
       console.error("Erro ao associar produto:", err);
-
       setAddProductError(
         err.response?.data?.message ||
           "Não foi possível associar o produto ao contrato.",
@@ -482,6 +505,80 @@ function Contracts() {
     } finally {
       setAddProductSaving(false);
     }
+  }
+
+  // ABRIR GERENCIAMENTO DOS PRODUTOS DO CONTRATO
+  async function openManageProductsModal(contract) {
+    setManagedContract(contract);
+    setContractProducts([]);
+    setManageProductsError("");
+    setManageProductsModalOpen(true);
+    setSelectedMenu(null);
+    await loadContractProducts(contract.id_contract);
+  }
+
+  // CARREGAR PRODUTOS VINCULADOS
+  async function loadContractProducts(id_contract) {
+    try {
+      setManageProductsLoading(true);
+      setManageProductsError("");
+      const response = await api.get(`/api/contracts/${id_contract}/products`);
+      setContractProducts(response.data.data || []);
+    } catch (err) {
+      console.error("Erro ao carregar produtos do contrato:", err);
+      setManageProductsError(
+        err.response?.data?.message ||
+          "Não foi possível carregar os produtos deste contrato.",
+      );
+    } finally {
+      setManageProductsLoading(false);
+    }
+  }
+
+  // ATIVAR OU DESATIVAR UM PRODUTO NO CONTRATO
+  async function handleToggleContractProduct(association) {
+    if (!managedContract || managingAssociationId !== null) return;
+
+    const isActive = Boolean(association.active_contract_product);
+    const actionLabel = isActive ? "remover" : "reativar";
+    const confirmed = window.confirm(
+      `Deseja realmente ${actionLabel} o produto "${association.name_product}" ${
+        isActive ? "deste contrato" : "neste contrato"
+      }?`,
+    );
+    if (!confirmed) return;
+
+    try {
+      setManagingAssociationId(association.id_contract_product);
+      setManageProductsError("");
+      const action = isActive ? "deactivate" : "activate";
+      await api.patch(
+        `/api/contracts/${managedContract.id_contract}/products/${association.id_contract_product}/${action}`,
+      );
+      await loadContractProducts(managedContract.id_contract);
+      await loadData();
+      setSuccess(
+        isActive
+          ? "Produto removido do contrato com sucesso."
+          : "Produto reativado no contrato com sucesso.",
+      );
+    } catch (err) {
+      console.error("Erro ao atualizar produto do contrato:", err);
+      setManageProductsError(
+        err.response?.data?.message ||
+          "Não foi possível atualizar o vínculo do produto.",
+      );
+    } finally {
+      setManagingAssociationId(null);
+    }
+  }
+
+  function closeManageProductsModal() {
+    if (managingAssociationId !== null) return;
+    setManageProductsModalOpen(false);
+    setManagedContract(null);
+    setContractProducts([]);
+    setManageProductsError("");
   }
 
   return (
@@ -514,7 +611,6 @@ function Contracts() {
           <div className={`${styles.statIcon} ${styles.blue}`}>
             <FileText size={21} />
           </div>
-
           <div>
             <span>Total de contratos</span>
             <strong>{stats.total}</strong>
@@ -526,7 +622,6 @@ function Contracts() {
           <div className={`${styles.statIcon} ${styles.green}`}>
             <CheckCircle2 size={21} />
           </div>
-
           <div>
             <span>Ativos</span>
             <strong>{stats.active}</strong>
@@ -538,7 +633,6 @@ function Contracts() {
           <div className={`${styles.statIcon} ${styles.red}`}>
             <XCircle size={21} />
           </div>
-
           <div>
             <span>Inativos</span>
             <strong>{stats.inactive}</strong>
@@ -550,7 +644,6 @@ function Contracts() {
           <div className={`${styles.statIcon} ${styles.orange}`}>
             <FileText size={21} />
           </div>
-
           <div>
             <span>Produtos vinculados</span>
             <strong>{stats.products}</strong>
@@ -639,7 +732,6 @@ function Contracts() {
                         <strong className={styles.contractNumber}>
                           {contract.number_contract || "Sem número"}
                         </strong>
-
                         <div className={styles.contractName}>
                           {contract.name_contract}
                         </div>
@@ -651,7 +743,6 @@ function Contracts() {
                         <span className={styles.companyIcon}>
                           <Building2 size={17} />
                         </span>
-
                         <strong>{contract.name_company || "—"}</strong>
                       </div>
                     </td>
@@ -700,8 +791,8 @@ function Contracts() {
 
                             const menuWidth = 180;
                             const menuEstimatedHeight = contract.active_contract
-                              ? 140
-                              : 100;
+                              ? 190
+                              : 140;
 
                             const spaceBelow = window.innerHeight - rect.bottom;
 
@@ -740,6 +831,14 @@ function Contracts() {
                               left: `${menuPosition.left}px`,
                             }}
                           >
+                            <button
+                              type="button"
+                              onClick={() => openManageProductsModal(contract)}
+                            >
+                              <Package size={16} />
+                              Gerenciar produtos
+                            </button>
+
                             {contract.active_contract && (
                               <>
                                 <button
@@ -789,7 +888,6 @@ function Contracts() {
         </div>
       </section>
 
-      {/* MODAL DE CADASTRO / EDIÇÃO */}
       {modalOpen && (
         <div className={styles.modalOverlay} onMouseDown={closeModal}>
           <div
@@ -933,7 +1031,6 @@ function Contracts() {
         </div>
       )}
 
-      {/* MODAL DE ASSOCIAÇÃO MANUAL */}
       {addProductModalOpen && importContract && (
         <div
           className={styles.modalOverlay}
@@ -954,9 +1051,7 @@ function Contracts() {
                 <span className={styles.eyebrow}>
                   GERENCIAMENTO DE PRODUTOS
                 </span>
-
                 <h2 id="add-product-modal-title">Adicionar produto</h2>
-
                 <p>
                   Contrato:{" "}
                   <strong>
@@ -987,10 +1082,8 @@ function Contracts() {
             <form onSubmit={handleAddProduct}>
               <div className={styles.formGroup}>
                 <label htmlFor="product-search">Pesquisar produto</label>
-
                 <div className={styles.productSearchBox}>
                   <Search size={18} />
-
                   <input
                     id="product-search"
                     type="text"
@@ -1031,7 +1124,6 @@ function Contracts() {
                     >
                       <span className={styles.availableProductInfo}>
                         <strong>{product.name_product}</strong>
-
                         <small>
                           Código: {product.cod_vale_product || "Não informado"}
                         </small>
@@ -1046,6 +1138,21 @@ function Contracts() {
                 )}
               </div>
 
+              <div className={styles.formGroup}>
+                <label htmlFor="product-value">
+                  Valor do produto neste contrato (R$) *
+                </label>
+                <input
+                  id="product-value"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="Ex.: 150,00"
+                  value={productValue}
+                  onChange={(event) => setProductValue(event.target.value)}
+                  required
+                />
+              </div>
+
               <div className={styles.modalFooter}>
                 <button
                   type="button"
@@ -1055,7 +1162,6 @@ function Contracts() {
                 >
                   Cancelar
                 </button>
-
                 <button
                   type="submit"
                   className={styles.primaryButton}
@@ -1071,7 +1177,136 @@ function Contracts() {
         </div>
       )}
 
-      {/* MODAL DE IMPORTAÇÃO */}
+      {manageProductsModalOpen && managedContract && (
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget)
+              closeManageProductsModal();
+          }}
+        >
+          <div
+            className={`${styles.modal} ${styles.manageProductsModal}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="manage-products-modal-title"
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.eyebrow}>
+                  GERENCIAMENTO DE PRODUTOS
+                </span>
+                <h2 id="manage-products-modal-title">Produtos do contrato</h2>
+                <p>
+                  Contrato:{" "}
+                  <strong>
+                    {managedContract.number_contract ||
+                      managedContract.name_contract}
+                  </strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.closeButton}
+                onClick={closeManageProductsModal}
+                disabled={managingAssociationId !== null}
+                aria-label="Fechar"
+              >
+                <X size={21} />
+              </button>
+            </div>
+
+            {manageProductsError && (
+              <div className={styles.errorMessage}>
+                <AlertCircle size={17} />
+                {manageProductsError}
+              </div>
+            )}
+
+            <div className={styles.manageProductsList}>
+              {manageProductsLoading ? (
+                <div className={styles.productListEmpty}>
+                  Carregando produtos...
+                </div>
+              ) : contractProducts.length === 0 ? (
+                <div className={styles.productListEmpty}>
+                  Nenhum produto está vinculado a este contrato.
+                </div>
+              ) : (
+                contractProducts.map((association) => {
+                  const isActive = Boolean(association.active_contract_product);
+                  const isProcessing =
+                    managingAssociationId === association.id_contract_product;
+                  return (
+                    <div
+                      className={styles.managedProduct}
+                      key={association.id_contract_product}
+                    >
+                      <div className={styles.managedProductInfo}>
+                        <strong>
+                          {association.name_product || "Produto sem nome"}
+                        </strong>
+                        <small>
+                          Código:{" "}
+                          {association.cod_vale_product || "Não informado"}
+                        </small>
+                        <span
+                          className={`${styles.managedProductStatus} ${isActive ? styles.managedProductStatusActive : styles.managedProductStatusInactive}`}
+                        >
+                          {isActive ? "Vinculado" : "Removido"}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className={
+                          isActive
+                            ? styles.removeManagedProductButton
+                            : styles.restoreManagedProductButton
+                        }
+                        onClick={() => handleToggleContractProduct(association)}
+                        disabled={
+                          isProcessing ||
+                          managingAssociationId !== null ||
+                          (!isActive && !managedContract.active_contract)
+                        }
+                        title={
+                          !isActive && !managedContract.active_contract
+                            ? "Ative o contrato antes de reativar produtos"
+                            : undefined
+                        }
+                      >
+                        {isProcessing ? (
+                          "Aguarde..."
+                        ) : isActive ? (
+                          <>
+                            <Trash2 size={15} /> Remover
+                          </>
+                        ) : (
+                          <>
+                            <RotateCcw size={15} /> Reativar
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className={styles.modalFooter}>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={closeManageProductsModal}
+                disabled={managingAssociationId !== null}
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {importModalOpen && importContract && (
         <div
           className={styles.modalOverlay}
@@ -1088,9 +1323,7 @@ function Contracts() {
             <div className={styles.modalHeader}>
               <div>
                 <span className={styles.eyebrow}>IMPORTAÇÃO DE PRODUTOS</span>
-
                 <h2 id="import-modal-title">Importar produtos</h2>
-
                 <p>
                   Contrato:{" "}
                   <strong>
@@ -1121,10 +1354,8 @@ function Contracts() {
             <form onSubmit={handlePreviewImport}>
               <div className={styles.importInstructions}>
                 <FileSpreadsheet size={25} />
-
                 <div>
                   <strong>Selecione sua planilha Excel (.xlsx)</strong>
-
                   <span>
                     A primeira linha deve conter as colunas cod_vale_product e
                     value_product.
@@ -1137,7 +1368,6 @@ function Contracts() {
                 htmlFor="contract-products-file"
               >
                 <Upload size={18} />
-
                 {importFile ? importFile.name : "Escolher arquivo Excel"}
               </label>
 
@@ -1199,6 +1429,7 @@ function Contracts() {
                         <th>Linha</th>
                         <th>Código</th>
                         <th>Produto</th>
+                        <th>Valor</th>
                         <th>Validação</th>
                       </tr>
                     </thead>
@@ -1209,7 +1440,7 @@ function Contracts() {
                           <td>{item.row}</td>
                           <td>{item.cod_vale_product || "—"}</td>
                           <td>{item.name_product || "Não encontrado"}</td>
-
+                          <td>{item.value_product || "—"}</td>
                           <td>
                             {item.valid ? (
                               <span className={styles.importStatusValid}>
