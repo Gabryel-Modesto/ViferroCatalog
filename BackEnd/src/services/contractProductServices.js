@@ -10,7 +10,6 @@ import {
   findById,
   findByContractAndProduct,
   create,
-  updateValue,
   activate,
   deactivate,
 } from "../repositories/contractProductRepository.js";
@@ -67,12 +66,14 @@ const validateAssociation = async (id_contract_product, id_contract, user) => {
   return association;
 };
 
+// LISTAR PRODUTOS DO CONTRATO
 const getContractProducts = async (id_contract, user) => {
   const contract = await validateContractAccess(id_contract, user);
 
   return findAllByContract(contract.id_contract, user.role_user);
 };
 
+// BUSCAR ASSOCIAÇÃO
 const getContractProductById = async (
   id_contract,
   id_contract_product,
@@ -81,6 +82,7 @@ const getContractProductById = async (
   return validateAssociation(id_contract_product, id_contract, user);
 };
 
+// ADICIONAR PRODUTO AO CONTRATO
 const addProductToContract = async (id_contract, data, user) => {
   validateManagementUser(user);
 
@@ -125,11 +127,8 @@ const addProductToContract = async (id_contract, data, user) => {
   return create(contract.id_contract, productId);
 };
 
-// A alteração manual de valor foi desabilitada.
-// O valor deve permanecer zero conforme a regra de negócio.
-// A função permanece exportada temporariamente para manter
-// compatibilidade com o controller existente.
-
+// ALTERAÇÃO MANUAL DE VALOR DESABILITADA
+// Mantida temporariamente para compatibilidade com o controller.
 const updateContractProduct = async () => {
   throw new AppError(
     "A alteração manual do valor do produto está desabilitada",
@@ -137,6 +136,7 @@ const updateContractProduct = async () => {
   );
 };
 
+// ATIVAR ASSOCIAÇÃO
 const activateContractProduct = async (
   id_contract,
   id_contract_product,
@@ -173,6 +173,7 @@ const activateContractProduct = async (
   return activate(association.id_contract_product, association.id_contract);
 };
 
+// DESATIVAR ASSOCIAÇÃO
 const deactivateContractProduct = async (
   id_contract,
   id_contract_product,

@@ -1,3 +1,4 @@
+
 import pool from "../config/database.js";
 
 // LISTAR PRODUTOS DE UM CONTRATO
@@ -111,28 +112,6 @@ const create = async (id_contract, id_product) => {
   return result.rows[0];
 };
 
-// ATUALIZAR PREÇO DA ASSOCIAÇÃO
-const updateValue = async (value_product, id_contract_product, id_contract) => {
-  const result = await pool.query(
-    `UPDATE contract_products
-     SET value_product = $1,
-         updated_at = CURRENT_TIMESTAMP
-     WHERE id_contract_product = $2
-       AND id_contract = $3
-     RETURNING
-       id_contract_product,
-       id_contract,
-       id_product,
-       value_product,
-       active_contract_product,
-       created_at,
-       updated_at`,
-    [value_product, id_contract_product, id_contract],
-  );
-
-  return result.rows[0];
-};
-
 // ATIVAR ASSOCIAÇÃO
 const activate = async (id_contract_product, id_contract) => {
   const result = await pool.query(
@@ -180,7 +159,6 @@ export {
   findById,
   findByContractAndProduct,
   create,
-  updateValue,
   activate,
   deactivate,
 };

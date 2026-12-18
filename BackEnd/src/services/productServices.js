@@ -78,7 +78,7 @@ const normalizeOptionalField = (value) => {
 const getAllProducts = async (user) => {
   validateAuthenticatedUser(user);
 
-  return await findAllProducts(user.role_user);
+  return findAllProducts(user.role_user, user.id_user);
 };
 
 const getProductById = async (id_product, user) => {
@@ -90,7 +90,11 @@ const getProductById = async (id_product, user) => {
     throw new AppError("ID do produto inválido", 400);
   }
 
-  const product = await findProductById(productId, user.role_user);
+  const product = await findProductById(
+    productId,
+    user.role_user,
+    user.id_user,
+  );
 
   if (!product) {
     throw new AppError("Produto não encontrado", 404);
@@ -119,7 +123,7 @@ const createProductService = async (data, user) => {
     throw new AppError("Já existe um produto cadastrado com este código", 409);
   }
 
-  return await createProduct(
+  return createProduct(
     name_product.trim(),
     normalizeOptionalField(description_product),
     normalizedCode,
@@ -145,7 +149,11 @@ const updateProductService = async (data, id_product, user) => {
     throw new AppError("ID do produto inválido", 400);
   }
 
-  const existingProduct = await findProductById(productId, user.role_user);
+  const existingProduct = await findProductById(
+    productId,
+    user.role_user,
+    user.id_user,
+  );
 
   if (!existingProduct) {
     throw new AppError("Produto não encontrado", 404);
@@ -162,7 +170,7 @@ const updateProductService = async (data, id_product, user) => {
     );
   }
 
-  return await updateProduct(
+  return updateProduct(
     name_product.trim(),
     normalizeOptionalField(description_product),
     normalizedCode,
@@ -181,7 +189,7 @@ const activateProductService = async (id_product, user) => {
     throw new AppError("Este produto já está ativo", 400);
   }
 
-  return await activateProduct(product.id_product);
+  return activateProduct(product.id_product);
 };
 
 // DESATIVAÇÃO
@@ -194,7 +202,7 @@ const deactivateProductService = async (id_product, user) => {
     throw new AppError("Este produto já está inativo", 400);
   }
 
-  return await deactivateProduct(product.id_product);
+  return deactivateProduct(product.id_product);
 };
 
 // EXCLUSÃO DEFINITIVA
@@ -207,8 +215,13 @@ const deleteProductService = async (id_product, user) => {
     throw new AppError("ID do produto inválido", 400);
   }
 
-  // Busca o produto independentemente do status ativo/inativo.
-  const existingProduct = await findProductById(productId, "MASTER");
+  // Busca independentemente do status ativo/inativo.
+  // MASTER tem acesso administrativo ao catálogo completo.
+  const existingProduct = await findProductById(
+    productId,
+    "MASTER",
+    user.id_user,
+  );
 
   if (!existingProduct) {
     throw new AppError("Produto não encontrado", 404);
