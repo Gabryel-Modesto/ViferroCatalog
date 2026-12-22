@@ -1,25 +1,63 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
+/* ========================================
+   IDENTIDADE VISUAL — VIFERRO
+======================================== */
 
 :root {
-  /* Identidade Viferro */
-  --color-primary: #EDB856;
-  --color-primary-dark: #1A1A1A;
-  --color-accent: #EDB856;
+  /* Cores oficiais da marca */
+  --color-primary: #ffb719;
+  --color-primary-dark: #303030;
+  --color-secondary: #06234a;
+  --color-secondary-dark: #041a36;
+  --color-accent: #ffb719;
+
+  /* Estados e interações */
+  --color-primary-hover: #e6a20d;
+  --color-secondary-hover: #0b315f;
 
   /* Textos */
-  --color-text: #252525;
+  --color-text: #303030;
   --color-text-secondary: #777777;
+  --color-text-light: #ffffff;
 
   /* Superfícies */
-  --color-background: #F7F7F7;
-  --color-white: #FFFFFF;
-  --color-border: #E5E5E5;
+  --color-background: #f5f5f5;
+  --color-white: #ffffff;
+  --color-surface: #ffffff;
+  --color-border: #e5e5e5;
+
+  /* Sidebar */
+  --color-sidebar: #06234a;
+  --color-sidebar-hover: #0b315f;
+  --color-sidebar-active: #24466c;
+  --color-sidebar-text: #ffffff;
+  --color-sidebar-muted: #b8c5d5;
+
+  /* Feedback */
+  --color-success: #198754;
+  --color-danger: #dc3545;
+  --color-warning: #ffb719;
+  --color-info: #0d6efd;
 
   /* Tipografia */
-  --font-primary: 'Inter', sans-serif;
+  --font-primary: "Inter", sans-serif;
+
+  /* Bordas e sombras */
+  --border-radius-sm: 6px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  /* Transições */
+  --transition-default: 0.2s ease;
 }
 
+/* ========================================
+   RESET GLOBAL
+======================================== */
 
 * {
   margin: 0;
@@ -27,12 +65,25 @@
   box-sizing: border-box;
 }
 
+/* ========================================
+   DOCUMENTO
+======================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: var(--font-primary);
   background: var(--color-background);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* ========================================
+   ELEMENTOS PADRÃO
+======================================== */
 
 button,
 input,
@@ -49,6 +100,41 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+/* ========================================
+   SELEÇÃO DE TEXTO
+======================================== */
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+/* ========================================
+   SCROLLBAR
+======================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5c5c5;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #999999;
+}
+
+/* ========================================
+   ROOT DA APLICAÇÃO
+======================================== */
 
 #root {
   min-height: 100vh;

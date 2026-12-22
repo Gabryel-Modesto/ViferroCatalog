@@ -1,7 +1,11 @@
 .container {
   width: 100%;
-  padding: 28px;
-  color: #1e293b;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  color: var(--color-text);
 }
 
 .header {
@@ -13,7 +17,7 @@
 }
 
 .eyebrow {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -23,12 +27,12 @@
   margin: 6px 0;
   font-size: 28px;
   font-weight: 700;
-  color: #172033;
+  color: var(--color-primary-dark);
 }
 
 .header p {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 
@@ -38,20 +42,21 @@
   justify-content: center;
   gap: 9px;
   padding: 11px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #2563eb;
-  color: #fff;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--border-radius-md);
+  background: var(--color-primary);
+  color: var(--color-primary-dark);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition:
-    background 0.2s,
-    transform 0.2s;
+    background var(--transition-default),
+    transform var(--transition-default);
 }
 
 .primaryButton:hover {
-  background: #1d4ed8;
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
   transform: translateY(-1px);
 }
 
@@ -67,14 +72,14 @@
   align-items: center;
   padding: 12px 16px;
   margin-bottom: 18px;
-  border-radius: 8px;
+  border-radius: var(--border-radius-md);
   font-size: 13px;
 }
 
 .notice {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: #fff8e6;
+  color: #805600;
+  border: 1px solid #f3d58a;
 }
 
 .error {
@@ -104,9 +109,10 @@
   align-items: center;
   gap: 15px;
   padding: 20px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .statIcon {
@@ -117,8 +123,8 @@
   height: 43px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #fff3d5;
+  color: var(--color-secondary);
   font-size: 21px;
   font-weight: 700;
 }
@@ -129,8 +135,8 @@
 }
 
 .inactiveIcon {
-  background: #fff7ed;
-  color: #ea580c;
+  background: #fff3d5;
+  color: #9a6700;
 }
 
 .statCard div:last-child {
@@ -140,20 +146,21 @@
 }
 
 .statCard span {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 
 .statCard strong {
-  color: #172033;
+  color: var(--color-primary-dark);
   font-size: 24px;
 }
 
 .content {
   overflow: hidden;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .toolbar {
@@ -162,7 +169,7 @@
   align-items: center;
   gap: 16px;
   padding: 20px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .searchBox {
@@ -172,9 +179,14 @@
   width: 100%;
   max-width: 380px;
   padding: 10px 13px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  color: #64748b;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  color: var(--color-text-secondary);
+}
+
+.searchBox:focus-within {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(6, 35, 74, 0.08);
 }
 
 .searchBox span {
@@ -185,7 +197,7 @@
   width: 100%;
   border: none;
   outline: none;
-  color: #1e293b;
+  color: var(--color-text);
   background: transparent;
   font-size: 13px;
 }
@@ -203,12 +215,17 @@
 .toolbarActions select {
   min-width: 145px;
   padding: 10px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
   outline: none;
-  background: #fff;
-  color: #475569;
+  background: var(--color-white);
+  color: var(--color-text);
   font-size: 13px;
+}
+
+.toolbarActions select:focus {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(6, 35, 74, 0.08);
 }
 
 .refreshButton {
@@ -217,16 +234,20 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #fff;
-  color: #475569;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-white);
+  color: var(--color-secondary);
   font-size: 22px;
   cursor: pointer;
+  transition:
+    background var(--transition-default),
+    border-color var(--transition-default);
 }
 
 .refreshButton:hover {
-  background: #f8fafc;
+  background: #f5f7fa;
+  border-color: #cbd5e1;
 }
 
 .refreshButton:disabled {
@@ -253,7 +274,7 @@
 
 .tableHeader h2 {
   margin: 0 0 5px;
-  color: #1e293b;
+  color: var(--color-text);
   font-size: 15px;
 }
 
@@ -276,8 +297,8 @@
 
 .table th {
   padding: 13px 20px;
-  background: #f8fafc;
-  color: #64748b;
+  background: #f5f7fa;
+  color: var(--color-secondary);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -286,13 +307,17 @@
 
 .table td {
   padding: 15px 20px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #edf0f3;
   color: #475569;
   font-size: 13px;
 }
 
+.table tbody tr {
+  transition: background var(--transition-default);
+}
+
 .table tbody tr:hover {
-  background: #fafcff;
+  background: #fafbfd;
 }
 
 .companyName {
@@ -302,7 +327,7 @@
 }
 
 .companyName strong {
-  color: #1e293b;
+  color: var(--color-text);
   font-weight: 600;
 }
 
@@ -313,14 +338,14 @@
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #fff3d5;
+  color: var(--color-secondary);
   font-size: 14px;
   font-weight: 700;
 }
 
 .idText {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-family: monospace;
 }
 
@@ -351,8 +376,6 @@
   background: currentColor;
 }
 
-/* AÇÕES DA TABELA */
-
 .actionsColumn {
   text-align: right;
 }
@@ -381,40 +404,34 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background 0.2s,
-    border-color 0.2s;
+    background var(--transition-default),
+    border-color var(--transition-default);
 }
 
-/* EDITAR */
-
 .editButton {
-  border: 1px solid #dbeafe;
-  background: #eff6ff;
-  color: #2563eb;
+  border: 1px solid #d9e2ec;
+  background: #f2f5f9;
+  color: var(--color-secondary);
 }
 
 .editButton:hover {
-  background: #dbeafe;
+  background: #e7edf4;
 }
 
-/* DOMÍNIOS */
-
 .domainsButton {
-  border: 1px solid #dbe2ea;
-  background: #f8fafc;
-  color: #334155;
+  border: 1px solid #d9e2ec;
+  background: #fff;
+  color: var(--color-secondary);
 }
 
 .domainsButton:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
+  background: #f5f7fa;
+  border-color: #b8c5d5;
 }
 
 .domainsButton svg {
   flex-shrink: 0;
 }
-
-/* DESATIVAR */
 
 .deactivateButton {
   border: 1px solid #fee2e2;
@@ -426,8 +443,6 @@
   background: #fee2e2;
 }
 
-/* ATIVAR */
-
 .activateButton {
   border: 1px solid #d1fae5;
   background: #ecfdf5;
@@ -438,17 +453,15 @@
   background: #d1fae5;
 }
 
-/* FOCO ACESSÍVEL */
-
 .editButton:focus-visible,
 .domainsButton:focus-visible,
 .activateButton:focus-visible,
-.deactivateButton:focus-visible {
-  outline: 2px solid #64748b;
+.deactivateButton:focus-visible,
+.primaryButton:focus-visible,
+.refreshButton:focus-visible {
+  outline: 2px solid var(--color-secondary);
   outline-offset: 2px;
 }
-
-/* ESTADOS DE CARREGAMENTO E LISTA VAZIA */
 
 .stateMessage {
   display: flex;
@@ -462,7 +475,7 @@
 
 .stateMessage h3 {
   margin: 12px 0 5px;
-  color: #1e293b;
+  color: var(--color-text);
   font-size: 15px;
 }
 
@@ -473,7 +486,7 @@
 }
 
 .emptyIcon {
-  color: #94a3b8;
+  color: var(--color-secondary);
   font-size: 35px;
 }
 
@@ -481,18 +494,12 @@
   width: 30px;
   height: 30px;
   border: 3px solid #e2e8f0;
-  border-top-color: #2563eb;
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
-/* RESPONSIVIDADE */
-
 @media (max-width: 1100px) {
-  .container {
-    padding: 20px;
-  }
-
   .table th,
   .table td {
     padding-left: 12px;
@@ -532,10 +539,6 @@
 }
 
 @media (max-width: 600px) {
-  .container {
-    padding: 16px;
-  }
-
   .header {
     align-items: flex-start;
     flex-direction: column;

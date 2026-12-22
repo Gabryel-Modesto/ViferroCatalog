@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -123,8 +122,7 @@ function Users() {
         user.email_user?.toLowerCase().includes(normalizedSearch) ||
         String(user.id_user).includes(normalizedSearch);
 
-      const matchesRole =
-        roleFilter === "ALL" || user.role_user === roleFilter;
+      const matchesRole = roleFilter === "ALL" || user.role_user === roleFilter;
 
       const matchesStatus =
         statusFilter === "ALL" ||
@@ -412,9 +410,7 @@ function Users() {
           >
             <option value="ALL">Todos os perfis</option>
 
-            {isMaster && (
-              <option value="ADMIN">Administrador</option>
-            )}
+            {isMaster && <option value="ADMIN">Administrador</option>}
 
             <option value="SELLER">Vendedor</option>
             <option value="USER">Usuário</option>
@@ -444,9 +440,7 @@ function Users() {
 
             <strong>Nenhum usuário encontrado</strong>
 
-            <span>
-              Tente alterar os filtros ou cadastre um novo usuário.
-            </span>
+            <span>Tente alterar os filtros ou cadastre um novo usuário.</span>
           </div>
         ) : (
           <div className={styles.tableWrapper}>
@@ -465,8 +459,7 @@ function Users() {
               <tbody>
                 {filteredUsers.map((user) => {
                   const region = regions.find(
-                    (item) =>
-                      Number(item.id_region) === Number(user.id_region),
+                    (item) => Number(item.id_region) === Number(user.id_region),
                   );
 
                   return (
@@ -500,9 +493,7 @@ function Users() {
                       </td>
 
                       {/* REGIÃO */}
-                      <td>
-                        {region?.name_region || `#${user.id_region}`}
-                      </td>
+                      <td>{region?.name_region || `#${user.id_region}`}</td>
 
                       {/* EMPRESA */}
                       <td>

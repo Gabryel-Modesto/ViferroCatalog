@@ -55,23 +55,25 @@
 
 .primaryButton {
   min-width: 180px;
-  background: #1a1a1a;
-  color: #ffffff;
-  border: none;
+  background: var(--color-primary);
+  color: var(--color-primary-dark);
+  border: 1px solid var(--color-primary);
 }
 
 .primaryButton:hover {
-  background: #333333;
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .secondaryButton {
-  background: #ffffff;
-  color: #303846;
-  border: 1px solid #d5d9e0;
+  background: var(--color-white);
+  color: var(--color-secondary);
+  border: 1px solid var(--color-secondary);
 }
 
 .secondaryButton:hover {
-  background: #f5f6f8;
+  background: #eef3f8;
+  border-color: var(--color-secondary-hover);
 }
 
 .primaryButton:disabled,
@@ -108,8 +110,8 @@
 }
 
 .blue {
-  color: #3975d7;
-  background: #eaf1ff;
+  color: var(--color-secondary);
+  background: #eaf0f7;
 }
 
 .green {
@@ -118,8 +120,8 @@
 }
 
 .orange {
-  color: #d58b27;
-  background: #fff4df;
+  color: var(--color-primary-dark);
+  background: #fff3d5;
 }
 
 .red {
@@ -266,8 +268,8 @@
 }
 
 .contractNumber {
-  font-weight: 600;
-  color: var(--color-primary);
+  font-weight: 700;
+  color: var(--color-secondary);
 }
 
 .contractName {
@@ -487,9 +489,9 @@
   overflow-y: auto;
   padding: 26px;
   box-sizing: border-box;
-  background: #ffffff;
-  color: #202631;
-  border: 1px solid #e5e7eb;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
   opacity: 1;
@@ -504,13 +506,13 @@
 }
 
 .modalHeader h2 {
-  color: #202631;
+  color: var(--color-text);
   font-size: 21px;
   margin: 0 0 7px;
 }
 
 .modalHeader p {
-  color: #687386;
+  color: var(--color-text-secondary);
   font-size: 13px;
   margin: 0;
 }
@@ -550,7 +552,7 @@
 }
 
 .formGroup label {
-  color: #303846;
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 600;
 }
@@ -561,11 +563,11 @@
   width: 100%;
   min-height: 43px;
   padding: 10px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   outline: none;
-  background: #ffffff;
-  color: #202631;
+  background: var(--color-white);
+  color: var(--color-text);
   font-family: inherit;
   font-size: 13px;
   box-sizing: border-box;
@@ -579,8 +581,8 @@
 .formGroup input:focus,
 .formGroup select:focus,
 .formGroup textarea:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(48, 104, 180, 0.1);
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(6, 35, 74, 0.1);
 }
 
 .formGroup input::placeholder,
@@ -598,13 +600,14 @@
 }
 
 .modalFooter .secondaryButton {
-  background: #ffffff;
-  color: #303846;
-  border: 1px solid #d1d5db;
+  background: var(--color-white);
+  color: var(--color-secondary);
+  border: 1px solid var(--color-secondary);
 }
 
 .modalFooter .secondaryButton:hover {
-  background: #f5f6f8;
+  background: #eef3f8;
+  border-color: var(--color-secondary-hover);
 }
 
 /* RESPONSIVIDADE */
@@ -847,16 +850,16 @@
   gap: 10px;
   min-height: 43px;
   padding: 0 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  color: #687386;
-  background: #ffffff;
+  color: var(--color-text-secondary);
+  background: var(--color-white);
   box-sizing: border-box;
 }
 
 .productSearchBox:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(48, 104, 180, 0.1);
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(6, 35, 74, 0.1);
 }
 
 .productSearchBox input {
@@ -864,7 +867,7 @@
   border: none;
   outline: none;
   background: transparent;
-  color: #202631;
+  color: var(--color-text);
   font-family: inherit;
   font-size: 13px;
 }
@@ -890,24 +893,24 @@
   gap: 12px;
   width: 100%;
   padding: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: #ffffff;
-  color: #303846;
+  background: var(--color-white);
+  color: var(--color-text);
   text-align: left;
   cursor: pointer;
   transition: 0.2s ease;
 }
 
 .availableProduct:hover {
-  border-color: var(--color-primary);
-  background: #f8faff;
+  border-color: var(--color-secondary);
+  background: #f3f6fa;
 }
 
 .availableProductSelected {
-  border-color: var(--color-primary);
-  background: #eff6ff;
-  color: var(--color-primary);
+  border-color: var(--color-secondary);
+  background: #eaf0f7;
+  color: var(--color-secondary);
 }
 
 .availableProductInfo {
@@ -1066,6 +1069,103 @@
 
   .removeManagedProductButton,
   .restoreManagedProductButton {
+    width: 100%;
+  }
+}
+
+/* TEXTO AUXILIAR DOS FORMULÁRIOS */
+.formHint {
+  margin: 12px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ACABAMENTO E ACESSIBILIDADE */
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.iconButton:focus-visible,
+.actionMenu button:focus-visible,
+.availableProduct:focus-visible,
+.closeButton:focus-visible {
+  outline: 3px solid rgba(255, 183, 25, 0.45);
+  outline-offset: 2px;
+}
+
+.table tbody tr:hover {
+  background: #fafbfd;
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding-bottom: 24px;
+  }
+}
+
+/* PADRÃO DE DIMENSÕES DOS BOTÕES */
+.primaryButton,
+.secondaryButton,
+.removeManagedProductButton,
+.restoreManagedProductButton {
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.primaryButton {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.primaryButton:hover:not(:disabled) {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+}
+
+.secondaryButton {
+  border: 1px solid var(--color-secondary);
+  background: var(--color-white);
+  color: var(--color-secondary);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  border-color: var(--color-secondary-hover);
+  background: #eef3f8;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.removeManagedProductButton:disabled,
+.restoreManagedProductButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.removeManagedProductButton:focus-visible,
+.restoreManagedProductButton:focus-visible {
+  outline: 3px solid rgba(255, 183, 25, 0.4);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .modalFooter .primaryButton,
+  .modalFooter .secondaryButton,
+  .modalFooter .removeManagedProductButton,
+  .modalFooter .restoreManagedProductButton {
     width: 100%;
   }
 }

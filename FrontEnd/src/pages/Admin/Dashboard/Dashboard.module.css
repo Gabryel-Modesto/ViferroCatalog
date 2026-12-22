@@ -1,10 +1,67 @@
+/* ========================================
+   DASHBOARD
+======================================== */
+
 .dashboard {
   display: flex;
   flex-direction: column;
   gap: 30px;
+  width: 100%;
+  min-width: 0;
 }
 
-/* WELCOME */
+.dashboardSection {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* ========================================
+   ESTADOS DE CARREGAMENTO E ERRO
+======================================== */
+
+.feedbackState {
+  min-height: 220px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 30px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+
+  background: var(--color-white);
+  color: var(--color-text-secondary);
+
+  text-align: center;
+  font-size: 13px;
+}
+
+.loadingIndicator {
+  width: 30px;
+  height: 30px;
+
+  border: 3px solid #e8e8e8;
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+
+  animation: dashboardSpin 0.8s linear infinite;
+}
+
+@keyframes dashboardSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========================================
+   CABEÇALHO
+======================================== */
+
 .welcome {
   display: flex;
   align-items: flex-end;
@@ -13,21 +70,26 @@
 }
 
 .eyebrow {
-  color: var(--color-primary-dark);
+  display: inline-block;
+
+  color: var(--color-secondary);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 1.5px;
 }
 
 .welcome h1 {
   margin-top: 9px;
+
   color: var(--color-text);
   font-size: 28px;
   font-weight: 700;
+  letter-spacing: -0.6px;
 }
 
 .welcome p {
   margin-top: 8px;
+
   color: var(--color-text-secondary);
   font-size: 13px;
   line-height: 1.6;
@@ -37,16 +99,23 @@
   display: flex;
   align-items: center;
   gap: 8px;
+
   padding: 10px 13px;
+
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
+
   background: var(--color-white);
   color: var(--color-text-secondary);
+
   font-size: 11px;
   white-space: nowrap;
 }
 
-/* INDICATORS */
+/* ========================================
+   INDICADORES
+======================================== */
+
 .indicators {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -54,11 +123,28 @@
 }
 
 .indicatorCard {
+  position: relative;
+
   min-width: 0;
-  padding: 20px;
+  padding: 21px;
+
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--border-radius-lg);
+
   background: var(--color-white);
+
+  box-shadow: var(--shadow-sm);
+
+  transition:
+    transform var(--transition-default),
+    box-shadow var(--transition-default),
+    border-color var(--transition-default);
+}
+
+.indicatorCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 183, 25, 0.65);
+  box-shadow: var(--shadow-md);
 }
 
 .indicatorTop {
@@ -75,53 +161,63 @@
 }
 
 .indicatorIcon {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   flex-shrink: 0;
-  border-radius: 7px;
-  background: #f7f0e3;
+
+  border-radius: var(--border-radius-md);
+
+  background: #fff3d5;
   color: var(--color-primary-dark);
 }
 
 .indicatorValue {
   display: block;
   margin-top: 19px;
+
   color: var(--color-text);
-  font-size: 27px;
+  font-size: 29px;
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.8px;
 }
 
 .indicatorDescription {
   display: block;
-  margin-top: 5px;
+  margin-top: 8px;
+
   color: var(--color-text-secondary);
   font-size: 11px;
+  line-height: 1.5;
 }
 
-/* SECTION HEADINGS */
-.sectionHeading h2,
-.panelHeader h2 {
+/* ========================================
+   TÍTULOS DAS SEÇÕES
+======================================== */
+
+.sectionHeading h2 {
   color: var(--color-text);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.2px;
 }
 
-.sectionHeading p,
-.panelHeader p {
+.sectionHeading p {
   margin-top: 5px;
+
   color: var(--color-text-secondary);
   font-size: 11px;
+  line-height: 1.5;
 }
 
-/* QUICK ACTIONS */
-.quickActions {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
+/* ========================================
+   AÇÕES RÁPIDAS
+======================================== */
 
 .actionGrid {
   display: grid;
@@ -131,38 +227,58 @@
 
 .actionCard {
   min-width: 0;
+
   display: flex;
   align-items: center;
   gap: 13px;
+
   padding: 18px;
+
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--border-radius-lg);
+
   background: var(--color-white);
   text-decoration: none;
+
+  box-shadow: var(--shadow-sm);
+
   transition:
-    border-color 0.2s,
-    transform 0.2s;
+    border-color var(--transition-default),
+    transform var(--transition-default),
+    box-shadow var(--transition-default);
 }
 
 .actionCard:hover {
   border-color: var(--color-primary);
   transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.actionCard:focus-visible,
+.viewAll:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 3px;
 }
 
 .actionIcon {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   flex-shrink: 0;
-  border-radius: 7px;
-  background: #f7f0e3;
-  color: var(--color-primary-dark);
+
+  border-radius: var(--border-radius-md);
+
+  background: #fff3d5;
+  color: var(--color-secondary);
 }
 
-.actionCard > div:nth-child(2) {
+.actionInfo {
   min-width: 0;
+
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -171,6 +287,7 @@
 .actionCard h3 {
   color: var(--color-text);
   font-size: 12px;
+  font-weight: 700;
 }
 
 .actionCard p {
@@ -182,10 +299,23 @@
 .actionArrow {
   flex-shrink: 0;
   margin-left: auto;
-  color: var(--color-text-secondary);
+
+  color: #858585;
+
+  transition:
+    color var(--transition-default),
+    transform var(--transition-default);
 }
 
-/* RECENT PANELS */
+.actionCard:hover .actionArrow {
+  color: var(--color-secondary);
+  transform: translate(2px, -2px);
+}
+
+/* ========================================
+   ATIVIDADES RECENTES
+======================================== */
+
 .recentGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -195,9 +325,13 @@
 .panel {
   min-width: 0;
   padding: 22px;
+
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--border-radius-lg);
+
   background: var(--color-white);
+
+  box-shadow: var(--shadow-sm);
 }
 
 .panelHeader {
@@ -205,26 +339,50 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+
   padding-bottom: 18px;
+
   border-bottom: 1px solid var(--color-border);
+}
+
+.panelHeader h3 {
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.panelHeader p {
+  margin-top: 5px;
+
+  color: var(--color-text-secondary);
+  font-size: 11px;
 }
 
 .viewAll {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--color-primary-dark);
+  gap: 6px;
+
+  color: var(--color-secondary);
+
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+
   text-decoration: none;
   white-space: nowrap;
+
+  transition: color var(--transition-default);
 }
 
 .viewAll:hover {
-  text-decoration: underline;
+  color: var(--color-primary-hover);
 }
 
-/* USERS */
+/* ========================================
+   LISTAS DE USUÁRIOS E CONTRATOS
+======================================== */
+
 .userList,
 .contractList {
   display: flex;
@@ -234,11 +392,14 @@
 .userItem,
 .contractItem {
   min-width: 0;
+
   display: flex;
   align-items: center;
   gap: 11px;
+
   padding: 15px 0;
-  border-bottom: 1px solid var(--color-border);
+
+  border-bottom: 1px solid #eeeeee;
 }
 
 .userItem:last-child,
@@ -246,23 +407,37 @@
   border-bottom: none;
 }
 
+/* ========================================
+   AVATAR DE USUÁRIO
+======================================== */
+
 .userAvatar {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   flex-shrink: 0;
+
   border-radius: 50%;
-  background: #edf0f3;
-  color: var(--color-text);
-  font-size: 11px;
+
+  background: var(--color-secondary);
+  color: #ffffff;
+
+  font-size: 12px;
   font-weight: 700;
 }
+
+/* ========================================
+   INFORMAÇÕES
+======================================== */
 
 .userInfo,
 .contractInfo {
   min-width: 0;
+
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -272,8 +447,11 @@
 .userInfo strong,
 .contractInfo strong {
   overflow: hidden;
+
   color: var(--color-text);
   font-size: 11px;
+  font-weight: 700;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -281,45 +459,67 @@
 .userInfo span,
 .contractInfo span {
   overflow: hidden;
+
   color: var(--color-text-secondary);
   font-size: 10px;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* CONTRACTS */
+.userInfo small {
+  color: var(--color-secondary);
+  font-size: 10px;
+}
+
+/* ========================================
+   CONTRATOS
+======================================== */
+
 .contractIcon {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   flex-shrink: 0;
-  border-radius: 7px;
-  background: #f7f0e3;
-  color: var(--color-primary-dark);
+
+  border-radius: var(--border-radius-md);
+
+  background: #fff3d5;
+  color: var(--color-secondary);
 }
 
 .contractDate {
   display: flex;
   align-items: center;
   gap: 5px;
+
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.4;
 }
 
 .contractDate svg {
   flex-shrink: 0;
+  color: var(--color-secondary);
 }
 
-/* STATUS */
+/* ========================================
+   STATUS
+======================================== */
+
 .status {
   flex-shrink: 0;
-  padding: 5px 8px;
+
+  padding: 5px 9px;
+
   border-radius: 20px;
+
   font-size: 9px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .active {
@@ -328,11 +528,26 @@
 }
 
 .pending {
-  background: #fff4df;
-  color: #a56b13;
+  background: #fff3d5;
+  color: #8a5a00;
 }
 
-/* RESPONSIVE */
+/* ========================================
+   MENSAGENS VAZIAS
+======================================== */
+
+.emptyMessage {
+  padding: 22px 0;
+
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
 @media (max-width: 1100px) {
   .indicators {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -351,6 +566,10 @@
   .welcome {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .date {
+    align-self: flex-start;
   }
 }
 
@@ -381,15 +600,39 @@
   }
 
   .indicatorValue {
+    margin-top: 15px;
     font-size: 23px;
+  }
+
+  .indicatorDescription {
+    font-size: 10px;
+  }
+
+  .actionCard {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .actionIcon {
+    width: 36px;
+    height: 36px;
   }
 
   .panel {
     padding: 16px;
   }
 
+  .panelHeader h3 {
+    font-size: 14px;
+  }
+
   .userItem,
   .contractItem {
     gap: 8px;
+  }
+
+  .status {
+    padding: 4px 7px;
+    font-size: 8px;
   }
 }

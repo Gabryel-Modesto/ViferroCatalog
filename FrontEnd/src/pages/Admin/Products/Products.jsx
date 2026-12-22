@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -41,7 +40,7 @@ export default function Products() {
     } catch (err) {
       console.error("Erro ao buscar produtos:", err);
       setError(
-        err.response?.data?.message || "Não foi possível carregar os produtos."
+        err.response?.data?.message || "Não foi possível carregar os produtos.",
       );
     } finally {
       setLoading(false);
@@ -57,9 +56,15 @@ export default function Products() {
 
     return products.filter((product) => {
       const matchesSearch =
-        String(product.name_product || "").toLowerCase().includes(term) ||
-        String(product.cod_vale_product || "").toLowerCase().includes(term) ||
-        String(product.description_product || "").toLowerCase().includes(term);
+        String(product.name_product || "")
+          .toLowerCase()
+          .includes(term) ||
+        String(product.cod_vale_product || "")
+          .toLowerCase()
+          .includes(term) ||
+        String(product.description_product || "")
+          .toLowerCase()
+          .includes(term);
 
       const matchesStatus =
         status === "todos" ||
@@ -71,11 +76,11 @@ export default function Products() {
   }, [products, search, status]);
 
   const activeProducts = products.filter(
-    (product) => product.active_product === true
+    (product) => product.active_product === true,
   ).length;
 
   const inactiveProducts = products.filter(
-    (product) => product.active_product === false
+    (product) => product.active_product === false,
   ).length;
 
   function openCreateModal() {
@@ -96,9 +101,10 @@ export default function Products() {
     const isActive = product.active_product === true;
     const action = isActive ? "desativar" : "ativar";
 
-    if (!window.confirm(
-      `Deseja ${action} o produto "${product.name_product}"?`
-    )) return;
+    if (
+      !window.confirm(`Deseja ${action} o produto "${product.name_product}"?`)
+    )
+      return;
 
     setError("");
     setNotice("");
@@ -108,23 +114,21 @@ export default function Products() {
 
       await api.patch(`/api/products/${product.id_product}/${endpoint}`);
 
-      setNotice(
-        `Produto ${isActive ? "desativado" : "ativado"} com sucesso.`
-      );
+      setNotice(`Produto ${isActive ? "desativado" : "ativado"} com sucesso.`);
 
       await loadProducts();
     } catch (err) {
       console.error("Erro ao atualizar produto:", err);
       setError(
         err.response?.data?.message ||
-        "Não foi possível atualizar a situação do produto."
+          "Não foi possível atualizar a situação do produto.",
       );
     }
   }
 
   async function handleDeleteProduct(product) {
     const confirmed = window.confirm(
-      `ATENÇÃO!\n\nDeseja excluir definitivamente o produto "${product.name_product}"?\n\nEssa operação não poderá ser desfeita. Produtos vinculados a contratos não podem ser excluídos.`
+      `ATENÇÃO!\n\nDeseja excluir definitivamente o produto "${product.name_product}"?\n\nEssa operação não poderá ser desfeita. Produtos vinculados a contratos não podem ser excluídos.`,
     );
 
     if (!confirmed) return;
@@ -143,7 +147,7 @@ export default function Products() {
 
       setError(
         err.response?.data?.message ||
-        "Não foi possível excluir o produto. Verifique se existem contratos vinculados."
+          "Não foi possível excluir o produto. Verifique se existem contratos vinculados.",
       );
     }
   }
@@ -250,10 +254,7 @@ export default function Products() {
             disabled={loading}
             title="Atualizar lista"
           >
-            <RefreshCw
-              size={17}
-              className={loading ? styles.spinning : ""}
-            />
+            <RefreshCw size={17} className={loading ? styles.spinning : ""} />
           </button>
         </div>
 
@@ -331,7 +332,9 @@ export default function Products() {
 
                     <td>
                       {product.updated_at
-                        ? new Date(product.updated_at).toLocaleDateString("pt-BR")
+                        ? new Date(product.updated_at).toLocaleDateString(
+                            "pt-BR",
+                          )
                         : "—"}
                     </td>
 
@@ -347,7 +350,9 @@ export default function Products() {
 
                         <button
                           type="button"
-                          title={product.active_product ? "Desativar" : "Ativar"}
+                          title={
+                            product.active_product ? "Desativar" : "Ativar"
+                          }
                           onClick={() => handleToggleStatus(product)}
                         >
                           <Power size={17} />

@@ -23,6 +23,22 @@ function Sidebar({ variant = "client", children, footer }) {
 
   const isAdmin = variant === "admin";
 
+  // Identifica o perfil do usuário
+  const storedUser =
+    localStorage.getItem("user") || sessionStorage.getItem("user");
+
+  let user = {};
+
+  try {
+    user = JSON.parse(storedUser || "{}");
+  } catch {
+    user = {};
+  }
+
+  const role = String(user?.role_user || "").toUpperCase();
+
+  const hasAdminAccess = ["MASTER", "ADMIN"].includes(role);
+
   const adminMenu = [
     {
       label: "Visão geral",
@@ -67,7 +83,6 @@ function Sidebar({ variant = "client", children, footer }) {
 
   const menuItems = isAdmin ? adminMenu : clientMenu;
 
-  // Define a rota de acordo com o layout
   const accountPath = isAdmin ? "/admin/account" : "/account";
 
   function closeSidebar() {
@@ -83,17 +98,11 @@ function Sidebar({ variant = "client", children, footer }) {
         {/* CABEÇALHO */}
         <div className={styles.sidebarHeader}>
           <div className={styles.sidebarBrand}>
-            <span className={styles.brandIcon}>
-              <Store size={21} />
-            </span>
-
-            <div>
-              <strong>Viferro Catalog</strong>
-
-              <span>
-                {isAdmin ? "Painel administrativo" : "Área do cliente"}
-              </span>
-            </div>
+            <img
+              src="/images/viferro-logo.webp"
+              alt="Viferro Ferramentas e Soluções"
+              className={styles.sidebarLogo}
+            />
           </div>
 
           <button
@@ -152,6 +161,19 @@ function Sidebar({ variant = "client", children, footer }) {
 
         {/* RODAPÉ */}
         <div className={styles.sidebarFooter}>
+          {/* PAINEL ADMINISTRATIVO */}
+          {!isAdmin && hasAdminAccess && (
+            <NavLink
+              to="/admin"
+              className={styles.footerLink}
+              onClick={closeSidebar}
+            >
+              <LayoutDashboard size={18} />
+              <span>Painel administrativo</span>
+            </NavLink>
+          )}
+
+          {/* ÁREA DO CLIENTE */}
           {isAdmin && (
             <Link
               to="/contracts"
@@ -176,6 +198,7 @@ function Sidebar({ variant = "client", children, footer }) {
             <span>Minha conta</span>
           </NavLink>
 
+          {/* SAIR */}
           <div className={styles.logoutWrapper}>
             <LogoutButton />
           </div>

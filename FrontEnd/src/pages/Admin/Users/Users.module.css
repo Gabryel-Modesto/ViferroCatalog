@@ -1,9 +1,9 @@
 .page {
   width: 100%;
-  max-width: 1500px;
+  max-width: none;
   min-width: 0;
-  margin: 0 auto;
-  padding: 28px;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -21,7 +21,7 @@
 }
 
 .eyebrow {
-  color: var(--color-primary, #2563eb);
+  color: var(--color-secondary, #06234a);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -49,8 +49,8 @@
   padding: 0 17px;
   border: none;
   border-radius: 7px;
-  background: var(--color-primary-dark, #2563eb);
-  color: #ffffff;
+  background: var(--color-primary, #ffb719);
+  color: var(--color-primary-dark, #303030);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -59,7 +59,7 @@
 }
 
 .primaryButton:hover {
-  background: #1d4ed8;
+  background: #041a36;
   transform: translateY(-1px);
 }
 
@@ -90,8 +90,8 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: 9px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #fff3d5;
+  color: #06234a;
 }
 
 .successIcon {
@@ -100,12 +100,12 @@
 }
 
 .warningIcon {
-  background: #fff7ed;
+  background: #fff3d5;
   color: #ea580c;
 }
 
 .adminIcon {
-  background: #f3e8ff;
+  background: #e8edf4;
   color: #9333ea;
 }
 
@@ -216,9 +216,9 @@
 }
 
 .refreshButton:hover {
-  border-color: #bfdbfe;
-  background: #eff6ff;
-  color: #2563eb;
+  border-color: #c8d4e2;
+  background: #fff3d5;
+  color: #06234a;
 }
 
 .refreshButton:disabled {
@@ -251,8 +251,8 @@
 }
 
 .searchBox:focus-within {
-  border-color: #93bdf2;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  border-color: #8ca2ba;
+  box-shadow: 0 0 0 3px rgba(6, 35, 74, 0.08);
 }
 
 .searchBox input {
@@ -284,7 +284,7 @@
 }
 
 .filters select:focus {
-  border-color: #93bdf2;
+  border-color: #8ca2ba;
 }
 
 /* TABELA */
@@ -347,8 +347,8 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #fff3d5;
+  color: #06234a;
   font-size: 13px;
   font-weight: 700;
 }
@@ -388,20 +388,20 @@
 }
 
 .masterBadge {
-  background: #f3e8ff;
-  color: #7e22ce;
+  background: #e8edf4;
+  color: #06234a;
 }
 
 .adminBadge {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #fff3d5;
+  color: #041a36;
 }
 
 /* NOVO PERFIL: SELLER */
 
 .sellerBadge {
-  background: #fff7ed;
-  color: #c2410c;
+  background: #fff3d5;
+  color: #8a5a00;
 }
 
 .userBadge {
@@ -458,9 +458,9 @@
 }
 
 .iconButton:hover {
-  border-color: #bfdbfe;
-  background: #eff6ff;
-  color: #2563eb;
+  border-color: #c8d4e2;
+  background: #fff3d5;
+  color: #06234a;
 }
 
 .dangerAction {

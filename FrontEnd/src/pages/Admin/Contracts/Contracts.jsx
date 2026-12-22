@@ -66,7 +66,6 @@ function Contracts() {
   const [availableProducts, setAvailableProducts] = useState([]);
   const [productSearch, setProductSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState("");
-  const [productValue, setProductValue] = useState("");
   const [addProductLoading, setAddProductLoading] = useState(false);
   const [addProductSaving, setAddProductSaving] = useState(false);
   const [addProductError, setAddProductError] = useState("");
@@ -361,7 +360,6 @@ function Contracts() {
         .filter((item) => item.valid)
         .map((item) => ({
           cod_vale_product: item.cod_vale_product,
-          value_product: item.value_product,
         }));
 
       const response = await api.post(
@@ -397,7 +395,6 @@ function Contracts() {
     setAvailableProducts([]);
     setProductSearch("");
     setSelectedProduct("");
-    setProductValue("");
     setAddProductError("");
     setAddProductModalOpen(true);
     setSelectedMenu(null);
@@ -443,7 +440,6 @@ function Contracts() {
     setAvailableProducts([]);
     setProductSearch("");
     setSelectedProduct("");
-    setProductValue("");
     setAddProductError("");
   }
 
@@ -471,25 +467,12 @@ function Contracts() {
       return;
     }
 
-    const rawValue = productValue.trim();
-    const normalizedValue = rawValue.includes(",")
-      ? rawValue.replace(/\./g, "").replace(",", ".")
-      : rawValue;
-
-    if (!/^\d{1,13}(\.\d{1,2})?$/.test(normalizedValue)) {
-      setAddProductError(
-        "Informe um valor válido, com no máximo duas casas decimais.",
-      );
-      return;
-    }
-
     try {
       setAddProductSaving(true);
       setAddProductError("");
 
       await api.post(`/api/contracts/${importContract.id_contract}/products`, {
         id_product: Number(selectedProduct),
-        value_product: normalizedValue,
       });
 
       setSuccess("Produto associado ao contrato com sucesso!");
@@ -1138,20 +1121,10 @@ function Contracts() {
                 )}
               </div>
 
-              <div className={styles.formGroup}>
-                <label htmlFor="product-value">
-                  Valor do produto neste contrato (R$) *
-                </label>
-                <input
-                  id="product-value"
-                  type="text"
-                  inputMode="decimal"
-                  placeholder="Ex.: 150,00"
-                  value={productValue}
-                  onChange={(event) => setProductValue(event.target.value)}
-                  required
-                />
-              </div>
+              <p className={styles.formHint}>
+                O valor da associação será definido automaticamente como R$
+                0,00.
+              </p>
 
               <div className={styles.modalFooter}>
                 <button
@@ -1357,8 +1330,9 @@ function Contracts() {
                 <div>
                   <strong>Selecione sua planilha Excel (.xlsx)</strong>
                   <span>
-                    A primeira linha deve conter as colunas cod_vale_product e
-                    value_product.
+                    A primeira linha deve conter a coluna cod_vale_product. O
+                    valor da associação será definido automaticamente como R$
+                    0,00.
                   </span>
                 </div>
               </div>
@@ -1440,7 +1414,7 @@ function Contracts() {
                           <td>{item.row}</td>
                           <td>{item.cod_vale_product || "—"}</td>
                           <td>{item.name_product || "Não encontrado"}</td>
-                          <td>{item.value_product || "—"}</td>
+                          <td>R$ 0,00</td>
                           <td>
                             {item.valid ? (
                               <span className={styles.importStatusValid}>

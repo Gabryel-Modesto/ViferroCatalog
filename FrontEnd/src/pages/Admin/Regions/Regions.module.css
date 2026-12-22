@@ -1,7 +1,11 @@
 .container {
   width: 100%;
-  padding: 28px;
-  color: #1e293b;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  color: var(--color-text);
 }
 
 .header {
@@ -13,7 +17,7 @@
 }
 
 .eyebrow {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -23,12 +27,12 @@
   margin: 6px 0;
   font-size: 28px;
   font-weight: 700;
-  color: #172033;
+  color: var(--color-primary-dark);
 }
 
 .header p {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 
@@ -38,20 +42,21 @@
   justify-content: center;
   gap: 9px;
   padding: 11px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #2563eb;
-  color: #fff;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--border-radius-md);
+  background: var(--color-primary);
+  color: var(--color-primary-dark);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition:
-    background 0.2s,
-    transform 0.2s;
+    background var(--transition-default),
+    transform var(--transition-default);
 }
 
 .primaryButton:hover {
-  background: #1d4ed8;
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
   transform: translateY(-1px);
 }
 
@@ -67,14 +72,14 @@
   align-items: center;
   padding: 12px 16px;
   margin-bottom: 18px;
-  border-radius: 8px;
+  border-radius: var(--border-radius-md);
   font-size: 13px;
 }
 
 .notice {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: #edf4fb;
+  color: var(--color-secondary);
+  border: 1px solid #c8d8e9;
 }
 
 .error {
@@ -104,9 +109,10 @@
   align-items: center;
   gap: 15px;
   padding: 20px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .statIcon {
@@ -117,20 +123,20 @@
   height: 43px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #fff3d5;
+  color: var(--color-secondary);
   font-size: 21px;
   font-weight: 700;
 }
 
 .activeIcon {
   background: #ecfdf5;
-  color: #059669;
+  color: #047857;
 }
 
 .inactiveIcon {
   background: #fff7ed;
-  color: #ea580c;
+  color: #c2410c;
 }
 
 .statCard div:last-child {
@@ -140,20 +146,21 @@
 }
 
 .statCard span {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 
 .statCard strong {
-  color: #172033;
+  color: var(--color-primary-dark);
   font-size: 24px;
 }
 
 .content {
   overflow: hidden;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .toolbar {
@@ -162,7 +169,7 @@
   align-items: center;
   gap: 16px;
   padding: 20px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .searchBox {
@@ -172,9 +179,17 @@
   width: 100%;
   max-width: 380px;
   padding: 10px 13px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  color: #64748b;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  color: var(--color-text-secondary);
+  transition:
+    border-color var(--transition-default),
+    box-shadow var(--transition-default);
+}
+
+.searchBox:focus-within {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(6, 35, 74, 0.09);
 }
 
 .searchBox span {
@@ -185,7 +200,7 @@
   width: 100%;
   border: none;
   outline: none;
-  color: #1e293b;
+  color: var(--color-text);
   background: transparent;
   font-size: 13px;
 }
@@ -203,12 +218,17 @@
 .toolbarActions select {
   min-width: 145px;
   padding: 10px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
   outline: none;
-  background: #fff;
-  color: #475569;
+  background: var(--color-white);
+  color: var(--color-text);
   font-size: 13px;
+}
+
+.toolbarActions select:focus-visible {
+  border-color: var(--color-secondary);
+  outline: 2px solid rgba(6, 35, 74, 0.12);
 }
 
 .refreshButton {
@@ -217,16 +237,20 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #fff;
-  color: #475569;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background: var(--color-white);
+  color: var(--color-secondary);
   font-size: 22px;
   cursor: pointer;
+  transition:
+    background var(--transition-default),
+    border-color var(--transition-default);
 }
 
 .refreshButton:hover {
-  background: #f8fafc;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
 }
 
 .refreshButton:disabled {
@@ -253,12 +277,12 @@
 
 .tableHeader h2 {
   margin: 0 0 5px;
-  color: #1e293b;
+  color: var(--color-primary-dark);
   font-size: 15px;
 }
 
 .tableHeader span {
-  color: #94a3b8;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 
@@ -276,8 +300,8 @@
 
 .table th {
   padding: 13px 20px;
-  background: #f8fafc;
-  color: #64748b;
+  background: #f5f7fa;
+  color: var(--color-secondary);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -286,13 +310,17 @@
 
 .table td {
   padding: 15px 20px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #edf0f4;
   color: #475569;
   font-size: 13px;
 }
 
+.table tbody tr {
+  transition: background var(--transition-default);
+}
+
 .table tbody tr:hover {
-  background: #fafcff;
+  background: #fbfcfe;
 }
 
 .regionName {
@@ -302,7 +330,7 @@
 }
 
 .regionName strong {
-  color: #1e293b;
+  color: var(--color-primary-dark);
   font-weight: 600;
 }
 
@@ -313,14 +341,14 @@
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #fff3d5;
+  color: var(--color-secondary);
   font-size: 14px;
   font-weight: 700;
 }
 
 .idText {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-family: monospace;
 }
 
@@ -364,28 +392,31 @@
 .editButton,
 .activateButton,
 .deactivateButton {
+  min-height: 34px;
   padding: 7px 11px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  transition:
+    background var(--transition-default),
+    border-color var(--transition-default);
 }
 
 .editButton {
-  border: 1px solid #dbeafe;
-  background: #eff6ff;
-  color: #2563eb;
+  border: 1px solid #cbd8e6;
+  background: #edf3f9;
+  color: var(--color-secondary);
 }
 
 .editButton:hover {
-  background: #dbeafe;
+  background: #dce7f2;
 }
 
 .deactivateButton {
   border: 1px solid #fee2e2;
   background: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .deactivateButton:hover {
@@ -402,6 +433,15 @@
   background: #d1fae5;
 }
 
+.editButton:focus-visible,
+.activateButton:focus-visible,
+.deactivateButton:focus-visible,
+.primaryButton:focus-visible,
+.refreshButton:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
 .stateMessage {
   display: flex;
   flex-direction: column;
@@ -414,13 +454,13 @@
 
 .stateMessage h3 {
   margin: 12px 0 5px;
-  color: #1e293b;
+  color: var(--color-primary-dark);
   font-size: 15px;
 }
 
 .stateMessage p {
   margin: 0 0 18px;
-  color: #94a3b8;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 
@@ -433,9 +473,17 @@
   width: 30px;
   height: 30px;
   border: 3px solid #e2e8f0;
-  border-top-color: #2563eb;
+  border-top-color: var(--color-secondary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
+}
+
+@media (max-width: 1100px) {
+  .table th,
+  .table td {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
 }
 
 @media (max-width: 850px) {
@@ -454,10 +502,6 @@
 }
 
 @media (max-width: 600px) {
-  .container {
-    padding: 16px;
-  }
-
   .header {
     align-items: flex-start;
     flex-direction: column;
@@ -477,5 +521,16 @@
 
   .statCard {
     padding: 16px;
+  }
+
+  .actions {
+    gap: 5px;
+  }
+
+  .editButton,
+  .activateButton,
+  .deactivateButton {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }

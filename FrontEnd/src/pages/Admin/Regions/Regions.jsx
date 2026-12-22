@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../../../services/api";
 import RegionsModel from "./RegionsModel.jsx";
@@ -47,9 +46,7 @@ export default function Regions() {
 
   const totalRegions = regions.length;
 
-  const activeRegions = regions.filter(
-    (region) => region.active_region
-  ).length;
+  const activeRegions = regions.filter((region) => region.active_region).length;
 
   const inactiveRegions = totalRegions - activeRegions;
 
@@ -84,7 +81,7 @@ export default function Regions() {
     const confirmation = window.confirm(
       `Deseja realmente ${
         isActive ? "desativar" : "ativar"
-      } a região "${region.name_region}"?`
+      } a região "${region.name_region}"?`,
     );
 
     if (!confirmation) return;
@@ -95,13 +92,9 @@ export default function Regions() {
 
       const endpoint = isActive ? "deactivate" : "activate";
 
-      await api.patch(
-        `/api/regions/${region.id_region}/${endpoint}`
-      );
+      await api.patch(`/api/regions/${region.id_region}/${endpoint}`);
 
-      setNotice(
-        `Região ${isActive ? "desativada" : "ativada"} com sucesso.`
-      );
+      setNotice(`Região ${isActive ? "desativada" : "ativada"} com sucesso.`);
 
       await loadRegions(true);
     } catch (err) {
@@ -123,9 +116,7 @@ export default function Regions() {
         <div>
           <span className={styles.eyebrow}>ADMINISTRAÇÃO</span>
           <h1>Regiões</h1>
-          <p>
-            Gerencie as regiões cadastradas no Viferro Catalog.
-          </p>
+          <p>Gerencie as regiões cadastradas no Viferro Catalog.</p>
         </div>
 
         <button
@@ -141,10 +132,7 @@ export default function Regions() {
       {notice && (
         <div className={styles.notice}>
           <span>{notice}</span>
-          <button
-            onClick={() => setNotice("")}
-            aria-label="Fechar aviso"
-          >
+          <button onClick={() => setNotice("")} aria-label="Fechar aviso">
             ×
           </button>
         </div>
@@ -153,10 +141,7 @@ export default function Regions() {
       {error && (
         <div className={styles.error}>
           <span>{error}</span>
-          <button
-            onClick={() => setError("")}
-            aria-label="Fechar erro"
-          >
+          <button onClick={() => setError("")} aria-label="Fechar erro">
             ×
           </button>
         </div>
@@ -172,9 +157,7 @@ export default function Regions() {
         </article>
 
         <article className={styles.statCard}>
-          <div className={`${styles.statIcon} ${styles.activeIcon}`}>
-            ✓
-          </div>
+          <div className={`${styles.statIcon} ${styles.activeIcon}`}>✓</div>
           <div>
             <span>Regiões ativas</span>
             <strong>{activeRegions}</strong>
@@ -182,9 +165,7 @@ export default function Regions() {
         </article>
 
         <article className={styles.statCard}>
-          <div className={`${styles.statIcon} ${styles.inactiveIcon}`}>
-            !
-          </div>
+          <div className={`${styles.statIcon} ${styles.inactiveIcon}`}>!</div>
           <div>
             <span>Regiões inativas</span>
             <strong>{inactiveRegions}</strong>
@@ -207,9 +188,7 @@ export default function Regions() {
           <div className={styles.toolbarActions}>
             <select
               value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value)
-              }
+              onChange={(event) => setStatusFilter(event.target.value)}
               aria-label="Filtrar por status"
             >
               <option value="all">Todos os status</option>
@@ -224,9 +203,7 @@ export default function Regions() {
               disabled={loading || refreshing}
               title="Atualizar regiões"
             >
-              <span className={refreshing ? styles.spinning : ""}>
-                ↻
-              </span>
+              <span className={refreshing ? styles.spinning : ""}>↻</span>
             </button>
           </div>
         </div>
@@ -293,9 +270,7 @@ export default function Regions() {
                     </td>
 
                     <td>
-                      <span className={styles.idText}>
-                        #{region.id_region}
-                      </span>
+                      <span className={styles.idText}>#{region.id_region}</span>
                     </td>
 
                     <td>
@@ -330,9 +305,7 @@ export default function Regions() {
                           }
                           onClick={() => handleToggleStatus(region)}
                         >
-                          {region.active_region
-                            ? "Desativar"
-                            : "Ativar"}
+                          {region.active_region ? "Desativar" : "Ativar"}
                         </button>
                       </div>
                     </td>

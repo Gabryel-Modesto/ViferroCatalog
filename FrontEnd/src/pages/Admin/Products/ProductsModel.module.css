@@ -6,7 +6,8 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(3px);
 }
 
 .modal {
@@ -15,27 +16,32 @@
   max-height: 90vh;
   overflow-y: auto;
   padding: 26px;
-  border-radius: 10px;
-  background: white;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--color-border, #e5e5e5);
+  border-radius: 12px;
+  background: var(--color-surface, #ffffff);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 16px;
   margin-bottom: 24px;
 }
 
 .header h2 {
-  margin-bottom: 6px;
-  color: var(--color-text);
+  margin: 0 0 6px;
+  color: var(--color-text, #303030);
   font-size: 19px;
+  font-weight: 700;
 }
 
 .header p {
-  color: var(--color-text-secondary);
+  margin: 0;
+  color: var(--color-text-secondary, #777777);
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .closeButton {
@@ -44,15 +50,18 @@
   justify-content: center;
   width: 35px;
   height: 35px;
+  flex-shrink: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--color-text-secondary, #777777);
   cursor: pointer;
+  transition: var(--transition-default, 0.2s ease);
 }
 
 .closeButton:hover {
-  background: var(--color-background);
+  background: #f5f5f5;
+  color: var(--color-text, #303030);
 }
 
 .modal form {
@@ -65,7 +74,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  color: var(--color-text);
+  color: var(--color-text, #303030);
   font-size: 12px;
   font-weight: 600;
 }
@@ -73,38 +82,51 @@
 .modal input,
 .modal textarea {
   width: 100%;
+  min-height: 42px;
   padding: 11px 12px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border, #e5e5e5);
   border-radius: 7px;
   outline: none;
+  background: #ffffff;
+  color: var(--color-text, #303030);
   font-family: inherit;
   font-size: 13px;
   box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .modal input:focus,
 .modal textarea:focus {
-  border-color: var(--color-primary);
+  border-color: #8ca2ba;
+  box-shadow: 0 0 0 3px rgba(6, 35, 74, 0.08);
+}
+
+.modal input::placeholder,
+.modal textarea::placeholder {
+  color: #94a3b8;
 }
 
 .modal textarea {
   resize: vertical;
+  min-height: 90px;
 }
 
 .preview {
   display: flex;
   justify-content: center;
-  max-height: 140px;
+  max-height: 160px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: 7px;
-  background: var(--color-background);
+  border: 1px solid var(--color-border, #e5e5e5);
+  border-radius: 8px;
+  background: #f5f5f5;
 }
 
 .preview img {
   display: block;
   max-width: 100%;
-  max-height: 135px;
+  max-height: 155px;
   object-fit: contain;
 }
 
@@ -117,27 +139,34 @@
 
 .saveButton,
 .cancelButton {
-  padding: 11px 16px;
+  min-height: 40px;
+  padding: 0 16px;
   border-radius: 7px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: var(--transition-default, 0.2s ease);
 }
 
 .saveButton {
-  border: none;
-  background: var(--color-primary-dark);
-  color: white;
+  border: 1px solid var(--color-primary, #ffb719);
+  background: var(--color-primary, #ffb719);
+  color: var(--color-primary-dark, #303030);
 }
 
 .saveButton:hover {
-  opacity: 0.9;
+  border-color: var(--color-primary-hover, #e6a20d);
+  background: var(--color-primary-hover, #e6a20d);
 }
 
 .cancelButton {
-  border: 1px solid var(--color-border);
-  background: white;
-  color: var(--color-text);
+  border: 1px solid var(--color-border, #e5e5e5);
+  background: #ffffff;
+  color: var(--color-text, #303030);
+}
+
+.cancelButton:hover {
+  background: #f5f5f5;
 }
 
 .saveButton:disabled,
@@ -150,15 +179,30 @@
 .error {
   margin-bottom: 16px;
   padding: 12px;
+  border: 1px solid #f3c5c5;
   border-radius: 7px;
   background: #fceaea;
   color: #a52e2e;
   font-size: 13px;
 }
 
+.closeButton:focus-visible,
+.saveButton:focus-visible,
+.cancelButton:focus-visible {
+  outline: 3px solid rgba(6, 35, 74, 0.18);
+  outline-offset: 2px;
+}
+
 @media (max-width: 500px) {
+  .overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
   .modal {
+    max-height: 92vh;
     padding: 20px;
+    border-radius: 14px 14px 0 0;
   }
 
   .actions {

@@ -118,7 +118,10 @@ const Dashboard = () => {
   if (loading) {
     return (
       <div className={styles.dashboard}>
-        <p>Carregando informações do dashboard...</p>
+        <div className={styles.feedbackState}>
+          <div className={styles.loadingIndicator} />
+          <p>Carregando informações do dashboard...</p>
+        </div>
       </div>
     );
   }
@@ -126,13 +129,16 @@ const Dashboard = () => {
   if (error) {
     return (
       <div className={styles.dashboard}>
-        <p>{error}</p>
+        <div className={styles.feedbackState}>
+          <p>{error}</p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className={styles.dashboard}>
+      {/* CABEÇALHO */}
       <div className={styles.welcome}>
         <div>
           <span className={styles.eyebrow}>PAINEL ADMINISTRATIVO</span>
@@ -160,7 +166,7 @@ const Dashboard = () => {
                 <span>{item.title}</span>
 
                 <div className={styles.indicatorIcon}>
-                  <Icon size={20} />
+                  <Icon size={20} strokeWidth={1.9} />
                 </div>
               </div>
 
@@ -173,7 +179,7 @@ const Dashboard = () => {
       </section>
 
       {/* AÇÕES RÁPIDAS */}
-      <section>
+      <section className={styles.dashboardSection}>
         <div className={styles.sectionHeading}>
           <div>
             <h2>Ações rápidas</h2>
@@ -184,47 +190,47 @@ const Dashboard = () => {
         <div className={styles.actionGrid}>
           <Link to="/admin/users" className={styles.actionCard}>
             <div className={styles.actionIcon}>
-              <Users size={21} />
+              <Users size={21} strokeWidth={1.9} />
             </div>
 
-            <div>
+            <div className={styles.actionInfo}>
               <h3>Usuários</h3>
               <p>Gerenciar usuários do sistema</p>
             </div>
 
-            <ArrowUpRight className={styles.actionArrow} size={18} />
+            <ArrowUpRight className={styles.actionArrow} size={19} />
           </Link>
 
           <Link to="/admin/contracts" className={styles.actionCard}>
             <div className={styles.actionIcon}>
-              <FileText size={21} />
+              <FileText size={21} strokeWidth={1.9} />
             </div>
 
-            <div>
+            <div className={styles.actionInfo}>
               <h3>Contratos</h3>
               <p>Gerenciar contratos cadastrados</p>
             </div>
 
-            <ArrowUpRight className={styles.actionArrow} size={18} />
+            <ArrowUpRight className={styles.actionArrow} size={19} />
           </Link>
 
           <Link to="/admin/products" className={styles.actionCard}>
             <div className={styles.actionIcon}>
-              <Package size={21} />
+              <Package size={21} strokeWidth={1.9} />
             </div>
 
-            <div>
+            <div className={styles.actionInfo}>
               <h3>Produtos</h3>
               <p>Gerenciar catálogo de produtos</p>
             </div>
 
-            <ArrowUpRight className={styles.actionArrow} size={18} />
+            <ArrowUpRight className={styles.actionArrow} size={19} />
           </Link>
         </div>
       </section>
 
       {/* ATIVIDADES RECENTES */}
-      <section>
+      <section className={styles.dashboardSection}>
         <div className={styles.sectionHeading}>
           <div>
             <h2>Atividades recentes</h2>
@@ -242,7 +248,8 @@ const Dashboard = () => {
               </div>
 
               <Link to="/admin/users" className={styles.viewAll}>
-                Ver todos <ArrowRight size={15} />
+                Ver todos
+                <ArrowRight size={15} />
               </Link>
             </div>
 
@@ -271,7 +278,9 @@ const Dashboard = () => {
                   </div>
                 ))
               ) : (
-                <p>Nenhum usuário cadastrado.</p>
+                <p className={styles.emptyMessage}>
+                  Nenhum usuário cadastrado.
+                </p>
               )}
             </div>
           </div>
@@ -285,7 +294,8 @@ const Dashboard = () => {
               </div>
 
               <Link to="/admin/contracts" className={styles.viewAll}>
-                Ver todos <ArrowRight size={15} />
+                Ver todos
+                <ArrowRight size={15} />
               </Link>
             </div>
 
@@ -297,7 +307,7 @@ const Dashboard = () => {
                     key={contract.id_contract}
                   >
                     <div className={styles.contractIcon}>
-                      <FileText size={19} />
+                      <FileText size={19} strokeWidth={1.9} />
                     </div>
 
                     <div className={styles.contractInfo}>
@@ -327,7 +337,9 @@ const Dashboard = () => {
                   </div>
                 ))
               ) : (
-                <p>Nenhum contrato cadastrado.</p>
+                <p className={styles.emptyMessage}>
+                  Nenhum contrato cadastrado.
+                </p>
               )}
             </div>
           </div>
