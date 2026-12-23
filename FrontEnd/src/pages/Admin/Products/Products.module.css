@@ -489,3 +489,46 @@
     padding: 18px 15px;
   }
 }
+
+/* PADRÃO DOS BOTÕES PRINCIPAIS DE CADASTRO */
+.header > .primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 180px;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 1px solid var(--color-primary, #ffb719);
+  border-radius: 8px;
+  background: var(--color-primary, #ffb719);
+  color: var(--color-primary-dark, #303030);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.header > .primaryButton:hover:not(:disabled) {
+  background: var(--color-primary-hover, #e6a20d);
+  border-color: var(--color-primary-hover, #e6a20d);
+  transform: translateY(-1px);
+}
+
+.header > .primaryButton:focus-visible {
+  outline: 3px solid rgba(6, 35, 74, 0.2);
+  outline-offset: 2px;
+}
+
+.header > .primaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
