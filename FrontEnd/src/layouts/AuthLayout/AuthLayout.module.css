@@ -1,9 +1,12 @@
 .authLayout {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: var(--color-white);
 }
+
+/* PAINEL INSTITUCIONAL */
 
 .authBrand {
   background: var(--color-primary-dark);
@@ -26,30 +29,28 @@
   background: var(--color-primary);
 }
 
-.brandHeader,
-.brandContent,
-.brandFooter {
+/* LOGO OFICIAL */
+
+.brandHeader {
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
 }
 
 .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  border: 2px solid var(--color-primary);
-  padding: 8px 12px;
+  display: block;
+  width: 210px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
-.logoSymbol {
-  color: var(--color-primary);
-  font-size: 30px;
-}
+/* CONTEÚDO INSTITUCIONAL */
 
 .brandContent {
+  position: relative;
+  z-index: 1;
   max-width: 460px;
 }
 
@@ -78,15 +79,22 @@
   color: #c4c4c4;
   font-size: 16px;
   line-height: 1.8;
+  margin: 0;
 }
 
+/* RODAPÉ */
+
 .brandFooter {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   gap: 16px;
   color: #a0a0a0;
   font-size: 12px;
 }
+
+/* PAINEL DE AUTENTICAÇÃO */
 
 .authContent {
   display: flex;
@@ -98,8 +106,10 @@
 
 .contentContainer {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
 }
+
+/* RESPONSIVIDADE */
 
 @media (max-width: 768px) {
   .authLayout {
@@ -109,6 +119,10 @@
   .authBrand {
     min-height: 280px;
     padding: 28px;
+  }
+
+  .logo {
+    width: 180px;
   }
 
   .brandContent {

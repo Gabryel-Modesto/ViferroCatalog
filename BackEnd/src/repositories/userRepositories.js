@@ -39,7 +39,6 @@ const findUserById = async (id_user) => {
   return result.rows[0] || null;
 };
 
-
 const findUserPasswordById = async (id_user) => {
   const result = await pool.query(
     `SELECT password_user
@@ -50,7 +49,6 @@ const findUserPasswordById = async (id_user) => {
 
   return result.rows[0] || null;
 };
-
 
 const findByEmail = async (email_user) => {
   const result = await pool.query(
@@ -63,7 +61,8 @@ const findByEmail = async (email_user) => {
       company_id,
       active_user
      FROM users
-     WHERE email_user = $1`,
+     WHERE LOWER(TRIM(email_user)) = LOWER(TRIM($1))
+     LIMIT 1`,
     [email_user],
   );
 
@@ -83,8 +82,9 @@ const findUserByEmailForAuth = async (email_user) => {
       company_id,
       active_user
      FROM users
-     WHERE email_user = $1`,
-    [email_user]
+     WHERE LOWER(TRIM(email_user)) = LOWER(TRIM($1))
+     LIMIT 1`,
+    [email_user],
   );
 
   return result.rows[0] || null;
@@ -98,38 +98,48 @@ const createUser = async (
   id_region,
   company_id,
 ) => {
-  const result = await pool.query(
-    `INSERT INTO users (
-      name_user,
-      email_user,
-      password_user,
-      role_user,
-      id_region,
-      company_id,
-      active_user,
-      created_at,
-      updated_at
-    )
-    VALUES (
-      $1, $2, $3, $4, $5, $6,
-      TRUE,
-      CURRENT_TIMESTAMP,
-      CURRENT_TIMESTAMP
-    )
-    RETURNING
-      id_user,
-      name_user,
-      email_user,
-      role_user,
-      id_region,
-      company_id,
-      active_user,
-      created_at,
-      updated_at`,
-    [name_user, email_user, password_user, role_user, id_region, company_id],
-  );
+  try {
+    const result = await pool.query(
+      `INSERT INTO users (
+        name_user,
+        email_user,
+        password_user,
+        role_user,
+        id_region,
+        company_id,
+        active_user,
+        created_at,
+        updated_at
+      )
+      VALUES (
+        $1, $2, $3, $4, $5, $6,
+        TRUE,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP
+      )
+      RETURNING
+        id_user,
+        name_user,
+        email_user,
+        role_user,
+        id_region,
+        company_id,
+        active_user,
+        created_at,
+        updated_at`,
+      [name_user, email_user, password_user, role_user, id_region, company_id],
+    );
 
-  return result.rows[0];
+    return result.rows[0];
+  } catch (error) {
+    if (error.code === "23505" && error.constraint === "users_email_user_key") {
+      const conflict = new Error("E-mail já cadastrado.");
+      conflict.statusCode = 409;
+      throw conflict;
+    }
+
+    throw error;
+  }
 };
 
 const updateUser = async (

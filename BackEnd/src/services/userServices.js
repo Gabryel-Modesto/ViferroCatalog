@@ -103,7 +103,6 @@ const validateTargetPermission = (actor, targetUser) => {
     throw new AppError("Usuário não encontrado", 404);
   }
 
-  // Nenhuma operação deste módulo pode alterar MASTER.
   if (targetUser.role_user === "MASTER") {
     throw new AppError(
       "A conta MASTER não pode ser alterada por esta operação",
@@ -111,7 +110,6 @@ const validateTargetPermission = (actor, targetUser) => {
     );
   }
 
-  // ADMIN só pode administrar USER e SELLER.
   if (
     actor.role_user === "ADMIN" &&
     !["USER", "SELLER"].includes(targetUser.role_user)
@@ -160,12 +158,10 @@ const createUserService = async (
 
   const selectedRole = String(role_user || "USER").toUpperCase();
 
-  // MASTER não pode ser criado por esta operação.
   if (!["USER", "SELLER", "ADMIN"].includes(selectedRole)) {
     throw new AppError("Perfil de usuário inválido", 400);
   }
 
-  // ADMIN não pode cadastrar outro ADMIN.
   if (
     actor.role_user === "ADMIN" &&
     !["USER", "SELLER"].includes(selectedRole)
@@ -182,28 +178,41 @@ const createUserService = async (
   const userExists = await findByEmail(normalizedEmail);
 
   if (userExists) {
-    throw new AppError("E-mail já cadastrado", 409);
+    if (!userExists.active_user) {
+      throw new AppError(
+        "Já existe um usuário desativado com este e-mail. Reative a conta existente.",
+        409,
+      );
+    }
+
+    throw new AppError("Este e-mail já está cadastrado.", 409);
   }
 
   let companyId = null;
 
-  // USER precisa pertencer a uma empresa identificada pelo domínio.
   if (selectedRole === "USER") {
     const company = await findCompanyByEmail(normalizedEmail);
     companyId = company.id_company;
   }
 
-  // SELLER, ADMIN e MASTER não recebem company_id.
   const passwordHash = await bcrypt.hash(password_user, 12);
 
-  return await createUser(
-    normalizedName,
-    normalizedEmail,
-    passwordHash,
-    selectedRole,
-    Number(id_region),
-    companyId,
-  );
+  try {
+    return await createUser(
+      normalizedName,
+      normalizedEmail,
+      passwordHash,
+      selectedRole,
+      Number(id_region),
+      companyId,
+    );
+  } catch (error) {
+    if (error.statusCode === 409) {
+      throw new AppError("Este e-mail já está cadastrado.", 409);
+    }
+
+    throw error;
+  }
 };
 
 const updateUserService = async (
@@ -224,7 +233,6 @@ const updateUserService = async (
 
   validateTargetPermission(actor, userExists);
 
-  // O perfil não pode ser alterado por esta operação.
   if (role_user && String(role_user).toUpperCase() !== userExists.role_user) {
     throw new AppError(
       "Não é permitido alterar o perfil do usuário por esta operação",
@@ -241,12 +249,11 @@ const updateUserService = async (
   const emailExists = await findByEmail(normalizedEmail);
 
   if (emailExists && Number(emailExists.id_user) !== userId) {
-    throw new AppError("E-mail já cadastrado", 409);
+    throw new AppError("Este e-mail já está cadastrado.", 409);
   }
 
   let companyId = null;
 
-  // USER permanece vinculado à mesma empresa.
   if (userExists.role_user === "USER") {
     const company = await findCompanyByEmail(normalizedEmail);
 

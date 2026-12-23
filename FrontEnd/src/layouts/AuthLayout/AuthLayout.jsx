@@ -6,10 +6,11 @@ function AuthLayout() {
     <div className={styles.authLayout}>
       <section className={styles.authBrand}>
         <header className={styles.brandHeader}>
-          <div className={styles.logo}>
-            <span className={styles.logoSymbol}>V</span>
-            <span>VIFERRO</span>
-          </div>
+          <img
+            src="/images/viferro-logo.webp"
+            alt="Viferro Ferramentas e Soluções"
+            className={styles.logo}
+          />
         </header>
 
         <div className={styles.brandContent}>
