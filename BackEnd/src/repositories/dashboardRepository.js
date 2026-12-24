@@ -6,21 +6,30 @@ const getDashboardStats = async (role_user) => {
       (
         SELECT COUNT(*)::INTEGER
         FROM users
-        WHERE ($1 = 'MASTER' OR role_user = 'USER')
+        WHERE (
+          $1 = 'MASTER'
+          OR role_user IN ('USER', 'SELLER')
+        )
       ) AS total_users,
 
       (
         SELECT COUNT(*)::INTEGER
         FROM users
         WHERE active_user = TRUE
-          AND ($1 = 'MASTER' OR role_user = 'USER')
+          AND (
+            $1 = 'MASTER'
+            OR role_user IN ('USER', 'SELLER')
+          )
       ) AS active_users,
 
       (
         SELECT COUNT(*)::INTEGER
         FROM users
         WHERE active_user = FALSE
-          AND ($1 = 'MASTER' OR role_user = 'USER')
+          AND (
+            $1 = 'MASTER'
+            OR role_user IN ('USER', 'SELLER')
+          )
       ) AS inactive_users,
 
       (
@@ -85,7 +94,10 @@ const getRecentUsers = async (role_user) => {
     FROM users u
     LEFT JOIN companies c
       ON c.id_company = u.company_id
-    WHERE ($1 = 'MASTER' OR u.role_user = 'USER')
+    WHERE (
+      $1 = 'MASTER'
+      OR u.role_user IN ('USER', 'SELLER')
+    )
     ORDER BY u.created_at DESC NULLS LAST, u.id_user DESC
     LIMIT 5`,
     [role_user],

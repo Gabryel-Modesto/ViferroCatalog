@@ -127,7 +127,8 @@ const getAllUsers = async (actor) => {
     return users.filter((user) => ["USER", "SELLER"].includes(user.role_user));
   }
 
-  return users.filter((user) => user.role_user !== "MASTER");
+  // MASTER visualiza todos os usuários, inclusive outros MASTER.
+  return users;
 };
 
 const getUserById = async (id_user, actor) => {

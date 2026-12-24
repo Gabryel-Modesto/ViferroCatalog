@@ -11,7 +11,7 @@ import {
   Pencil,
   KeyRound,
   Power,
-  PowerOff,
+  Trash2,
   AlertCircle,
   SlidersHorizontal,
 } from "lucide-react";
@@ -184,13 +184,16 @@ function Users() {
     setAccessUser(null);
   }
 
-  // ATIVAR / DESATIVAR
+  // EXCLUIR LOGICAMENTE / REATIVAR USUÁRIO
   async function handleStatusChange(user) {
-    const action = user.active_user ? "deactivate" : "activate";
-    const actionLabel = user.active_user ? "desativar" : "ativar";
+    const isDeleting = user.active_user;
+
+    const action = isDeleting ? "deactivate" : "activate";
 
     const confirmed = window.confirm(
-      `Deseja realmente ${actionLabel} o usuário ${user.name_user}?`,
+      isDeleting
+        ? `Deseja realmente excluir o usuário ${user.name_user}?\n\nO usuário perderá acesso ao sistema, mas seus dados e vínculos serão preservados.`
+        : `Deseja realmente reativar o usuário ${user.name_user}?`,
     );
 
     if (!confirmed) return;
@@ -202,7 +205,9 @@ function Users() {
       await api.patch(`/api/users/${user.id_user}/${action}`);
 
       setNotice(
-        `Usuário ${user.active_user ? "desativado" : "ativado"} com sucesso.`,
+        isDeleting
+          ? `Usuário ${user.name_user} excluído com sucesso.`
+          : `Usuário ${user.name_user} reativado com sucesso.`,
       );
 
       await loadUsers();
@@ -549,13 +554,18 @@ function Users() {
                                 }`}
                                 title={
                                   user.active_user
-                                    ? "Desativar usuário"
-                                    : "Ativar usuário"
+                                    ? "Excluir usuário"
+                                    : "Reativar usuário"
+                                }
+                                aria-label={
+                                  user.active_user
+                                    ? "Excluir usuário"
+                                    : "Reativar usuário"
                                 }
                                 onClick={() => handleStatusChange(user)}
                               >
                                 {user.active_user ? (
-                                  <PowerOff size={16} />
+                                  <Trash2 size={16} />
                                 ) : (
                                   <Power size={16} />
                                 )}
